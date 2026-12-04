@@ -1,0 +1,13 @@
+{"note": "示範貨品分類對照（示範資料，非實際輸入規定；實際以國際貿易署公告為準）",
+"items": [
+{"name": "橡膠木板材", "match": "橡膠木|板材|木板|木材", "hs": "4407.29.90", "license": false},
+{"name": "實木家具零件", "match": "家具|傢俱", "hs": "9403.90.00", "license": false},
+{"name": "塑膠粒", "match": "塑膠粒|塑膠原料", "hs": "3901.10.00", "license": false},
+{"name": "不鏽鋼板", "match": "不鏽鋼|鋼板|鋼材", "hs": "7219.33.00", "license": false},
+{"name": "咖啡生豆", "match": "咖啡", "hs": "0901.11.00", "license": false},
+{"name": "棉紗", "match": "棉紗|紗線", "hs": "5205.11.00", "license": false},
+{"name": "電子零件", "match": "電子零件|電阻|電容", "hs": "8533.21.00", "license": false},
+{"name": "稻米", "match": "稻米|白米|米", "hs": "1006.30.90", "license": true},
+{"name": "醫療器材", "match": "醫療器材|醫材", "hs": "9018.90.00", "license": true},
+{"name": "化學品", "match": "化學品|試劑", "hs": "2915.21.00", "license": true}
+]}

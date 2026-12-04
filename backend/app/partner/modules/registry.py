@@ -12,7 +12,7 @@ MODULES = [
      "steps": [("company", "公司基本資料"), ("ubo", "實質受益人辨識"), ("purpose", "開戶目的與往來"),
                ("docs", "應備文件"), ("setup", "帳戶與服務設定"), ("book", "預約臨櫃面簽")],
      "keywords": r"開戶|公司戶|法人戶|存款帳戶|企業帳戶|公司帳戶|行號帳戶|網路銀行|企業網銀"},
-    {"id": "trade-lc", "name": "進口開狀", "audience": "企業", "roles": ["customer"], "status": "planned",
+    {"id": "trade-lc", "name": "進口開狀", "audience": "企業", "roles": ["customer"], "status": "active",
      "steps": [("deal", "交易基本資料"), ("import", "輸入規定檢核"), ("terms", "信用狀條件"),
                ("docs", "應提示單據"), ("limit", "額度與保證金"), ("submit", "申請書確認")],
      "keywords": r"信用狀|開狀|L/?C|進口|出口|國外供應商|貿易條件|FOB|CIF|押匯"},

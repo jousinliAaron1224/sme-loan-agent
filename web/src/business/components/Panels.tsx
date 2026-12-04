@@ -7,6 +7,7 @@ import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
 import { FactsProvider, useEvidence } from "./Evidence";
 import { BaForm, Booking, UboTable } from "../modules/biz-account/BizAccount";
 import { PayFile, RosterTable } from "../modules/payroll/Payroll";
+import { LcCheck } from "../modules/trade-lc/TradeLc";
 
 export type Send = (event: string, value?: Record<string, unknown>) => Promise<void>;
 interface P { c: Component; send: Send; focus: string; live: Live; }
@@ -280,4 +281,5 @@ const VIEWS: Record<string, (p: P) => React.ReactNode> = {
   form: FormView, slider: SliderView, calc_card: CalcView, product_cards: CardsView, checklist: ChecklistView, health_lights: HealthView, question_answer: QaView, doc_preview: PreviewView,
   ba_form: BaForm, ubo_table: UboTable, booking: Booking, // 企業開戶
   roster_table: RosterTable, payfile: PayFile, // 薪資轉帳
+  lc_check: LcCheck, // 進口開狀
 };

@@ -218,3 +218,9 @@
 .business-root .roster td.bad-cell { background: #ffe9b3; }
 .business-root .roster td input { width: 9.5em; padding: 3px 6px; }
 .business-root pre.media { font-size: 12px; background: #f6f6f7; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; margin: 0; }
+
+/* 進口開狀（模組元件） */
+.business-root .lc-check { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 12px; }
+.business-root .lc-docs { display: flex; flex-direction: column; gap: 6px; }
+.business-root .lc-doc { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.business-root .lc-doc.on { border-color: #a9c6e8; background: var(--pre); }

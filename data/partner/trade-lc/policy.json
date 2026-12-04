@@ -1,0 +1,20 @@
+{
+ "note": "進口開狀示範內規（黑客松示範值，非華南銀行實際規定）。匯率為示範值。",
+ "margin_ratio": 0.1,
+ "fee_rate": 0.0025,
+ "fee_min_twd": 1000,
+ "fx_demo": {"USD": 31.0, "EUR": 33.5, "JPY": 0.21, "CNY": 4.3},
+ "presentation_days": 21,
+ "tolerance_pct": 10,
+ "insurance_pct": 110,
+ "doc_templates": {
+  "invoice": {"label": "商業發票", "copies": 3},
+  "bl": {"label": "全套海運提單", "copies": 3},
+  "awb": {"label": "空運提單", "copies": 1},
+  "packing": {"label": "裝箱單", "copies": 3},
+  "insurance": {"label": "保險單（投保金額 110%）", "copies": 2},
+  "origin": {"label": "產地證明書", "copies": 1}
+ },
+ "insured_terms": ["CIF", "CIP"],
+ "progress_seconds": {"accept": 4, "review": 8, "limit": 6, "swift": 4, "advise": 4}
+}
