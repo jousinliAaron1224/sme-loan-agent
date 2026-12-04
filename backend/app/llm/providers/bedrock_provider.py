@@ -6,7 +6,8 @@ Workshop 的臨時憑證會過期，過期時畫面會顯示錯誤，要回 Work
 from __future__ import annotations
 
 import json
-from typing import Any
+import time
+from typing import Any, Callable
 
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
@@ -24,7 +25,7 @@ def _to_converse_messages(messages: list[Message]) -> list[dict[str, Any]]:
         converted = []
         for b in blocks:
             kind = b.get("type")
-            if kind == "text" and b.get("text"):
+            if kind == "text" and (b.get("text") or "").strip():  # F-42：空字串（含只有空白）不送
                 converted.append({"text": b["text"]})
             elif kind in ("image", "document") and isinstance(b.get("source"), dict):  # F-31 看圖
                 import base64
@@ -46,20 +47,37 @@ def _to_converse_messages(messages: list[Message]) -> list[dict[str, Any]]:
                 if b.get("is_error"):
                     result["status"] = "error"
                 converted.append({"toolResult": result})
-        if converted:
+        if not converted:
+            continue
+        # F-42：Converse 要求 user／assistant 交替；相鄰同角色的訊息合併成一則（內容順序不變）
+        if out and out[-1]["role"] == msg["role"]:
+            out[-1]["content"].extend(converted)
+        else:
             out.append({"role": msg["role"], "content": converted})
     return out
+
+
+# F-42：暫時性錯誤最多重試 2 次（等 1、3 秒，工程預設）；其他錯誤不重試
+RETRYABLE_CODES = ("ThrottlingException", "ServiceUnavailableException", "ModelNotReadyException")
+RETRY_WAITS = (1, 3)
 
 
 class BedrockProvider:
     name = "bedrock"
 
-    def __init__(self, model_id: str, region: str, embed_model_id: str = ""):
+    def __init__(self, model_id: str, region: str, embed_model_id: str = "",
+                 max_tokens: int | None = None, client: Any = None,
+                 sleep: Callable[[float], None] = time.sleep):
         if not model_id:
             raise LLMError("LLM_PROVIDER=bedrock 但沒設定 BEDROCK_MODEL_ID")
         self.model = model_id
         self.embed_model = embed_model_id
-        self.client = boto3.client("bedrock-runtime", region_name=region)
+        if max_tokens is None:  # F-43：沒指定就讀 BEDROCK_MAX_TOKENS（沒填＝4096）
+            from ...config import load_settings
+            max_tokens = load_settings().bedrock_max_tokens
+        self.max_tokens = max_tokens
+        self.sleep = sleep  # 測試換成不等待的函式
+        self.client = client if client is not None else boto3.client("bedrock-runtime", region_name=region)
 
     def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
         """F-16：Bedrock embedding（invoke_model）。支援 Cohere Embed（一次最多 96 段）與 Titan Text Embeddings（一次一段）。"""
@@ -94,10 +112,11 @@ class BedrockProvider:
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
         kwargs: dict[str, Any] = {
             "modelId": self.model,
-            "system": [{"text": system}],
             "messages": _to_converse_messages(messages),
-            "inferenceConfig": {"maxTokens": 4096},
+            "inferenceConfig": {"maxTokens": self.max_tokens},
         }
+        if system and system.strip():  # F-42：system 空時不送
+            kwargs["system"] = [{"text": system}]
         if tools:
             kwargs["toolConfig"] = {
                 "tools": [
@@ -106,7 +125,7 @@ class BedrockProvider:
                 ]
             }
         try:
-            response = self.client.converse(**kwargs)
+            response = self._converse_with_retry(kwargs)
         except NoCredentialsError as exc:
             raise LLMError("找不到 AWS 憑證（AWS_ACCESS_KEY_ID 等）") from exc
         except ClientError as exc:
@@ -118,6 +137,21 @@ class BedrockProvider:
         except BotoCoreError as exc:
             raise LLMError(f"Bedrock 連線錯誤：{exc}") from exc
 
+        return self._parse(response)
+
+    def _converse_with_retry(self, kwargs: dict[str, Any]) -> dict:
+        """F-42：只對 RETRYABLE_CODES 重試，最多 len(RETRY_WAITS) 次；最後一次的錯誤原樣往外丟。"""
+        for attempt in range(len(RETRY_WAITS) + 1):
+            try:
+                return self.client.converse(**kwargs)
+            except ClientError as exc:
+                code = exc.response.get("Error", {}).get("Code", "")
+                if code not in RETRYABLE_CODES or attempt >= len(RETRY_WAITS):
+                    raise
+                self.sleep(RETRY_WAITS[attempt])
+        raise AssertionError("unreachable")
+
+    def _parse(self, response: dict) -> LLMResponse:
         blocks = response.get("output", {}).get("message", {}).get("content", [])
         content: list[dict[str, Any]] = []
         text_parts, calls = [], []
