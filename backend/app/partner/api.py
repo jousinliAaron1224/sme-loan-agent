@@ -151,6 +151,10 @@ def estimate(code: str, amount: int, months: int):
 @router.get("/customer/forms/{code}")
 def form(code: str):
     with state.LOCK:
+        h = handlers.get()
+        if code in getattr(h, "FORMS", {}):  # 其他模組的表單（例：企業開戶申請書 BA-APP）
+            out, f = h.form(code)
+            return {"form": out, "facts": clean(f.public(used(out)))}
         if code not in forms.FORMS or not state.get()["product_code"]:
             raise ActionError("查無此表單")
         f = fx.build()
@@ -177,6 +181,9 @@ def product(code: str):
 
 @router.get("/documents/{code}")
 def document(code: str):
+    if code.startswith("BA"):  # 企業開戶的文件代碼
+        with state.LOCK:
+            return clean(handlers.HANDLERS["biz-account"].document(code))
     d = store.documents_plain()[code]
     when = next(x["when"] for x in store.policy()["documents"] if x["code"] == code)
     cond = {"always": "每件申請必備", "secured": "有擔保品", "audited_threshold": "總授信達 3,000 萬元", "sme_guarantee": "申請信保", "guarantor": "有保證人"}

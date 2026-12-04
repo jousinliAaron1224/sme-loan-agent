@@ -39,7 +39,7 @@ def _loop(gw, text: str, chat: list[dict]) -> dict:
     mod = handlers.get().tools
     with state.LOCK:
         snap = mod.snapshot()
-    system = SYSTEM + "\n目前案件：" + json.dumps(snap, ensure_ascii=False)
+    system = SYSTEM + getattr(mod, "PROMPT", "") + "\n目前案件：" + json.dumps(snap, ensure_ascii=False)
     msgs = history(chat, text)
     known: list = [snap, [m["content"][0]["text"] for m in msgs]]
     specs = [t[0] for t in mod.TOOLS.values()]

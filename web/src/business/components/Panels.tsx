@@ -5,6 +5,7 @@ import { call } from "../api";
 import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question, Step } from "../types";
 import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
 import { FactsProvider, useEvidence } from "./Evidence";
+import { BaForm, Booking, UboTable } from "../modules/biz-account/BizAccount";
 
 export type Send = (event: string, value?: Record<string, unknown>) => Promise<void>;
 interface P { c: Component; send: Send; focus: string; live: Live; }
@@ -75,7 +76,7 @@ function StepView({ p, send, focus, live }: { p: Step; send: Send; focus: Focus 
       </div>
       {p.open && <div className="panel-b">{list(p, send, focus, live)}
         <div className="row nav">{p.can_back && <button className="btn" onClick={() => send("back")}>回上一步</button>}<span className="grow" />
-          {p.panel_id === "submit" ? <button className="btn primary lg" onClick={() => send("submit")}>送出申請</button>
+          {p.final || p.panel_id === "submit" ? <button className="btn primary lg" disabled={!!p.final && !p.can_next} onClick={() => send(p.final_event ?? "submit")}>{p.final_label ?? "送出申請"}</button>
             : <button className="btn primary lg" disabled={!p.can_next} onClick={() => send("next")}>下一步</button>}</div></div>}
     </li>
   );
@@ -275,4 +276,5 @@ function PreviewView({ c, send }: P) {
 
 const VIEWS: Record<string, (p: P) => React.ReactNode> = {
   form: FormView, slider: SliderView, calc_card: CalcView, product_cards: CardsView, checklist: ChecklistView, health_lights: HealthView, question_answer: QaView, doc_preview: PreviewView,
+  ba_form: BaForm, ubo_table: UboTable, booking: Booking, // 企業開戶
 };

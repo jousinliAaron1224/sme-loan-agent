@@ -99,6 +99,9 @@ class PartnerMockProvider:
     model = "mock-partner-v1"
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
+        if "【企業開戶模組】" in system:  # 企業開戶的劇本在模組自己的資料夾
+            from ...partner.modules.biz_account import mock as biz_account_mock
+            return biz_account_mock.complete(system, messages, tools)
         last = messages[-1]["content"]
         results = [b for b in last if b.get("type") == "tool_result"]
         if results:

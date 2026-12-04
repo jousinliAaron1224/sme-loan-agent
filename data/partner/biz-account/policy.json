@@ -1,0 +1,21 @@
+{
+ "note": "企業開戶示範內規（黑客松示範值，非華南銀行實際規定）。AML 計分只供內部決定文件，不回傳客戶端。",
+ "ubo_threshold_pct": 25,
+ "risk": {
+  "weights": {"offshore": 2, "pep": 3, "cash": 1, "new_company": 1, "volume_mismatch": 1},
+  "new_company_months": 12,
+  "volume_capital_ratio": 10,
+  "medium_from": 2,
+  "high_from": 4
+ },
+ "volume_options": [
+  {"label": "100 萬元以下", "max": 1000000},
+  {"label": "100～500 萬元", "max": 5000000},
+  {"label": "500～1,000 萬元", "max": 10000000},
+  {"label": "1,000 萬元以上", "max": null}
+ ],
+ "branches": ["中山分行", "信義分行", "板橋分行", "台中分行", "高雄分行"],
+ "times": ["10:00", "11:00", "14:00", "15:00", "16:00"],
+ "progress_seconds": {"accept": 4, "precheck": 8, "sign": 8, "open": 5, "ebank": 4},
+ "banned_phrases": ["洗錢", "制裁", "可疑", "風險等級", "高風險", "一定可以", "保證開戶"]
+}

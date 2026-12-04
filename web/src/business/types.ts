@@ -16,6 +16,7 @@ export interface Panel { panel_id: string; title: string; open: boolean; compone
 export interface Step {
   panel_id: string; no: number; title: string; status: "current" | "done" | "stale" | "ready" | "locked"; open: boolean; can_open: boolean; summary: string;
   can_back: boolean; can_next: boolean; components: Component[];
+  final?: boolean; final_label?: string; final_event?: string; // 最後一步的按鈕（企業開戶：確認預約）
 }
 export interface State {
   steps: Step[]; at: string; parked: { index: number; label: string }[];

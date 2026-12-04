@@ -316,4 +316,7 @@
 ## 2026-12-04 企業客戶模組（Chris 範圍）
 
 - 14:10 模組掛勾：步驟清單抽成共用 `backend/app/partner/steps.py`（使用者決定，企業貸款行為不變）；模組對照表 `partner/modules/handlers.py`（`api.py` 的畫面資料、對話、事件、預約回電與 Agent 迴圈依 `state["module"]` 查表）；registry 尾端登記 `biz-account`、`trade-lc`、`payroll`（`planned`，尚不分派）；`OTHER` 移除「開戶」。計畫見 `docs/plans/README_企業客戶模組計畫.md`。
+- 14:30 企業開戶 `biz-account` 上線（active）：六個步驟從空白開始、一次一題（指引 3.7 問句）、中途問答不改步驟與已填值、實質受益人 25% 判斷、應備文件依組織型態／實質受益人／辦理人產生、預約臨櫃面簽（需確認＋稽核）、F-41 五站、開戶申請書簡表；F-40「代表人」「持股比例」等連回您填寫的資料。測試 `test_biz_account.py` 22 個。
+- 共用檔的附加：`panels.py` 白名單加 `ba_form`、`ubo_table`、`booking`；`handlers.py` 加一行；`agent/loop.py` 系統提示加上模組的 `PROMPT`；`llm/providers/mock_partner.py` 看到【企業開戶模組】轉給模組自己的劇本；`api.py` 表單與文件說明依代碼分派（`BA-APP`、`BA01`～）；前端 `Panels.tsx` 登記三個元件，最後一步按鈕改由模組指定（企業貸款仍是「送出申請」）。
 - 待協調：多個模組上線後首頁開場改中性問句與模組選項（會改到企業貸款開場）。
+- 待協調：企業開戶第 1 步的「個資同意」先用自己的 `ba_form` 內一行文字＋按鈕暫代，個人理財的 `consent` 元件做好後可換。

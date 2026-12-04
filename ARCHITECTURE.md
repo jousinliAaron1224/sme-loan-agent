@@ -222,6 +222,15 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/llm/` | 模型轉接 | |
 | `backend/app/partner/modules/` | 模組 | |
 | `backend/app/partner/modules/sme_loan/` | 企業貸款 | |
+| `backend/app/partner/modules/biz_account/` | 企業開戶（Chris 範圍，`docs/指引_20261204_企業開戶與企業主理財.md`） | 狀態放 `state["m"]["biz-account"]`；不讀 `data/partner/credit/`、不 import `sme_loan` |
+| `backend/app/partner/modules/biz_account/__init__.py` | 套件標記 | |
+| `backend/app/partner/modules/biz_account/engine.py` | 引擎（純函式）：`identify_ubo`（持股超過 25%，一層間接持股，無人超過改高階管理人員，豁免）、`document_checklist`、`aml_risk`（只供內部）、`refuse_reasons`、`business_days` | 讀 `data/partner/biz-account/policy.json`、`documents.json` |
+| `backend/app/partner/modules/biz_account/service.py` | 狀態與動作：欄位、問句（指引 3.7 逐字）、存值驗證、股東名冊、同意、上傳、預約（需確認＋稽核）、F-41 節點、回電 | 內部計分只決定文件，不回傳前端 |
+| `backend/app/partner/modules/biz_account/flow.py` | 工作頁：六個步驟接共用 `partner/steps.py`、元件資料（`ba_form`、`ubo_table`、`checklist`、`booking`、`doc_preview`）、事件、出處 facts | 最後一步按鈕「確認預約」 |
+| `backend/app/partner/modules/biz_account/forms.py` | 開戶申請書（預填簡表 `BA-APP`），內容全部來自前面各步 | |
+| `backend/app/partner/modules/biz_account/tools.py` | Agent 工具：`save_answer`、`set_shareholders`、`answer_question`（中途問答，不改步驟）、`status`、`book_callback`；模組提示 `PROMPT`、`snapshot` | |
+| `backend/app/partner/modules/biz_account/mock.py` | 離線劇本：從回答取值（統編、公司名、代表人、資本額、設立、地址、股東持股…）、判斷發問或回答 | `mock_partner.py` 看到模組提示時轉來這裡 |
+| `backend/app/partner/modules/biz_account/handler.py` | 接到模組對照表的介面；表單 `FORMS`、文件說明 `document()` | |
 | `backend/app/partner/__init__.py` | package 標記 | 照抄 |
 | `backend/app/partner/api.py` | 客戶端 API（原組員 `main.py`）：`router`（前綴 `/api/partner`，自訂 `route_class` 維持原本錯誤形狀 400 `{error}`／404／409 `{confirm}`）：health、demo/reset、modules、customer（狀態）、customer/chat、customer/event、customer/callback、customer/estimate、customer/forms/{code}、products/{code}、documents/{code}、sources、source-images/{檔名}（防路徑穿越）、bank/case、bank/events；`reset()` | 整合時改過 |
 | `backend/app/partner/bank.py` | 銀行端模式（auto 逐站自動通過／external） | 照抄 |
@@ -564,6 +573,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_marketing_flow.py` | T-HN-092、099～105 | 權限、MK-001 斷網端到端（漏斗、文案被擋再改、三張確認卡、行銷專員確認 403、派發任務）、加回客戶規則 |
 | `backend/tests/test_partner_engine.py` | 客戶端計算（照搬組員測試） | |
 | `backend/tests/test_partner_flow.py` | 客戶端流程（照搬＋新增） | 斷網 mock 諮詢 → 送出 → 撥款、憑證圖防路徑穿越、錯誤回應形狀、mock 分派 |
+| `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
@@ -621,6 +631,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/partner/demo/sources/` | 憑證圖 [整批] | `GET /api/partner/source-images/{檔名}` |
 | `data/partner/kb/` | 授信知識 [整批] | |
 | `data/partner/products/` | 貸款方案 [整批] | |
+| `data/partner/biz-account/` | 企業開戶資料：`policy.json`（UBO 門檻、示範計分、分行與時段、進度秒數、禁用詞）、`documents.json`（BA01～BA13）、`faq.json`（中途問答）、`kb/KB-BA-01` 第三、四條 [整批] | 示範值 |
 | `data/partner/templates/` | 銀行表單欄位摘要 [整批] | |
 | `data/partner/templates/download_templates.sh` | 組員下載公開表單的腳本（照抄，執行時不需要） | |
 | `data/kb_golden.jsonl` | 檢索黃金集（F-15） | 每行一題：`id`、`question`、`doc_id`（應該命中的文件；找不到題是 null）；45 題：42 題有答案（含商品代號題、11 題授信題、4 題法遵題）、3 題找不到 |
@@ -707,6 +718,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/變更_20261204_工作頁步驟與互動節奏.md` | 企業端的變更文件（組員） |  |
 | `docs/changes/變更_20261204_文字撰寫規範.md` | 企業端的變更文件（組員） |  |
 | `docs/changes/變更_20261204_進出口開狀與薪轉代發.md` | 企業端的變更文件（Chris 範圍） |  |
+| `docs/changes/變更_20261204_網站入口流程.md` | 企業端的變更文件（網站入口流程） |  |
 | `docs/demo-script.md` | 企業端 demo 走法（組員） |  |
 | `docs/enterprise/CLAUDE.md` | 組員原本 repo 根目錄的文件（整份保留） | 12/4 合併時搬來 |
 | `docs/enterprise/PROGRESS.md` | 組員原本 repo 根目錄的文件（整份保留） | 12/4 合併時搬來 |
@@ -721,6 +733,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/指引_20261204_個人理財模組.md` | 企業端規格（組員） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
 | `docs/指引_20261204_銀行內部文件格式.md` | 企業端規格（組員） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
 | `docs/指引_20261204_進出口開狀與薪轉代發.md` | 企業端規格（Chris 範圍：進口開狀、薪資轉帳） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
+| `docs/指引_20261204_網站入口流程.md` | 企業端規格（網站入口流程） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
 | `docs/整合介面_銀行端.md` | 企業端規格（組員） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
 | `reference/README.md` | 組員的參考片段說明 | 12/4 合併後刪掉複本（原版在 `backend/app/`），只留這份對照表 |  |
 | `scripts/.gitkeep` | 空資料夾標記 |  |
@@ -910,6 +923,9 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/api.ts` | API | 一般 `fetch`（不帶行員 token）打 `/api/partner/*`；需要確認的動作 409 帶 `{confirm}`；憑證圖檔 `SOURCE_IMG_BASE`＝`/api/partner/source-images/` |
 | `web/src/business/types.ts` | 型別 | 照抄 |
 | `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
+| `web/src/business/modules/` | 各模組自己的工作頁元件 | |
+| `web/src/business/modules/biz-account/` | 企業開戶元件 | |
+| `web/src/business/modules/biz-account/BizAccount.tsx` | `ba_form`（文字／萬元／選項欄位＋個資同意）、`ubo_table`（股東名冊與實質受益人結果）、`booking`（分行、日期、時段、辦理人） | 在 `components/Panels.tsx` 的 VIEWS 登記 |
 | `web/src/business/pages/` | 頁面 | |
 | `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾） |
 | `web/src/business/components/` | 元件 | |

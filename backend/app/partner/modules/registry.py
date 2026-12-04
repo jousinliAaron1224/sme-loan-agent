@@ -8,7 +8,7 @@ MODULES = [
      "steps": [("basic", "申貸基本資料"), ("plans", "推薦方案"), ("terms", "金額與期間"), ("docs", "應備文件"), ("health", "送件前體檢"), ("submit", "送出申請")],
      "keywords": r"借|貸|購料|薪資|備貨|資金|週轉|周轉|缺錢|缺.{0,6}萬|買.{0,4}料|備料|進貨|設備|機器|廠房|發薪|薪水|訂單|大單|創業|融資|信保|太陽能|節能"},
     # Chris 範圍（docs/指引_20261204_企業開戶與企業主理財.md、docs/指引_20261204_進出口開狀與薪轉代發.md）；planned＝還不會被分派到
-    {"id": "biz-account", "name": "企業開戶", "audience": "企業", "roles": ["customer"], "status": "planned",
+    {"id": "biz-account", "name": "企業開戶", "audience": "企業", "roles": ["customer"], "status": "active",
      "steps": [("company", "公司基本資料"), ("ubo", "實質受益人辨識"), ("purpose", "開戶目的與往來"),
                ("docs", "應備文件"), ("setup", "帳戶與服務設定"), ("book", "預約臨櫃面簽")],
      "keywords": r"開戶|公司戶|法人戶|存款帳戶|企業帳戶|公司帳戶|行號帳戶|網路銀行|企業網銀"},
