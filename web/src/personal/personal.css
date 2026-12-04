@@ -2,6 +2,42 @@
   display: grid;
   gap: 18px;
 }
+.site-page.personal-finance { width: calc(100% - 40px); padding-block: 20px 24px; }
+.pf-workspace {
+  display: grid;
+  grid-template-columns: minmax(330px, 38%) minmax(0, 1fr);
+  height: max(420px, calc(100dvh - var(--site-nav-h) - 126px));
+  gap: 14px;
+}
+.pf-work-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.pf-work-content {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-bottom: 5px;
+}
+.personal-finance .pf-chat {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+}
+.personal-finance .pf-chat .pane.chat { height: 100%; }
+.pf-chat .pf-chat-heading { padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.personal-finance .pf-primary.pf-chat-toggle { display: none; position: fixed; }
+.personal-finance :is(#pf-subscriptions, #pf-transactions, #pf-plan-preview, #pf-savings-goal, #pf-monthly-adjustments, .pf-target) {
+  scroll-margin-top: 8px;
+}
+.personal-finance .pf-target { background: var(--brand-tint); }
+.personal-finance .pf-preview { border-color: var(--brand); }
 .personal-finance h2,
 .personal-finance h3 { margin: 0; }
 .personal-finance h2 { font-size: 1.1rem; }
@@ -21,7 +57,6 @@
 .personal-finance .pf-heading h1 { margin-block: 4px; }
 .personal-finance .pf-heading p,
 .personal-finance .pf-muted { color: var(--muted); }
-.personal-finance .pf-heading a:not(.pf-primary):not(.pf-secondary) { color: var(--brand-dark); }
 .personal-finance .pf-grid,
 .personal-finance .pf-split {
   display: grid;
@@ -152,4 +187,32 @@
 
 @media (max-width: 760px) {
   .personal-finance .pf-split { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 820px) {
+  .site-page.personal-finance { width: 92vw; padding-bottom: 90px; }
+  .pf-workspace { grid-template-columns: minmax(0, 1fr); height: auto; }
+  .pf-work-content { overflow: visible; }
+  .personal-finance :is(#pf-subscriptions, #pf-transactions, #pf-plan-preview, #pf-savings-goal, #pf-monthly-adjustments, .pf-target) {
+    scroll-margin-top: calc(var(--site-nav-h) + 16px);
+  }
+  .personal-finance .pf-primary.pf-chat-toggle {
+    display: inline-flex;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 22;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: .9rem;
+    box-shadow: var(--card-shadow);
+  }
+  .personal-finance .pf-chat { display: none; }
+  .personal-finance .pf-chat.pf-chat-open {
+    display: block;
+    position: fixed;
+    inset: auto 12px calc(68px + env(safe-area-inset-bottom)) 12px;
+    z-index: 22;
+  }
+  .personal-finance .pf-chat .pane.chat { height: min(68dvh, 520px); }
 }

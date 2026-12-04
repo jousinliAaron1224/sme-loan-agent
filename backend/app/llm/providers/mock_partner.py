@@ -104,6 +104,14 @@ class PartnerMockProvider:
     model = "mock-partner-v1"
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
+        if any(t.name == "interpret_finance_chat" for t in tools):
+            from ...partner.modules.personal_finance.chat import NAME, mock_interpret
+
+            data = json.loads(messages[-1]["content"][0]["text"])
+            call = ToolCall(id=f"mock-{next(_ids)}", name=NAME, input=mock_interpret(data))
+            block = {"type": "tool_use", "id": call.id, "name": call.name, "input": call.input}
+            return LLMResponse(content=[block], text="", tool_calls=[call], stop_reason="tool_use",
+                               provider=self.name, model=self.model)
         if any(t.name == "organize_personal_ledger" for t in tools):
             from ...partner.modules.personal_finance.agent import NAME, mock_review
 
@@ -114,10 +122,10 @@ class PartnerMockProvider:
             return LLMResponse(content=[block], text="", tool_calls=[call], stop_reason="tool_use",
                                provider=self.name, model=self.model)
         if any(t.name == "collect_personal_fields" for t in tools):
-            from ...partner.modules.personal_loan.agent import extract
+            from ...partner.modules.personal_loan.agent import mock_intent
             data = json.loads(messages[-1]["content"][0]["text"])
-            fields = extract(data["text"], data.get("awaiting"))
-            call = ToolCall(id=f"mock-{next(_ids)}", name="collect_personal_fields", input={"fields": fields})
+            call = ToolCall(id=f"mock-{next(_ids)}", name="collect_personal_fields",
+                            input=mock_intent(data["text"], data.get("awaiting")))
             block = {"type": "tool_use", "id": call.id, "name": call.name, "input": call.input}
             return LLMResponse(content=[block], text="", tool_calls=[call], stop_reason="tool_use",
                                provider=self.name, model=self.model)

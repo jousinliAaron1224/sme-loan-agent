@@ -179,19 +179,19 @@ function FormModal({ code, onClose }: { code: string; onClose: () => void }) {
       <div className="formbar" onClick={(e) => e.stopPropagation()}>
         <button className="btn" onClick={() => window.print()}>列印表單</button><button className="btn" onClick={onClose}>關閉</button>
       </div>
-      <div onClick={(e) => e.stopPropagation()} onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(onClose); }}>{r && <FactsProvider value={r.facts}><Sheet f={r.form} /></FactsProvider>}</div>
+      <div onClick={(e) => e.stopPropagation()} onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(onClose); }}>{r && <FactsProvider value={r.facts}><Sheet f={r.form} showDate={customerPath !== PERSONAL_LOAN_PATH} /></FactsProvider>}</div>
     </div>
   );
 }
 
 const plainLen = (v: string) => v.replace(/⟦([^|⟧]*)\|[^⟧]*⟧/g, "$1").length;
-export function Sheet({ f }: { f: Form }) {
+export function Sheet({ f, showDate = true }: { f: Form; showDate?: boolean }) {
   return (
     <article className="sheet print-me">
       <header>
         <div className="sheet-bank">{displayName(f.bank)}<small>{displayName(f.branch)}</small></div>
         <h1>{displayName(f.title)}</h1>
-        <div className="sheet-meta"><span>案號：{f.case_no}</span><span>{f.date}</span></div>
+        <div className="sheet-meta"><span>案號：{f.case_no}</span>{showDate && <span>{f.date}</span>}</div>
       </header>
       {f.blocks.map((b, i) => (
         <section key={i}>
@@ -255,12 +255,14 @@ export function Chips({ options, pick }: { options: string[]; pick: (t: string) 
   );
 }
 
-export function Composer({ placeholder, onSend, busy, big }: { placeholder: string; onSend: (t: string) => void; busy?: boolean; big?: boolean }) {
+export function Composer({ placeholder, onSend, busy, big, autoFocus = true }: {
+  placeholder: string; onSend: (t: string) => void; busy?: boolean; big?: boolean; autoFocus?: boolean;
+}) {
   const [t, set] = useState("");
   const send = () => { if (t.trim() && !busy) { onSend(t.trim()); set(""); } };
   return (
     <div className={big ? "composer big" : "composer"}>
-      <input value={t} placeholder={placeholder} aria-label="訊息" maxLength={500} autoFocus onChange={(e) => set(e.target.value)}
+      <input value={t} placeholder={placeholder} aria-label="訊息" maxLength={500} autoFocus={autoFocus} onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) send(); }} />
       <button className="btn primary" disabled={busy || !t.trim()} onClick={send}>送出</button>
     </div>

@@ -97,12 +97,11 @@ export default function Customer({ viewer, start, personalLoan, financeScope }: 
   const loanInputs = personalLoan && s.stage !== "submitted" && s.at === "basic" && (
     <div className="pf-loan-inputs">
       <div className="row">
-        <button type="button" className="btn" disabled={busy} onClick={() => send("demo")}>帶入翻修案例</button>
         <button type="button" className="btn" disabled={busy} onClick={() => send("import_budget", {
           scope: financeScope && (financeScope.start || financeScope.end || financeScope.account_id) ? financeScope : undefined,
         })}>使用我的收支資料</button>
       </div>
-      {s.budget_source && <p className="pf-budget-source">收支來源為{s.budget_source.source} · {s.budget_source.account} · {s.budget_source.scope.start} 至 {s.budget_source.scope.end}。可在試算資料中校正。</p>}
+      {s.budget_source && <p className="pf-budget-source">已帶入收支資料，可在下方調整。</p>}
     </div>
   );
 
@@ -143,10 +142,10 @@ function Header({ module, personalLoan, children }: { module?: string; personalL
       {/* F-320：「示範資料」標籤拿掉 */}
       <span className="grow" />
       {children}
-      <nav className="exit">
-        <a href={personalLoan ? "#/personal" : "#/business"}>{personalLoan ? "個人服務" : "企業服務"}</a>
+      {!personalLoan && <nav className="exit">
+        <a href="#/business">企業服務</a>
         <a href="#/">回首頁</a>
-      </nav>
+      </nav>}
     </header>
   );
 }

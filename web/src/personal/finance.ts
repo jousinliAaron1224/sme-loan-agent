@@ -43,6 +43,16 @@ export interface Review {
   possible: Recurring[];
   text: string;
 }
+export interface LedgerFocus { section: "subscriptions" | "transactions"; category?: string; txn_id?: string }
+export interface SubscriptionDetails { rows: Recurring[]; monthly_total: number; period_total: number }
+export interface FinanceReply {
+  text: string;
+  focus?: LedgerFocus;
+  review?: Review;
+  selected?: string[];
+  subscriptions?: SubscriptionDetails;
+  preview?: Checkup;
+}
 
 const BASE = "/personal-finance";
 export const MONEY = new Intl.NumberFormat("zh-TW", { maximumFractionDigits: 2 });
@@ -52,18 +62,31 @@ export function scopeFrom(params: Record<string, string>): Scope {
   return { account_id: params.account_id ?? "", start: params.start ?? "", end: params.end ?? "" };
 }
 
-function query(scope: Scope, category = "") {
+function query(scope: Scope, extra = {}) {
   const params = new URLSearchParams();
-  for (const [key, value] of Object.entries({ ...scope, category })) {
+  for (const [key, value] of Object.entries({ ...scope, ...extra })) {
     if (value) params.set(key, value);
   }
   const result = params.toString();
   return result ? `?${result}` : "";
 }
 
-export const personalHref = (page: "accounts" | "checkup" | "loan", scope: Scope) => `#/personal/${page}${query(scope)}`;
-export const fetchLedger = (scope: Scope, category = "") => call<Ledger>(`${BASE}/ledger${query(scope, category)}`);
+export function selectionsFrom(value: string | undefined): string[] {
+  if (!value) return [];
+  try {
+    const items: unknown = JSON.parse(value);
+    return Array.isArray(items) ? items.filter((item): item is string => typeof item === "string").slice(0, 20) : [];
+  } catch {
+    return [];
+  }
+}
+
+export const personalHref = (page: "accounts" | "checkup" | "loan", scope: Scope, selected: string[] = []) =>
+  `#/personal/${page}${query(scope, { selected: selected.length ? JSON.stringify(selected) : "" })}`;
+export const fetchLedger = (scope: Scope, category = "") => call<Ledger>(`${BASE}/ledger${query(scope, { category })}`);
 export const fetchCheckup = (scope: Scope) => call<Checkup>(`${BASE}/checkup${query(scope)}`);
 export const savePlan = (scope: Scope, plan: Plan) => call<Checkup>(`${BASE}/checkup`, { scope, plan });
 export const classify = (txn_id: string, category: string) => call<{ ok: boolean }>(`${BASE}/classify`, { txn_id, category, confirm: true });
 export const review = (scope: Scope, page: "ledger" | "checkup") => call<Review>(`${BASE}/review`, { scope, page });
+export const financeChat = (body: { scope: Scope; page: "ledger" | "checkup"; text: string; selected?: string[]; plan?: Plan; context?: LedgerFocus }) =>
+  call<FinanceReply>(`${BASE}/chat`, body);

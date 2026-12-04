@@ -7,6 +7,7 @@
 - 最後更新：2026-12-04（合併組員 `feat/personal-loan-web`（`f084cf8`）：官網個人信貸、帳戶與支出、理財健檢）
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
 - 對應 commit：基準 `189445a`（合併組員 `f084cf8`，組員分支基準 `1970119`）。整合紀錄見 [PROGRESS](PROGRESS.md#2026-12-04-個人端共用帳本與健檢)。
+- 對應 commit：基準 `3f85224`。修改紀錄見 [PROGRESS](PROGRESS.md#2026-12-04-個人信貸對話直接帶入)。
 
 ## 1. 鳥瞰
 
@@ -229,10 +230,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/sme_loan/` | 企業貸款 | |
 | `backend/app/partner/modules/personal_loan/` | 官網個人信貸 | 獨立於企業客戶的 Demo 對話 |
 | `backend/app/partner/modules/personal_loan/__init__.py` | 套件標記 | |
-| `backend/app/partner/modules/personal_loan/agent.py` | 對話欄位擷取 | 走既有模型閘道，離線由 `mock_partner.py` 呼叫擷取規則 |
-| `backend/app/partner/modules/personal_loan/engine.py` | 本息平均攤還與壓力試算 | 收入下滑只重算結餘與緩衝判定 |
+| `backend/app/partner/modules/personal_loan/agent.py` | 信貸問答意圖與欄位擷取 | 共用模型閘道，離線由 `mock_partner.py` 判讀 |
+| `backend/app/partner/modules/personal_loan/engine.py` | 本息平均攤還與壓力試算 | 收入下滑為選填，只重算結餘與緩衝判定 |
 | `backend/app/partner/modules/personal_loan/session.py` | 個人對話、步驟、草稿與稽核 | `personal-state.json`，與企業的 `state.json` 分開 |
-| `backend/app/partner/modules/personal_loan/service.py` | 追問、欄位說明、草稿與送件確認 | 確認後帶入最近完整月的收支，試算另列節省情境。用已確認輸入判斷步驟失效 |
+| `backend/app/partner/modules/personal_loan/service.py` | 追問、欄位帶入、草稿與送件確認 | 對話資料經驗證後直接填入欄位，從帳本帶入最近完整月收支時顯示確認卡。用已確認輸入判斷步驟失效 |
 | `backend/app/partner/modules/personal_loan/present.py` | 組合共用工作頁元件 | 表單、方案與試算卡、收支來源、文件清單、預覽、進度 |
 | `backend/app/partner/modules/personal_loan/cases.py` | 儲存送件時快照 | `personal-cases.json`，同一送件確認沿用案號 |
 | `backend/app/partner/modules/personal_finance/` | 官網個人帳本與理財健檢 | 與個人信貸共用一份示範資料 |
@@ -241,6 +242,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/personal_finance/budget.py` | 月底收支、存款目標與節省方案 | 程式拆算實際支出、固定扣款及日常外推；節省按支出上限與去重後金額計算 |
 | `backend/app/partner/modules/personal_finance/preferences.py` | 分類確認與各期間的健檢設定 | `personal-finance.json`，信貸確認時取帳本實際月的快照 |
 | `backend/app/partner/modules/personal_finance/agent.py` | 對模糊交易提問、提示可能的固定扣款與解釋結果 | 共用 LLM 閘道，mock 離線回覆，查算結果由程式提供 |
+| `backend/app/partner/modules/personal_finance/chat.py` | 帳本及理財健檢對話 `POST /api/partner/personal-finance/chat` | LLM 擷取查詢與調整參數。後端依帳戶、日期和方案預覽查詢金額、解釋欄位與提供提示。分類及方案由既有確認端點寫入 |
 | `backend/app/partner/modules/biz_account/` | 企業開戶（Chris 範圍，`docs/指引_20261204_企業開戶與企業主理財.md`） | 狀態放 `state["m"]["biz-account"]`；不讀 `data/partner/credit/`、不 import `sme_loan` |
 | `backend/app/partner/modules/biz_account/__init__.py` | 套件標記 | |
 | `backend/app/partner/modules/biz_account/engine.py` | 引擎（純函式）：`identify_ubo`（持股超過 25%，一層間接持股，無人超過改高階管理人員，豁免）、`document_checklist`、`aml_risk`（只供內部）、`refuse_reasons`、`business_days` | 讀 `data/partner/biz-account/policy.json`、`documents.json` |
@@ -1095,7 +1097,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
 | `web/src/pages/` | 頁面 | |
 | `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | Banking AI Agent 大標與個人、企業、其他三張服務卡片 |
-| `web/src/pages/PersonalPage.tsx` | 個人金融（F-224） | 個人信貸、理財健檢與帳戶支出卡片，下方連到「其他業務」 |
+| `web/src/pages/PersonalPage.tsx` | 個人金融（F-224） | 個人信貸、理財健檢、帳戶與支出及其他業務四張卡片。其他業務連到 `#/other` |
 | `web/src/pages/BusinessPage.tsx` | 企業端首頁 `#/business` | 企業貸款、企業開戶、薪資轉帳和「其他業務」。進口開狀可從原模組路由進入 |
 | `web/src/other/` | 官網「其他」：AI 小幫手（F-260～F-275） | 呼叫 `/api/public/guide/*`（不帶 token） |
 | `web/src/other/OtherPage.tsx` | `#/other` 頁 | |
@@ -1113,10 +1115,11 @@ FastAPI  backend/app/main.py ─────────────────
 | 路徑 | 用途 | 重點 |
 |---|---|---|
 | `web/src/personal/` | 官網個人端 | |
-| `web/src/personal/AccountsPage.tsx` | 帳戶與支出 | 餘額、帳戶與日期篩選、每日花費、固定扣款、分類確認 |
-| `web/src/personal/CheckupPage.tsx` | 理財健檢 | 保留帳本範圍，顯示月底預估、節省項目及存款日期 |
+| `web/src/personal/AccountsPage.tsx` | 帳戶與支出 | 帳戶與日期篩選、對話定位明細、分類確認與支出帶入健檢 |
+| `web/src/personal/CheckupPage.tsx` | 理財健檢 | 以帳本範圍及支出清單延續對話，預覽調整並確認儲存 |
+| `web/src/personal/FinanceWorkspace.tsx` | 個人收支對話工作區 | 左欄共用信貸的 ChatLog、Composer，右欄放常用選項與明細，手機可從頁底展開對話 |
 | `web/src/personal/LoanCashflow.tsx` | 信貸方案的收支比較 | 並排顯示實際收支、節省情境及扣除月付後的存款目標 |
-| `web/src/personal/finance.ts` | 個人帳本 API 型別與呼叫 | 沿用官網 `/api/partner` 的 fetch，選定範圍透過 hash 傳遞 |
+| `web/src/personal/finance.ts` | 個人帳本 API 型別與呼叫 | 沿用官網 `/api/partner` 的 fetch，帳本範圍與選定支出透過 hash 傳遞 |
 | `web/src/personal/personal.css` | 個人端樣式 | 使用官網色票，樣式限於個人頁及個人信貸試算區 |
 
 ### web/src/business/

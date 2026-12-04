@@ -22,6 +22,7 @@ from .evidence import used
 from .llm.gateway import get_gateway
 from .modules import handlers, registry
 from .modules.personal_finance import agent as finance_agent
+from .modules.personal_finance import chat as finance_chat
 from .modules.personal_finance import ledger as finance_ledger
 from .modules.personal_finance import preferences as finance_preferences
 from .modules.personal_loan import cases as personal_cases
@@ -287,6 +288,11 @@ def personal_checkup_update(body: dict = Body(...)):
 def personal_finance_review(body: dict = Body(...)):
     period = finance_ledger.scope(body.get("scope"))
     return finance_agent.review(period, "ledger" if body.get("page") == "ledger" else "checkup")
+
+
+@router.post("/personal-finance/chat")
+def personal_finance_chat(body: dict = Body(...)):
+    return finance_chat.respond(body)
 
 
 # ---------- 個人信貸（獨立對話與案件） ----------

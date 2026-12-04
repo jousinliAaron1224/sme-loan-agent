@@ -34,7 +34,7 @@ def amortize(amount: int, months: int, annual_rate: float) -> dict:
 LABELS = {"purpose": "借款用途", "amount": "預計借款金額", "income": "每月實領收入",
           "expenses": "每月生活支出（不含既有貸款月付）", "existing": "既有貸款月付", "buffer": "希望保留的生活緩衝",
           "deferred": "可延後支出", "months": "還款期數", "income_drop": "每月減少收入",
-          "applicant": "申請人姓名（請使用虛構姓名）", "contact": "聯絡方式（請使用模擬資料）"}
+          "applicant": "申請人姓名", "contact": "聯絡方式"}
 BASIC = ["purpose", "amount", "income", "expenses", "existing", "buffer"]
 
 
@@ -55,7 +55,7 @@ def validate(values: dict, current: dict) -> dict:
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0 <= value <= 10_000_000 or value != int(value):
             raise ActionError(f"{LABELS[key]}須為有效的非負整數")
         if key == "amount" and not p["amount_min"] <= value <= p["amount_max"]:
-            raise ActionError("模擬借款金額須介於 1 至 300 萬元")
+            raise ActionError("試算金額須介於 1 至 300 萬元")
         if key == "months" and value not in p["allowed_months"]:
             raise ActionError("請選擇畫面提供的還款期數")
         out[key] = int(value)
@@ -96,9 +96,7 @@ def compare(values: dict) -> list[dict]:
         else:
             shorter = p["allowed_months"][-2]
             plans.append(("adjusted", "縮短還款期間", amount, shorter, "縮短期數減少總利息，月付增加；請比較緩衝是否足夠。"))
-    drop = values.get("income_drop")
-    if drop is None:
-        drop = round(values["income"] * p["default_income_drop_ratio"])
+    drop = values.get("income_drop") or 0
     out = []
     for code, name, principal, term, reason in plans:
         loan = amortize(principal, term, p["annual_rate"])

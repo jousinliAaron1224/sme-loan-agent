@@ -4,7 +4,7 @@ import "./personal.css";
 export interface LoanComparison {
   savings: number;
   scenarios: {
-    label: string; before: number; after: { monthly_payment: number; remaining: number; verdict: string };
+    label: string; before: number; after: { remaining: number; verdict: string };
     goal_before: GoalResult | null; goal_after: GoalResult | null;
   }[];
 }
@@ -20,7 +20,6 @@ export function LoanCashflow({ comparison }: { comparison: LoanComparison }) {
       <thead><tr><th aria-label="比較項目" />{comparison.scenarios.map((s) => <th key={s.label} scope="col">{s.label}</th>)}</tr></thead>
       <tbody>
         <tr><th scope="row">借款前每月結餘</th>{comparison.scenarios.map((s) => <td key={s.label}>{money(s.before)}</td>)}</tr>
-        <tr><th scope="row">新貸款月付</th>{comparison.scenarios.map((s) => <td key={s.label}>{money(s.after.monthly_payment)}</td>)}</tr>
         <tr><th scope="row">扣除新月付後結餘</th>{comparison.scenarios.map((s) => <td key={s.label}>{money(s.after.remaining)}<small>{s.after.verdict}</small></td>)}</tr>
         {comparison.scenarios[0]?.goal_before && <>
           <tr><th scope="row">借款前預估達標</th>{comparison.scenarios.map((s) => <td key={s.label}>{s.goal_before && eta(s.goal_before)}</td>)}</tr>
@@ -29,6 +28,6 @@ export function LoanCashflow({ comparison }: { comparison: LoanComparison }) {
         </>}
       </tbody>
     </table></div>
-    <p>節省方案每月預估少支出 {money(comparison.savings)}。</p>
+    {comparison.savings > 0 && <p>節省後每月預估少支出 {money(comparison.savings)}。</p>}
   </details>;
 }

@@ -9,7 +9,7 @@ import { HomePage } from "./pages/HomePage";
 import { PersonalPage } from "./pages/PersonalPage";
 import { AccountsPage } from "./personal/AccountsPage";
 import { CheckupPage } from "./personal/CheckupPage";
-import { scopeFrom } from "./personal/finance";
+import { scopeFrom, selectionsFrom } from "./personal/finance";
 import { useRoute, type Route } from "./router";
 import { SiteShell } from "./site/SiteShell";
 
@@ -49,7 +49,7 @@ function PersonalRoute({ route }: { route: Route }) {
     case "/personal/accounts":
       return <AccountsPage key={scopeKey} initialScope={scope} />;
     case "/personal/checkup":
-      return <CheckupPage key={scopeKey} scope={scope} />;
+      return <CheckupPage key={scopeKey + (route.params.selected ?? "")} scope={scope} selected={selectionsFrom(route.params.selected)} />;
     default:
       return <PersonalPage />;
   }
