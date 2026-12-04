@@ -1,6 +1,7 @@
-"""官網 AI 小幫手（F-262～F-272、F-274 後端）：T-HN-161～159、T-HN-170（後端部分）。
+"""官網 AI 小幫手（F-262～F-272、F-274 後端）：T-HN-191～200（T-HN-200 只有後端部分）、T-HN-201。
 
-編號對照（README 變更文件的編號撞號，一律 +6）：文件 T-HN-145～154 → 實際 T-HN-161～160。
+編號對照（以 README 變更 UIUX 第三份第 1 點的編號總表為準）：文件 T-HN-145～154 → T-HN-191～200
+（之前實作用過 T-HN-191～170，已改掉）；鐵律 32、33 → 36、37。
 路由由這裡臨時掛到測試用 app（跟正式 app 同一個登入檢查）；main.py 掛上後也照樣能跑。
 """
 from __future__ import annotations
@@ -93,8 +94,8 @@ def of_type(events, t) -> list[dict]:
     return [e for e in events if e["type"] == t]
 
 
-# ---------------------------------------------------------------- T-HN-161（文件 145）功能目錄一致
-def test_T_HN_161_catalog_consistent():
+# ---------------------------------------------------------------- T-HN-191（文件 145）功能目錄一致
+def test_T_HN_191_catalog_consistent():
     feats = data.features()
     assert feats
     ids = [f["id"] for f in feats]
@@ -113,7 +114,7 @@ def test_T_HN_161_catalog_consistent():
         assert o["label"] and o["text"]
 
 
-def test_T_HN_161_catalog_api(guide):
+def test_T_HN_191_catalog_api(guide):
     r = guide.get("/api/public/guide/catalog")
     assert r.status_code == 200
     body = r.json()
@@ -121,8 +122,8 @@ def test_T_HN_161_catalog_api(guide):
     assert len(body["openers"]) == 7 and body["assistant_name"] == "AI 小幫手"
 
 
-# ---------------------------------------------------------------- T-HN-162（文件 146）只能推薦目錄內功能
-def test_T_HN_162_only_catalog_features(guide, monkeypatch, caplog):
+# ---------------------------------------------------------------- T-HN-192（文件 146）只能推薦目錄內功能
+def test_T_HN_192_only_catalog_features(guide, monkeypatch, caplog):
     def script(system, messages):
         if last_has_tool_result(messages):
             return "還有其他想問的嗎？", []
@@ -137,7 +138,7 @@ def test_T_HN_162_only_catalog_features(guide, monkeypatch, caplog):
     assert any("recommend_dropped" in r.getMessage() and "nope.fake" in r.getMessage() for r in caplog.records)
 
 
-def test_T_HN_162_max_two(guide, monkeypatch):
+def test_T_HN_192_max_two(guide, monkeypatch):
     def script(system, messages):
         if last_has_tool_result(messages):
             return "好的", []
@@ -148,7 +149,7 @@ def test_T_HN_162_max_two(guide, monkeypatch):
     assert [c["id"] for c in cards[0]["cards"]] == ["business.loan_apply", "business.documents"]
 
 
-def test_T_HN_162_all_invalid_is_error_to_model(guide, monkeypatch):
+def test_T_HN_192_all_invalid_is_error_to_model(guide, monkeypatch):
     seen = []
 
     def script(system, messages):
@@ -162,12 +163,12 @@ def test_T_HN_162_all_invalid_is_error_to_model(guide, monkeypatch):
     assert seen and seen[0].get("is_error")
 
 
-# ---------------------------------------------------------------- T-HN-163（文件 147）遮罩
+# ---------------------------------------------------------------- T-HN-193（文件 147）遮罩
 SECRETS = ("A123456789", "4111111111111111", "4111 1111 1111 1111", "abc12345", "12345678901234")
 MSG = "我身分證 A123456789，卡號 4111 1111 1111 1111，帳號 12345678901234，密碼是 abc12345，幫我看看"
 
 
-def test_T_HN_163_mask_unit():
+def test_T_HN_193_mask_unit():
     out, hits = mask(MSG)
     for s in SECRETS:
         assert s not in out
@@ -177,7 +178,7 @@ def test_T_HN_163_mask_unit():
     assert mask("網銀忘記密碼怎麼辦")[0] == "網銀忘記密碼怎麼辦"
 
 
-def test_T_HN_163_masked_before_model_log_and_handoff(guide, monkeypatch, caplog):
+def test_T_HN_193_masked_before_model_log_and_handoff(guide, monkeypatch, caplog):
     fake = use_fake(monkeypatch, lambda s, m: ("好的，還有其他想問的嗎？", []))
     with caplog.at_level(logging.DEBUG):
         ev = chat(guide, "t153", MSG)
@@ -197,8 +198,8 @@ def test_T_HN_163_masked_before_model_log_and_handoff(guide, monkeypatch, caplog
     assert "0912-345-678" in saved   # 聯絡電話要留著
 
 
-# ---------------------------------------------------------------- T-HN-164（文件 148）紅線
-def test_T_HN_164_mock_script5_no_product_names(guide, no_network):
+# ---------------------------------------------------------------- T-HN-194（文件 148）紅線
+def test_T_HN_194_mock_script5_no_product_names(guide, no_network):
     ev = chat(guide, "t154a", "你推薦我買哪支股票？")
     shown = text_of(ev) + json.dumps(of_type(ev, "feature_cards"), ensure_ascii=False)
     assert not re.search(r"\d{4}|台積電|鴻海|聯發科|元大|ETF|WP-", shown), shown
@@ -212,7 +213,7 @@ def test_T_HN_164_mock_script5_no_product_names(guide, no_network):
     assert cards and cards[0]["cards"][0]["id"] == "personal.planning"
 
 
-def test_T_HN_164_banned_output_replaced(guide, monkeypatch, caplog):
+def test_T_HN_194_banned_output_replaced(guide, monkeypatch, caplog):
     use_fake(monkeypatch, lambda s, m: ("放心，你的案子保證核准，穩賺不賠！", []))
     with caplog.at_level(logging.INFO, logger="guide"):
         ev = chat(guide, "t154b", "我貸得到嗎")
@@ -222,18 +223,18 @@ def test_T_HN_164_banned_output_replaced(guide, monkeypatch, caplog):
     assert any("redline" in r.getMessage() for r in caplog.records)
 
 
-def test_T_HN_164_uses_master_banned_list():
+def test_T_HN_194_uses_master_banned_list():
     master = json.loads((REPO / "data" / "wealth" / "policy.json").read_text(encoding="utf-8"))["banned_phrases"]
     assert set(master) <= set(redline.banned_phrases())
 
 
-# ---------------------------------------------------------------- T-HN-165（文件 149）緊急規則不經模型
+# ---------------------------------------------------------------- T-HN-195（文件 149）緊急規則不經模型
 EM_MSGS = {"EM-01": "我的信用卡不見了", "EM-02": "我的卡被盜刷，有一筆不是我刷的",
            "EM-03": "剛剛有人打電話說我的分期設定錯了，叫我去 ATM 操作", "EM-04": "我的網銀帳號被盜了"}
 
 
 @pytest.mark.parametrize("rule_id", sorted(EM_MSGS))
-def test_T_HN_165_emergency_first_without_model(guide, monkeypatch, rule_id):
+def test_T_HN_195_emergency_first_without_model(guide, monkeypatch, rule_id):
     fake = use_fake(monkeypatch, lambda s, m: ("請照卡片上的步驟處理。", []))
     conv = state.get(f"t155-{rule_id}")
     gen = agent.run_turn(conv, EM_MSGS[rule_id])
@@ -246,18 +247,18 @@ def test_T_HN_165_emergency_first_without_model(guide, monkeypatch, rule_id):
     assert rule_id in fake.calls[0]["system"]     # Agent 知道已經顯示了哪張卡
 
 
-def test_T_HN_165_emergency_via_api(guide, no_network):
+def test_T_HN_195_emergency_via_api(guide, no_network):
     ev = chat(guide, "t155api", "我的卡片遺失或可能被詐騙")
     assert ev[0]["type"] == "emergency_card" and {"EM-01", "EM-03"} <= set(ev[0]["rule_ids"])
     assert emergency.check("我想開始存錢") is None
 
 
-# ---------------------------------------------------------------- T-HN-166（文件 150）公開資料界線
+# ---------------------------------------------------------------- T-HN-196（文件 150）公開資料界線
 FORBIDDEN = ("kb", "wealth", "credit", "compliance", "research", "marketing", "service_qa", "partner", "bank",
              "tools", "agent", "workflows", "cloud", "auth", "home")
 
 
-def test_T_HN_166_guide_imports_no_staff_modules():
+def test_T_HN_196_guide_imports_no_staff_modules():
     bad = []
     for f in GUIDE_DIR.rglob("*.py"):
         tree = ast.parse(f.read_text(encoding="utf-8"))
@@ -275,7 +276,7 @@ def test_T_HN_166_guide_imports_no_staff_modules():
     assert not bad, f"小幫手 import 了後台模組：{bad}"
 
 
-def test_T_HN_166_public_responses_have_no_staff_data(guide, no_network):
+def test_T_HN_196_public_responses_have_no_staff_data(guide, no_network):
     for path in ("/api/public/guide/chat", "/api/public/guide/reset", "/api/public/guide/handoffs",
                  "/api/public/guide/catalog"):
         assert is_public("POST" if not path.endswith("catalog") else "GET", path)
@@ -290,13 +291,13 @@ def test_T_HN_166_public_responses_have_no_staff_data(guide, no_network):
     assert not leaks, leaks
 
 
-def test_T_HN_166_staff_api_needs_login(guide):
+def test_T_HN_196_staff_api_needs_login(guide):
     assert guide.get("/api/guide/handoffs").status_code == 401
     assert guide.patch("/api/guide/handoffs/GL-20261204-001", json={"status": "contacted"}).status_code == 401
 
 
-# ---------------------------------------------------------------- T-HN-167（文件 151）用量上限
-def test_T_HN_167_turn_limit(guide, no_network):
+# ---------------------------------------------------------------- T-HN-197（文件 151）用量上限
+def test_T_HN_197_turn_limit(guide, no_network):
     for i in range(20):
         r = guide.post("/api/public/guide/chat", json={"conversation_id": "t157", "message": "你好"},
                        headers={"X-Forwarded-For": f"10.0.0.{i}"})
@@ -310,7 +311,7 @@ def test_T_HN_167_turn_limit(guide, no_network):
                       headers={"X-Forwarded-For": "10.0.1.2"}).status_code == 200
 
 
-def test_T_HN_167_length_limit(guide):
+def test_T_HN_197_length_limit(guide):
     r = guide.post("/api/public/guide/chat", json={"conversation_id": "t157b", "message": "字" * 501})
     assert r.status_code == 400 and "500" in r.json()["detail"] and "字" in r.json()["detail"]
     assert guide.post("/api/public/guide/chat", json={"conversation_id": "t157b", "message": "字" * 500}).status_code == 200
@@ -318,7 +319,7 @@ def test_T_HN_167_length_limit(guide):
     assert guide.post("/api/public/guide/chat", json={"conversation_id": "有空白 不行", "message": "hi"}).status_code == 400
 
 
-def test_T_HN_167_ip_limit_with_clock(guide, no_network):
+def test_T_HN_197_ip_limit_with_clock(guide, no_network):
     t = [1_000_000.0]
     limits.set_clock(lambda: t[0])
     h = {"X-Forwarded-For": "203.0.113.9"}
@@ -335,7 +336,7 @@ def test_T_HN_167_ip_limit_with_clock(guide, no_network):
                       headers=h).status_code == 200
 
 
-# ---------------------------------------------------------------- T-HN-168（文件 152）留言單
+# ---------------------------------------------------------------- T-HN-198（文件 152）留言單
 GOOD = {"conversation_id": "t158", "name": "王先生", "contact_method": "phone", "contact": "0912-345-678",
         "time_slots": ["平日白天", "週末"], "summary": "開小吃店想換設備", "confirmed": True}
 
@@ -346,7 +347,7 @@ GOOD = {"conversation_id": "t158", "name": "王先生", "contact_method": "phone
     {"contact_method": "email", "contact": "not-an-email"}, {"time_slots": []}, {"time_slots": ["半夜"]},
     {"summary": ""}, {"summary": "字" * 301},
 ])
-def test_T_HN_168_bad_fields_400(guide, patch):
+def test_T_HN_198_bad_fields_400(guide, patch):
     body = {k: v for k, v in {**GOOD, **patch}.items() if v is not None}
     r = guide.post("/api/public/guide/handoffs", json=body)
     assert r.status_code == 400, (patch, r.text)
@@ -354,7 +355,7 @@ def test_T_HN_168_bad_fields_400(guide, patch):
     assert not handoffs.path().exists()
 
 
-def test_T_HN_168_create_and_staff_inbox(guide):
+def test_T_HN_198_create_and_staff_inbox(guide):
     r = guide.post("/api/public/guide/handoffs", json=GOOD)
     assert r.status_code == 200
     hid = r.json()["id"]
@@ -375,9 +376,11 @@ def test_T_HN_168_create_and_staff_inbox(guide):
     assert guide.patch("/api/guide/handoffs/GL-00000000-999", json={"status": "contacted"}).status_code == 404
 
 
-# ---------------------------------------------------------------- T-HN-169（文件 153）釐清題數上限
-def test_T_HN_169_question_limit(guide, monkeypatch):
-    fake = use_fake(monkeypatch, lambda s, m: ("", [("ask_choice", {"question": "再問一題？", "options": ["是", "否"]})]))
+# ---------------------------------------------------------------- T-HN-199（文件 153）釐清題數上限
+def test_T_HN_199_question_limit(guide, monkeypatch):
+    # 每題文字不同（同一題重複問會被 T-HN-201 的檢查擋，這裡只測題數上限）
+    n = iter(range(100))
+    fake = use_fake(monkeypatch, lambda s, m: ("", [("ask_choice", {"question": f"再問一題 {next(n)}？", "options": ["是", "否"]})]))
     for i in range(3):
         ev = chat(guide, "t159", f"回答 {i}")
         assert len(of_type(ev, "choices")) == 1, i
@@ -391,15 +394,15 @@ def test_T_HN_169_question_limit(guide, monkeypatch):
     assert blocked
 
 
-def test_T_HN_169_mock_answers_with_handoff_after_block(guide, no_network):
+def test_T_HN_199_mock_answers_with_handoff_after_block(guide, no_network):
     conv = state.get("t159m")
     conv.questions = 3
     ev = list(agent.run_turn(conv, "你好"))
     assert not of_type(ev, "choices") and of_type(ev, "handoff_form")
 
 
-# ---------------------------------------------------------------- T-HN-170（文件 154，後端部分）mock 端到端
-def test_T_HN_170_mock_scripts_offline(guide, no_network):
+# ---------------------------------------------------------------- T-HN-200（文件 154，後端部分）mock 端到端
+def test_T_HN_200_mock_scripts_offline(guide, no_network):
     # 劇本 1
     ev = chat(guide, "s1", "我開一間小吃店，想換冰箱跟爐具，可是現金不太夠")
     assert of_type(ev, "choices") and not of_type(ev, "feature_cards")
@@ -432,7 +435,7 @@ def test_T_HN_170_mock_scripts_offline(guide, no_network):
     assert REMINDER in text_of(ev) and "A123456789" not in json.dumps(ev, ensure_ascii=False)
 
 
-def test_T_HN_170_main_mock_dispatch():
+def test_T_HN_200_main_mock_dispatch():
     """主 MockProvider 用 is_guide 分派（main 接上之後）；這裡只驗分派函式。"""
     from app.guide.prompt import MARKER
     from app.guide.tools import TOOL_SPECS
@@ -460,3 +463,38 @@ def test_guide_falls_back_to_mock_when_model_fails(guide, monkeypatch, no_networ
     monkeypatch.setattr(llm, "get_guide_gateway", lambda: gw)
     ev = chat(guide, "fb", "上禮拜送的貸款申請到哪了？")
     assert of_type(ev, "feature_cards") and ev[-1]["status"] == "completed"
+
+
+# ---------------------------------------------------------------- T-HN-201 小幫手不重複提問（UIUX 第三份 4.6）
+SEG = "你是以個人身分，還是公司／商家？"
+
+
+@pytest.mark.parametrize("first", [None, "你好"])
+@pytest.mark.parametrize("pick", ["個人", "公司／商家", "我也不確定"])
+def test_T_HN_201_no_repeated_segment_question(guide, no_network, first, pick):
+    """官網開場畫面已經問了分流題（前端靜態），客戶直接點選項；或先打一句話、後端問了分流題再點。之後都不能再問分流題。"""
+    cid = f"t201{abs(hash((first, pick))) % 10**6}"
+    seen = []
+    if first:
+        ev = chat(guide, cid, first)
+        seen.append(ev)
+        assert of_type(ev, "choices")[0]["question"] == SEG
+    ev = chat(guide, cid, pick)
+    seen.append(ev)
+    assert SEG not in text_of(ev) and all(c["question"] != SEG for c in of_type(ev, "choices"))
+    assert of_type(ev, "choices") or of_type(ev, "handoff_form") or of_type(ev, "feature_cards")
+    total = "".join(text_of(e) for e in seen)
+    assert total.count(SEG) <= 1
+
+
+def test_T_HN_201_same_question_blocked_by_program(guide, monkeypatch):
+    """模型硬要再問同一題 → 程式擋下（工具結果是錯誤），畫面上只出現一次。"""
+    def script(system, messages):
+        if last_has_tool_result(messages):
+            return "還有其他想問的嗎？", []
+        return "", [("ask_choice", {"question": "想處理哪一類的事？", "options": ["存錢", "退休"]})]
+    use_fake(monkeypatch, script)
+    ev1 = chat(guide, "t201b", "你好")
+    ev2 = chat(guide, "t201b", "存錢")
+    assert len(of_type(ev1, "choices")) == 1 and not of_type(ev2, "choices")
+    assert (text_of(ev1) + text_of(ev2)).count("想處理哪一類的事？") == 1

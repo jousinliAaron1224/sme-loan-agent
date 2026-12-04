@@ -10,11 +10,6 @@ import { goLink, MODULE_NEED } from "./nav";
 
 const AUTO_MS = 8000; // 8 秒自動換頁（工程預設）
 
-/** F-96 依時段問候（瀏覽器時間：5–11 早安、11–18 午安、其他晚安） */
-function greeting(d = new Date()): string {
-  const h = d.getHours();
-  return h >= 5 && h < 11 ? "早安" : h >= 11 && h < 18 ? "午安" : "晚安";
-}
 
 const FEATURES: { route: RouteName; module: ModuleId; label: string; icon: ReactNode; adminOnly?: boolean }[] = [
   { route: "wealth", module: "wealth", label: "財管建議書", icon: <IconProposal /> },
@@ -48,7 +43,7 @@ function Bars({ bars }: { bars: PosterBar[] }) {
   );
 }
 
-function Carousel({ posters, hello }: { posters: Poster[]; hello: string }) {
+function Carousel({ posters }: { posters: Poster[] }) {
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const n = posters.length;
@@ -73,7 +68,6 @@ function Carousel({ posters, hello }: { posters: Poster[]; hello: string }) {
         touchX.current = null;
         if (Math.abs(dx) > 50) go(slide + (dx < 0 ? 1 : -1));
       }}>
-      {hello && <div className="home-hello">{hello}</div>}
       <div className="home-track" style={{ transform: `translateX(-${slide * 100}%)` }}>
         {posters.map((p, i) => (
           <article key={p.key} className={`home-slide home-slide-${p.key}`} role="group" aria-roledescription="海報"
@@ -137,18 +131,16 @@ export function HomePage() {
     api.home().then(setData).catch((e: Error) => setError(e.message));
   }, []);
 
-  const name = data?.greeting_name || me?.name || "";
-  const hello = name ? `${greeting()}，${name}` : "";
+  // F-256：海報左上角的問候拿掉（F-96 停用）
   const isAdmin = me?.role === "admin" || !!me?.modules.includes("admin");
   const features = FEATURES.filter((f) => !f.adminOnly || isAdmin);
 
   return (
     <div className="home">
       {data && data.posters.length > 0 ? (
-        <Carousel posters={data.posters} hello={hello} />
+        <Carousel posters={data.posters} />
       ) : (
         <section className="home-hero home-hero-empty">
-          {hello && <div className="home-hello">{hello}</div>}
           <div className="home-slide-in">
             <div className="home-slide-main">
               <h2 className="home-slide-t">{error ? "首頁資料暫時無法載入" : data ? "目前沒有新的重點" : "載入中…"}</h2>

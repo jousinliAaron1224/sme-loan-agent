@@ -222,13 +222,30 @@ def test_T_HN_061_expiry(anon_client):
     clock.set_clock(fake)
     short = login(anon_client, "advisor@workbench.demo", DEFAULT_PASSWORD).json()
     long_ = login(anon_client, "advisor@workbench.demo", DEFAULT_PASSWORD, remember=True).json()
-    fake.t += 12 * 3600 - 1
+    # F-258（T-HN-188）改成一般 7 天、記住我 30 天
+    fake.t += 7 * 24 * 3600 - 1
     assert _me(anon_client, short["token"]) == 200
     fake.t += 2
-    assert _me(anon_client, short["token"]) == 401           # 一般 12 小時
-    assert _me(anon_client, long_["token"]) == 200           # 記住我 7 天
-    fake.t += 7 * 24 * 3600
+    assert _me(anon_client, short["token"]) == 401           # 一般 7 天
+    assert _me(anon_client, long_["token"]) == 200           # 記住我 30 天
+    fake.t += 23 * 24 * 3600
     assert _me(anon_client, long_["token"]) == 401
+
+
+def test_T_HN_188_token_days_and_restart(anon_client, monkeypatch):
+    """T-HN-188：到期＝簽發＋7 天／記住我＋30 天；同一個 AUTH_SECRET 重新啟動（清快取）後舊 token 照樣有效。"""
+    fake = FakeClock()
+    clock.set_clock(fake)
+    t0 = clock.now_ms()
+    _, exp = tokens.issue("ADM01")
+    _, exp_r = tokens.issue("ADM01", remember=True)
+    assert exp - t0 == 7 * 24 * 3600 * 1000
+    assert exp_r - t0 == 30 * 24 * 3600 * 1000
+    monkeypatch.setenv("AUTH_SECRET", "fixed-secret-for-test")
+    token = login(anon_client, "advisor@workbench.demo", DEFAULT_PASSWORD).json()["token"]
+    tokens._cache.clear()   # 模擬重啟／容器重建：記憶體裡的密鑰沒了，只剩 .env 的 AUTH_SECRET
+    monkeypatch.setenv("AUTH_SECRET_FILE", "/nonexistent-dir-for-test/auth_secret")
+    assert _me(anon_client, token) == 200
 
 
 def test_T_HN_061_env_secret_overrides(anon_client, monkeypatch):

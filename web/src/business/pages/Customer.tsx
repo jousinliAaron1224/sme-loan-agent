@@ -1,4 +1,4 @@
-// 照抄自組員客戶端 repo（AI 金融夥伴）frontend/src/pages/Customer.tsx，來源 commit 7b59d45；改動見 web/src/business/CustomerApp.tsx 檔頭。
+// 照抄自組員客戶端 repo（AI 金融夥伴）frontend/src/pages/Customer.tsx，來源 commit 7b59d45；改動見 web/src/business/CustomerApp.tsx 檔頭；F-320 拿掉標題列「示範資料」標籤。
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import { FactsProvider } from "../components/Evidence";
@@ -88,7 +88,7 @@ function Header({ module, children }: { module?: string; children?: React.ReactN
     <header className="top">
       <a className="brand" href="#/business"><span className="mark" />華南銀行<em>AI 金融夥伴</em></a>
       {module && <span className="mod">{module}</span>}
-      <span className="tag">示範資料</span>
+      {/* F-320：「示範資料」標籤拿掉 */}
       <span className="grow" />
       {children}
       <nav className="exit"><a href="#/">回首頁</a></nav>

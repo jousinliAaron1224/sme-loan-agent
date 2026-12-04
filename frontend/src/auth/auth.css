@@ -114,7 +114,6 @@
 .auth-login-logo b { display: block; font-size: 52px; font-weight: 700; letter-spacing: .02em; line-height: 1.15; white-space: nowrap; }
 .auth-login-logo span { display: block; font-size: 18px; letter-spacing: 2px; opacity: .85; margin-top: 6px; white-space: nowrap; }
 .auth-login-logo .auth-logo { flex: none; }
-.auth-login-motto { margin: 0; font-size: 32px; line-height: 1.7; font-weight: 500; }
 .auth-login-side { display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
 .auth-login-card {
   width: min(420px, 100%); background: #fff; border-radius: 16px; box-shadow: var(--card-shadow);
@@ -133,7 +132,6 @@
   .auth-login-logo b { font-size: 42px; }
   .auth-login-logo span { font-size: 15px; }
   .auth-login-logo .auth-logo { width: 72px; height: 72px; }
-  .auth-login-motto { font-size: 26px; }
 }
 @media (max-width: 900px) {
   .auth-login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
@@ -144,13 +142,11 @@
   .auth-login-logo .auth-logo { width: 52px; height: 52px; }
   .auth-login-logo b { font-size: 32px; white-space: normal; }
   .auth-login-logo span { font-size: 12px; letter-spacing: 1px; white-space: normal; }
-  .auth-login-motto { font-size: 18px; line-height: 1.6; }
   .auth-login-side { align-items: flex-start; padding: 24px 16px; }
 }
 @media (max-width: 520px) {
   .auth-login-logo b { font-size: 26px; }
   .auth-login-logo .auth-logo { width: 44px; height: 44px; }
-  .auth-login-motto { font-size: 16px; }
   .auth-login-card { padding: 24px 20px; }
 }
 

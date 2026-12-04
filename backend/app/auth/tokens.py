@@ -1,9 +1,10 @@
 """登入 token：`v1.<payload>.<簽章>`，HMAC-SHA256、base64url（對照法巴版 api/acct.js 的 sign／verify）。
 
 - payload 只有 `u`（user_id）與 `exp`（到期，毫秒）。
-- 一般 12 小時、勾「記住我」7 天（工程預設）。
+- 一般 7 天、勾「記住我」30 天（F-258 工程預設；原本 12 小時／7 天）。
 - 密鑰：環境變數 `AUTH_SECRET`；沒填就自動產生一組存在 `AUTH_SECRET_FILE`（預設 data/runtime/auth_secret，不進 git），
-  重啟沿用。密鑰不出現在任何回應或 log（鐵律 18）。
+  重啟沿用；但容器重建時 data/runtime/ 不保留，所以伺服器一定要在 .env 填 AUTH_SECRET（scripts/deploy.sh 會在沒填時自動補）。
+  密鑰不出現在任何回應或 log（鐵律 18）。
 """
 from __future__ import annotations
 
@@ -20,8 +21,8 @@ from pathlib import Path
 from ..config import REPO_ROOT
 from . import clock
 
-TOKEN_HOURS = 12
-REMEMBER_DAYS = 7
+TOKEN_HOURS = 7 * 24   # F-258：一般 7 天（名稱沿用）
+REMEMBER_DAYS = 30
 
 _lock = threading.Lock()
 _cache: dict[str, str] = {}   # 密鑰檔路徑 → 密鑰（讀過一次就不再讀檔）

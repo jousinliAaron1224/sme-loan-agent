@@ -86,7 +86,9 @@ function applyEvent(item: Item, e: GuideEvent): Item {
       else blocks.push({ k: "text", text: e.text });
       break;
     case "choices":
-      if (e.question) blocks.push({ k: "text", text: e.question });
+      // 第三份 4.6：問題文字已經用 text_delta 串流出來的話不要再畫一次（之前同一題會出現兩次）
+      if (e.question && !(last?.k === "text" && last.text.trim().endsWith(e.question.trim())))
+        blocks.push({ k: "text", text: e.question });
       blocks.push({ k: "choices", options: e.options.slice(0, 4) });
       break;
     case "feature_cards":
@@ -244,7 +246,7 @@ export function GuideChat({
   const renderCard = (raw: FeatureCard, summary: string) => {
     const base = catalog.find((f) => f.id === raw.id);
     const c = { ...base, ...raw } as FeatureEntry & FeatureCard;
-    if (!c.name) return null; // 目錄裡沒有的 id 不畫（鐵律 32，後端也會擋）
+    if (!c.name) return null; // 目錄裡沒有的 id 不畫（鐵律 36，後端也會擋）
     const soon = c.status === "coming_soon";
     return (
       <div key={c.id} className={soon ? "guide-card soon" : "guide-card"}>

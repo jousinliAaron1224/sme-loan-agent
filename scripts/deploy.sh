@@ -28,6 +28,10 @@ fi
 # 2. 拉最新程式
 git pull --ff-only
 
+# 2.5 F-258：.env 沒有 AUTH_SECRET 就補一組（只在沒填時寫入、不輸出值），重建容器後登入 token 照樣有效
+touch .env
+grep -q '^AUTH_SECRET=.\+' .env || echo "AUTH_SECRET=$(openssl rand -hex 32)" >> .env
+
 # 3. 重建並重啟（只影響本專案）
 docker compose -p "${PROJECT}" up -d --build --remove-orphans
 

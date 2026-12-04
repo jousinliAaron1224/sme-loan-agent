@@ -162,7 +162,8 @@ def _plan(system: str, text: str, last_q: str, history: str) -> tuple[list[dict]
                       "這個服務適合你："),
                  _handoff(f"想開始存錢理財；每月約可存：{t}")],
                 "「理財規劃」這個功能即將推出，你可以先留言給行員，請專人幫你規劃。")
-    if last_q == SEGMENT_Q[0]:
+    # 第三份 4.6：官網開場畫面本身就問了分流題（前端靜態文字，不在對話紀錄裡），客戶直接點選項也算回答
+    if last_q == SEGMENT_Q[0] or t in SEGMENT_Q[1]:
         if "不確定" in t:
             return [_handoff(need or "不確定要找什麼服務", "沒關係，我請行員直接跟你聯絡比較快。")], "填好留言單，行員會在你方便的時段聯絡你。"
         return [_ask(BUSINESS_Q if ("公司" in t or "商家" in t) else PERSONAL_Q)], ""

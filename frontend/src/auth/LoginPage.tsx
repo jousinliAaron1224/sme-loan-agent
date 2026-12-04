@@ -124,11 +124,7 @@ export function LoginPage() {
               <span>AI WORKBENCH FOR BANKING</span>
             </div>
           </div>
-          <p className="auth-login-motto">
-            數字由程式算、文字由 AI 寫、
-            <br />
-            合規由規則查、決定由人做。
-          </p>
+          {/* F-255：標語拿掉 */}
         </div>
       </section>
 
