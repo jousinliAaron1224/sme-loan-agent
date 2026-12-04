@@ -126,6 +126,8 @@ def workflows() -> list[dict]:
 def _check_customer(workflow_id: str, customer_id: str) -> None:
     if workflow_id == "research_report":  # 流程 E：customer_id 放報告編號，不是客戶
         return
+    if workflow_id == "kb_assistant":  # 知識庫助理不針對客戶（F-243）
+        return
     if workflow_id == "credit_memo":  # 流程 A：customer_id 放案號（CR-001…）
         from .credit.store import CreditError, get_credit_store
         try:

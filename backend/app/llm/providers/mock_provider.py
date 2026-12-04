@@ -229,6 +229,9 @@ class MockProvider:
     model = "mock-script-v1"
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
+        from .mock_kb_assistant import complete as kb_complete, is_kb_assistant
+        if is_kb_assistant(tools):  # 知識庫助理（F-249）：工具清單有 open_bank_doc
+            return kb_complete(system, messages, tools)
         from .mock_partner import complete as partner_complete, is_partner
         if is_partner(tools):  # 客戶端（F-213）：工具清單有 save_fields／focus_field
             return partner_complete(system, messages, tools)

@@ -55,6 +55,7 @@ MODULE_WORKFLOW: dict[str, str] = {
 # 一個模組有多個流程時（流程 C：C1 文件審查、C2 法規異動）
 MODULE_WORKFLOWS_EXTRA: dict[str, tuple[str, ...]] = {
     "compliance": ("compliance_review", "reg_change"),
+    "kb": ("kb_assistant",),  # 知識庫助理：所有有知識庫模組的角色（＝全部登入角色）都能用（F-243）
 }
 
 ROLE_VIEW: dict[str, str] = {

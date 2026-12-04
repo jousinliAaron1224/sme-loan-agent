@@ -45,7 +45,8 @@ def _registry() -> dict[str, Workflow]:
     from .service_qa import WORKFLOW as service_qa                 # 流程 F（README 第 18 節）
     from .research_report import WORKFLOW as research               # 流程 E（README 第 17 節）
     from .marketing_campaign import WORKFLOW as marketing           # 流程 D（README 第 16 節）
-    return {w.workflow_id: w for w in (retail, wealth, credit, compliance_review, reg_change, service_qa, research, marketing)}
+    from .kb_assistant import WORKFLOW as kb_assistant             # 知識庫助理（README 21.4）
+    return {w.workflow_id: w for w in (retail, wealth, credit, compliance_review, reg_change, service_qa, research, marketing, kb_assistant)}
 
 
 WORKFLOWS = _registry()
