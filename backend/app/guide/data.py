@@ -12,7 +12,7 @@ from .types import Feature
 
 FEATURE_FIELDS = ("id", "name", "segment", "summary", "when_to_use", "keywords", "route", "status")
 ASSISTANT_NAME = "AI 小幫手"
-GREETING = "嗨，我是 AI 小幫手。告訴我你想處理什麼，我幫你找到對的服務。"
+GREETING = "嗨，我是 AI 小幫手。告訴我您想處理什麼，我幫您找到對的服務。"
 
 
 def public_dir() -> Path:

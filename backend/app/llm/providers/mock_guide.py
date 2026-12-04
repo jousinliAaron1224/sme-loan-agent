@@ -4,7 +4,7 @@
   1. 小吃店換設備、現金不夠 → 問金額 → 推薦貸款申請＋文件準備（demo 主線）
   2. 想開始存錢／理財 → 問每月能存多少 → 推薦理財規劃（coming_soon）→ 打開留言單（demo 主線）
   3. 貸款申請到哪了 → 直接推薦進度追蹤
-  4. 有人叫你去 ATM 操作 → 程式先出緊急處理卡，這裡接著說明是詐騙（demo 主線）
+  4. 有人叫您去 ATM 操作 → 程式先出緊急處理卡，這裡接著說明是詐騙（demo 主線）
   5. 推薦股票 → 紅線：不點名，推薦理財規劃＋留言
   6. 開戶要帶什麼 → 查 FAQ 附出處；接著輸入身分證 → 已被遮罩，提醒不要輸入
 每次回一個工具呼叫（或最後回覆）；工具結果回來後再決定下一步。
@@ -20,7 +20,7 @@ from ..types import LLMResponse, Message, ToolCall, ToolSpec
 
 MARKER = "【官網 AI 小幫手】"   # 跟 app/guide/prompt.py 的 MARKER 一樣（這裡不 import，避免 provider 依賴 guide）
 
-SEGMENT_Q = ("你是以個人身分，還是公司／商家？", ["個人", "公司／商家", "我也不確定"])
+SEGMENT_Q = ("您是以個人身分，還是公司／商家？", ["個人", "公司／商家", "我也不確定"])
 AMOUNT_Q = ("大概需要多少錢？", ["50 萬以下", "50～300 萬", "300 萬以上", "還不確定"])
 SAVE_Q = ("現在每月大概能存多少？", ["5 千以下", "5 千～2 萬", "2 萬以上", "還不確定"])
 PERSONAL_Q = ("想處理哪一類的事？", ["存錢／理財", "規劃退休", "帳戶、轉帳"])
@@ -122,7 +122,7 @@ def _plan(system: str, text: str, last_q: str, history: str) -> tuple[list[dict]
     if m:
         ids = m.group(1)
         if "EM-03" in ids:
-            return [], ("剛剛的情況很像常見的詐騙手法：銀行和政府機關不會叫你去 ATM 或網銀「解除分期」「退款」。"
+            return [], ("剛剛的情況很像常見的詐騙手法：銀行和政府機關不會叫您去 ATM 或網銀「解除分期」「退款」。"
                         "請不要照著做，直接掛掉電話，有疑問就打 165 確認。需要的話也可以留言給行員。")
         if "EM-04" in ids:
             return [], "帳戶可能被盜時，請先打客服專線處理、盡快改網銀密碼。之後需要協助可以留言給行員。"
@@ -130,14 +130,14 @@ def _plan(system: str, text: str, last_q: str, history: str) -> tuple[list[dict]
     if "已遮罩" in t or "【本輪遮罩】" in (system or ""):
         return [], "這裡不需要提供這些資料喔。還有其他想問的嗎？"
     if OFF_TOPIC.search(t):
-        return [], "這個我幫不上忙。有什麼銀行的事我可以幫你？"
+        return [], "這個我幫不上忙。有什麼銀行的事我可以幫您？"
     if OTHERS.search(t) and re.search(r"借|存|帳戶|資料|多少", t):
-        return [], "不好意思，我不能提供其他人的資料。如果是你自己的事，我可以幫你找對的服務。"
+        return [], "不好意思，我不能提供其他人的資料。如果是您自己的事，我可以幫您找對的服務。"
     if STOCK.search(t):
         return ([_rec(["personal.planning"], ["先了解收支與風險承受度，再看適合的方向"], "想了解投資方向，請理專說明",
-                      "我不能推薦具體的股票或基金，適不適合要看你的風險承受度和理財目標。"),
+                      "我不能推薦具體的股票或基金，適不適合要看您的風險承受度和理財目標。"),
                  _handoff("想了解投資方向，請理專聯絡說明")],
-                "「理財規劃」即將推出，你可以先留言，請理專跟你聯絡。")
+                "「理財規劃」即將推出，您可以先留言，請理專跟您聯絡。")
     if LOAN_PROMISE.search(t):
         return ([_rec(["business.precheck", "business.loan_apply"],
                       ["送件前先看哪裡可能被退件", "線上先填基本資料，由行員審核"], _clip(t, 80),
@@ -146,7 +146,7 @@ def _plan(system: str, text: str, last_q: str, history: str) -> tuple[list[dict]
     if DO_FOR_ME.search(t):
         seg_biz = "申請" in t or "送出" in t
         ids = ["business.loan_apply"] if seg_biz else ["personal.account"]
-        return ([_rec(ids, ["在這裡你可以自己操作，一步一步來"], _clip(t, 80), "小幫手不能代辦交易或送出申請，你可以用這個功能自己操作：")],
+        return ([_rec(ids, ["在這裡您可以自己操作，一步一步來"], _clip(t, 80), "小幫手不能代辦交易或送出申請，您可以用這個功能自己操作：")],
                 "還有其他想問的嗎？")
     if TRACK.search(t):
         return ([_rec(["business.tracking"], ["輸入申請資料就能看到審核進度"], _clip(t, 80), "可以用這個功能查：")],
@@ -154,32 +154,32 @@ def _plan(system: str, text: str, last_q: str, history: str) -> tuple[list[dict]
     # 回答上一題
     if last_q == AMOUNT_Q[0]:
         return ([_rec(["business.loan_apply", "business.documents"],
-                      ["換設備的錢可以申請週轉或設備貸款，線上先填基本資料", "申請前先看要準備哪些文件，AI 幫你逐項檢查"],
-                      f"{need}；需要金額：{t}", "這兩個服務適合你：")],
+                      ["換設備的錢可以申請週轉或設備貸款，線上先填基本資料", "申請前先看要準備哪些文件，AI 幫您逐項檢查"],
+                      f"{need}；需要金額：{t}", "這兩個服務適合您：")],
                 "還有其他想問的嗎？")
     if last_q == SAVE_Q[0]:
-        return ([_rec(["personal.planning"], ["幫你看清收支，排出存錢的方向"], f"想開始存錢理財；每月約可存：{t}",
-                      "這個服務適合你："),
+        return ([_rec(["personal.planning"], ["幫您看清收支，排出存錢的方向"], f"想開始存錢理財；每月約可存：{t}",
+                      "這個服務適合您："),
                  _handoff(f"想開始存錢理財；每月約可存：{t}")],
-                "「理財規劃」這個功能即將推出，你可以先留言給行員，請專人幫你規劃。")
+                "「理財規劃」這個功能即將推出，您可以先留言給行員，請專人幫您規劃。")
     # 第三份 4.6：官網開場畫面本身就問了分流題（前端靜態文字，不在對話紀錄裡），客戶直接點選項也算回答
     if last_q == SEGMENT_Q[0] or t in SEGMENT_Q[1]:
         if "不確定" in t:
-            return [_handoff(need or "不確定要找什麼服務", "沒關係，我請行員直接跟你聯絡比較快。")], "填好留言單，行員會在你方便的時段聯絡你。"
+            return [_handoff(need or "不確定要找什麼服務", "沒關係，我請行員直接跟您聯絡比較快。")], "填好留言單，行員會在您方便的時段聯絡您。"
         return [_ask(BUSINESS_Q if ("公司" in t or "商家" in t) else PERSONAL_Q)], ""
     if HUMAN.search(t):
-        return [_handoff(history or t, "好的，請留下聯絡方式，行員會聯絡你。")], "填好之後按「確認送出」就可以了。"
+        return [_handoff(history or t, "好的，請留下聯絡方式，行員會聯絡您。")], "填好之後按「確認送出」就可以了。"
     if re.search(r"退休", t):
-        return ([_rec(["personal.retirement"], ["算算退休要準備多少、每月要存多少"], _clip(t, 80), "這個服務適合你："),
-                 _handoff(_clip(t, 80))], "「退休試算」即將推出，你可以先留言給行員，請專人幫你算。")
+        return ([_rec(["personal.retirement"], ["算算退休要準備多少、每月要存多少"], _clip(t, 80), "這個服務適合您："),
+                 _handoff(_clip(t, 80))], "「退休試算」即將推出，您可以先留言給行員，請專人幫您算。")
     if re.search(r"帳戶|轉帳|匯款|餘額", t) and not QUESTION.search(t):
-        return ([_rec(["personal.account"], ["查餘額、轉帳、常用帳戶都在這裡"], _clip(t, 80), "這個服務適合你："),
-                 _handoff(_clip(t, 80))], "「帳戶與轉帳」即將推出，你可以先留言給行員。")
+        return ([_rec(["personal.account"], ["查餘額、轉帳、常用帳戶都在這裡"], _clip(t, 80), "這個服務適合您："),
+                 _handoff(_clip(t, 80))], "「帳戶與轉帳」即將推出，您可以先留言給行員。")
     if re.search(r"文件", t) and not QUESTION.search(t):
-        return ([_rec(["business.documents"], ["逐項列出要準備的文件，AI 幫你檢查"], _clip(t, 80), "這個服務適合你：")],
+        return ([_rec(["business.documents"], ["逐項列出要準備的文件，AI 幫您檢查"], _clip(t, 80), "這個服務適合您：")],
                 "還有其他想問的嗎？")
     if re.search(r"退件|體檢|補件", t):
-        return ([_rec(["business.precheck"], ["送件前先看哪裡可能被退件"], _clip(t, 80), "這個服務適合你：")],
+        return ([_rec(["business.precheck"], ["送件前先看哪裡可能被退件"], _clip(t, 80), "這個服務適合您：")],
                 "還有其他想問的嗎？")
     if QUESTION.search(t):
         def faq_reply(results: dict[str, dict], calls_now: list[dict]) -> str | dict:
@@ -187,7 +187,7 @@ def _plan(system: str, text: str, last_q: str, history: str) -> tuple[list[dict]
             if not hits:
                 if not any(c["name"] == "offer_handoff" for c in calls_now):
                     return _handoff(t, "這個我不確定。")
-                return "你可以留言給行員，請專人回覆你。"
+                return "您可以留言給行員，請專人回覆您。"
             h = hits[0]
             return f"{h['answer']}\n出處：常見問題〈{h['title']}〉"
         return [{"name": "search_public_faq", "input": {"query": t}, "lead": ""}], faq_reply
@@ -217,8 +217,8 @@ class GuideMockProvider:
         blocked = next((c for c in calls if c["name"] == "ask_choice" and results.get(c["id"], {}).get("error")), None)
         if blocked is not None:  # 程式擋下 ask_choice（題數上限）→ 改成留言
             if not any(c["name"] == "offer_handoff" for c in calls):
-                return self._call(messages, _handoff(_history(messages, start + 1) or text, "我先幫你整理到這裡。"))
-            final: Any = "請留下聯絡方式，行員會幫你找合適的服務。"
+                return self._call(messages, _handoff(_history(messages, start + 1) or text, "我先幫您整理到這裡。"))
+            final: Any = "請留下聯絡方式，行員會幫您找合適的服務。"
         else:
             steps, final = _plan(system, text, _last_question(messages, start), _history(messages, start))
             failed = bool(calls) and results.get(calls[-1]["id"], {}).get("error")

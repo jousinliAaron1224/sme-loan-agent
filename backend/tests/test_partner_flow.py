@@ -165,7 +165,7 @@ def test_edits_never_add_chat_only_next_does(client):
 
 def test_steps_in_order_and_locked(client):
     s = say(client, FIRST)["state"]
-    assert [x["title"] for x in s["steps"]] == ["申貸基本資料", "推薦方案", "金額與期間", "應備文件", "送件前體檢", "送出申請"]
+    assert [x["title"] for x in s["steps"]] == ["申貸基本資料", "推薦方案", "金額與期間", "應備文件", "初步徵信評估", "送出申請"]
     assert status(s) == {"basic": "current", "plans": "locked", "terms": "locked", "docs": "locked", "health": "locked", "submit": "locked"}
     for k in ("plans", "terms", "docs", "health", "submit"):
         ev(client, "goto", status=400, step=k)

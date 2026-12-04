@@ -19,7 +19,7 @@ export type CatalogResponse = FeatureEntry[] | { features: FeatureEntry[] };
 /** recommend_feature 推薦的一張卡（F-264）：至少有 id、reason；其他欄位缺的話前端用目錄補 */
 export interface FeatureCard extends Partial<FeatureEntry> {
   id: string;
-  reason: string; // 為什麼適合你，≤ 40 字
+  reason: string; // 為什麼適合您，≤ 40 字
 }
 
 /** 緊急處理卡的一段（F-267；emergency_rules.json 每條規則對應一段） */

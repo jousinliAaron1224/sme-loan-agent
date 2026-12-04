@@ -5,7 +5,7 @@ import re
 
 MODULES = [
     {"id": "sme-loan", "name": "企業貸款", "audience": "企業", "roles": ["customer"], "status": "active",
-     "steps": [("basic", "申貸基本資料"), ("plans", "推薦方案"), ("terms", "金額與期間"), ("docs", "應備文件"), ("health", "送件前體檢"), ("submit", "送出申請")],
+     "steps": [("basic", "申貸基本資料"), ("plans", "推薦方案"), ("terms", "金額與期間"), ("docs", "應備文件"), ("health", "初步徵信評估"), ("submit", "送出申請")],
      "keywords": r"^其他：|借|貸|購料|薪資|備貨|資金|週轉|周轉|缺錢|缺.{0,6}萬|買.{0,4}料|備料|進貨|設備|機器|廠房|發薪|薪水|訂單|大單|創業|融資|信保|太陽能|節能"},
     # Chris 範圍（docs/指引_20261204_企業開戶與企業主理財.md、docs/指引_20261204_進出口開狀與薪轉代發.md）；planned＝還不會被分派到
     {"id": "biz-account", "name": "企業開戶", "audience": "企業", "roles": ["customer"], "status": "active",

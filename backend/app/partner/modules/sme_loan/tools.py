@@ -109,12 +109,12 @@ def _docs(a):
     return {"say": "應備文件均已備妥。" if not left else "\n".join(f"・{i['todo']}" for i in left), "focus": fo}
 
 
-@tool("health_check", "看體檢結果：待確認項目、數據、待補文件")
+@tool("health_check", "看初步徵信評估結果：待確認項目、數據、待補文件")
 def _health(a):
     s = state.get()
     fo = flow.show("health") if flow.available("health") else None
     if not s["consent"]:
-        return {"say": "請於工作頁按「同意查詢聯徵並開始體檢」。" if fo else "請先完成應備文件，再進行送件前體檢。", "focus": fo}
+        return {"say": "請於工作頁按「同意查詢聯徵並開始初步徵信評估」。" if fo else "請先完成應備文件，再進行初步徵信評估。", "focus": fo}
     f = fx.build()
     iss = present.issues(f)[:3]
     return {"say": "\n".join(f"【待確認】{i['title']}：{i['data']}" for i in iss) or "檢核項目均為正常。", "data": [{k: i[k] for k in ("title", "data", "need")} for i in iss], "facts": f, "focus": fo}
@@ -170,7 +170,7 @@ def snapshot() -> dict:
     """給模型看的現況（不含要算的數字）。"""
     s = state.get()
     d = {"階段": {"consult": "諮詢", "prepare": "備件", "submitted": "已送出"}[s["stage"]], "已填": s["answers"], "還沒填": [service.FIELD_LABEL[k] for k in service.missing_fields()],
-         "目前步驟": flow.TITLE.get(s["at"], ""), "方案": s["product_code"], "已同意體檢": s["consent"], "另開面板": [p["spec"]["title"] for p in s["panels"] if p["open"]]}
+         "目前步驟": flow.TITLE.get(s["at"], ""), "方案": s["product_code"], "已同意初步徵信評估": s["consent"], "另開面板": [p["spec"]["title"] for p in s["panels"] if p["open"]]}
     if s["product_code"]:
         d |= {"金額": wan(s["requested_amount"]), "借款期間": f"{s['tenor_months']} 個月"}
     return d

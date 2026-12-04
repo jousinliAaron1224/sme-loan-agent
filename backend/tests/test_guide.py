@@ -467,7 +467,7 @@ def test_guide_falls_back_to_mock_when_model_fails(guide, monkeypatch, no_networ
 
 
 # ---------------------------------------------------------------- T-HN-201 小幫手不重複提問（UIUX 第三份 4.6）
-SEG = "你是以個人身分，還是公司／商家？"
+SEG = "您是以個人身分，還是公司／商家？"
 
 
 @pytest.mark.parametrize("first", [None, "你好"])

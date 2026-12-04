@@ -26,7 +26,7 @@ MAX_STEPS = 5
 MAX_REASON = 40
 MAX_SUMMARY = 80
 CHUNK = 6
-FALLBACK_TEXT = "問題我先問到這裡。你可以留言給行員，請專人依你的狀況幫你找合適的服務。"
+FALLBACK_TEXT = "問題我先問到這裡。您可以留言給行員，請專人依您的狀況幫您找合適的服務。"
 Event = dict[str, Any]
 
 
