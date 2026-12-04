@@ -207,22 +207,117 @@ def others(b):
     p.table([620, 440], [["進行中訴訟與裁罰", (f"{k} 件", "cases", "進行中訴訟與裁罰", k)]], right=(1,), rh=70, size=28)
 
 
+CN = "一二三四五六七八九十"
+
+
+def wrap(s, size, width):
+    out, line = [], ""
+    for ch in clean(s):
+        if FONT_W(line + ch, size) > width:
+            out.append(line)
+            line = ch.strip()
+        else:
+            line += ch
+    return out + [line]
+
+
+def FONT_W(s, size):
+    return font(size).getlength(s)
+
+
+def sheet_rows(p: Page, x0, widths, rows, size=22, pad=12, lh=34):
+    """產品說明書的條列表：左欄「一、標題」，右欄多行；右欄每一行是字串（自動換行）或片段清單（同一行，可含可引用欄位）。"""
+    lw, cw = widths
+    for i, (label, lines) in enumerate(rows):
+        body = []
+        for ln in lines:
+            body += [ln] if isinstance(ln, list) else wrap(ln, size, cw - 2 * pad)
+        h = max(lh * len(body) + 2 * pad, 56)
+        p.d.rectangle([x0, p.y, x0 + lw, p.y + h], fill=(236, 235, 231), outline=LINE, width=2)
+        p.d.rectangle([x0 + lw, p.y, x0 + lw + cw, p.y + h], outline=LINE, width=2)
+        p.d.text((x0 + pad, p.y + pad + 2), f"{CN[i]}、{label}", font=font(size), fill=INK)
+        y = p.y + pad + 2
+        for ln in body:
+            x = x0 + lw + pad
+            for seg in (ln if isinstance(ln, list) else [ln]):
+                s, f = (seg[0], seg[1:]) if isinstance(seg, tuple) else (seg, None)
+                s = clean(s)
+                w = FONT_W(s, size)
+                p.d.text((x, y), s, font=font(size), fill=INK)
+                if f:
+                    p.field(f[0], f[1], f[2], (x - 4, y - 5, w + 8, size + 12))
+                x += w
+            y += lh
+        p.y += h
+    p.y += 22
+
+
+def docs_for(x):
+    """應備文件：一律要的＋依方案（信保、擔保品、方案另需）。"""
+    plain = {d["code"]: d["plain_name"] for d in load("products/documents_plain.json")["items"]}
+    pol = load("credit/policy_credit.json")["documents"]
+    want = [d["code"] for d in pol if d["when"] == "always"]
+    if x["sme_guarantee"]["ratio"]:
+        want.append("D09")
+    if x["eligibility"].get("has_collateral"):
+        want.append("D06")
+    want += [c for c in x.get("documents_extra", []) if c not in want]
+    return "、".join(plain[c] for c in sorted(set(want)))
+
+
 def rules(b):
-    for x in load("products/products.json")["items"]:
-        g = x["sme_guarantee"]
-        p = add(Page(f"PRD-{x['code']}", f"{x['name']}", x["code"], "貸款方案說明"))
+    data = load("products/products.json")
+    com, labels = data["sheet_common"], data["purpose_labels"]
+    for x in data["items"]:
+        g, e, sh = x["sme_guarantee"], x["eligibility"], x["sheet"]
+        p = add(Page(f"PRD-{x['code']}", "", x["code"]))
         p.title = f"方案說明 {x['code']}"
-        e = x["eligibility"]
-        p.table([300, 760], [["方案代碼", x["code"]], ["資金用途", "、".join(load("products/products.json")["purpose_labels"][u].split("（")[0] for u in x["purpose"])],
-                             ["最高額度", (n(x["amount_max"]) + " 元", "amount_max", "最高額度", x["amount_max"])],
-                             ["最長期限", (f"{x['tenor_months_max']} 個月", "tenor_max", "最長期限", x["tenor_months_max"])],
-                             ["年利率下限", (f"{x['rate_range'][0]}%", "rate_lo", "年利率下限", x["rate_range"][0])], ["年利率上限", (f"{x['rate_range'][1]}%", "rate_hi", "年利率上限", x["rate_range"][1])],
-                             ["信保保證成數", (f"{g['ratio'] * 10:g} 成" if g["ratio"] else "不適用", "ratio", "信保保證成數", g["ratio"])],
-                             ["保證手續費年率", (f"{g['fee_rate_range'][0] * 100:g}%–{g['fee_rate_range'][1] * 100:g}%" if g["ratio"] else "不適用", "fee", "保證手續費年率", g["fee_rate_range"])],
-                             ["成立年數", (f"滿 {e['min_years']} 年" if e.get("min_years") else f"{e['max_years']} 年內" if e.get("max_years") else "不限", "years", "成立年數", e.get("min_years") or e.get("max_years"))],
-                             ["其他條件", "、".join(filter(None, ["符合中小企業認定" if e.get("is_sme") else "", f"負責人 {e['owner_age_max']} 歲以下" if e.get("owner_age_max") else "", f"員工 {e['employees_max']} 人以下" if e.get("employees_max") else "", "提供擔保品" if e.get("has_collateral") else ""])) or "無"]],
-                rh=70, size=26)
-        p.para(x["plain_summary"])
+        p.y = 70
+        p.d.text((90, p.y), com["org"], font=font(26), fill=INK)
+        meta = f"文件編號 PRD-{x['code']}｜{com['version']}｜生效日 {com['effective']}"
+        p.d.text((W - 90 - FONT_W(meta, 19), p.y + 6), meta, font=font(19), fill=INK)
+        p.y += 44
+        p.d.line([90, p.y, W - 90, p.y], fill=LINE, width=3)
+        p.y += 30
+        p.text(com["doc_title"], 40, center=True, gap=14)
+        p.text(f"{x['name']}（方案代碼 {x['code']}）", 28, center=True, gap=34)
+        years = f"滿 {e['min_years']} 年" if e.get("min_years") else f"設立 {e['max_years']} 年內" if e.get("max_years") else "不限"
+        other = "、".join(filter(None, ["符合中小企業認定標準" if e.get("is_sme") else "", f"負責人年齡 18 至 {e['owner_age_max']} 歲" if e.get("owner_age_max") else "",
+                                        f"員工 {e['employees_max']} 人以下" if e.get("employees_max") else "", "可提供擔保品" if e.get("has_collateral") else ""])) or "無"
+        amt = x["amount_max"]
+        fee = f"{g['fee_rate_range'][0] * 100:g}%～{g['fee_rate_range'][1] * 100:g}%" if g["ratio"] else "不適用"
+        fees = [f"開辦手續費：每案新臺幣 {n(com['setup_fee'])} 元",
+                "提前清償違約金：" + sh.get("prepay", com["prepay"]),
+                "遲延違約金：" + com["late_penalty"]] + ([sh["fees_extra"]] if sh.get("fees_extra") else [])
+        sheet_rows(p, 90, [230, 830], [
+            ("適用對象", [x["target"]]),
+            ("資金用途", ["、".join(labels[u].split("（")[0] for u in x["purpose"])]),
+            ("申請資格", [["成立年數：", (years, "years", "成立年數", e.get("min_years") or e.get("max_years"))], "其他條件：" + other]),
+            ("貸款額度", [["最高新臺幣 ", (f"{n(amt)} 元", "amount_max", "最高額度", amt), f"（{amt // 10000:,} 萬元）"], sh["amount_note"]]),
+            ("貸款期限", [["最長 ", (f"{x['tenor_months_max']} 個月", "tenor_max", "最長期限", x["tenor_months_max"]), f"（{x['tenor_months_max'] // 12} 年）；寬限期：{sh['grace']}"]]),
+            ("還款方式", [sh["repay"]]),
+            ("貸款利率", [["年利率 ", (f"{x['rate_range'][0]}%", "rate_lo", "年利率下限", x["rate_range"][0]), " 起，最高 ", (f"{x['rate_range'][1]}%", "rate_hi", "年利率上限", x["rate_range"][1])], com["rate_basis"]]),
+            ("擔保條件", [sh["collateral"], ["信保保證成數 ", (f"{g['ratio'] * 10:g} 成" if g["ratio"] else "不適用", "ratio", "信保保證成數", g["ratio"]), "；保證手續費年率 ", (fee, "fee", "保證手續費年率", g["fee_rate_range"])]]),
+            ("相關費用", fees),
+            ("應備文件", [docs_for(x)]),
+        ])
+        p.text("注意事項", 24, gap=10)
+        notes = [s for s in com["notes"] if g["ratio"] or "信用保證" not in s]  # 沒有信保的方案不印信保手續費那條
+        for i, s in enumerate(notes, 1):
+            for j, ln in enumerate(wrap(f"{i}. {s}", 20, W - 210)):
+                p.d.text((100 if j == 0 else 124, p.y), ln, font=font(20), fill=INK)
+                p.y += 30
+        p.y += 24
+        p.text(com["ack"], 22, gap=40)
+        p.d.text((90, p.y), "借款人（公司）簽章：", font=font(22), fill=INK)
+        p.d.line([310, p.y + 28, 700, p.y + 28], fill=LINE, width=2)
+        p.d.text((760, p.y), "日期：", font=font(22), fill=INK)
+        p.d.line([830, p.y + 28, W - 90, p.y + 28], fill=LINE, width=2)
+        p.y += 60
+        p.y += 30
+        p.d.line([90, p.y, W - 90, p.y], fill=LINE, width=1)
+        p.y += 14
+        p.text(com["service"], 19, gap=8)
     pol = load("credit/policy_credit.json")
     p = add(Page("POL-WC", "週轉金試算說明", None, "華南銀行（示範）"))
     p.title = "週轉金試算說明"
