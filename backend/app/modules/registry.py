@@ -5,7 +5,7 @@ import re
 
 MODULES = [
     {"id": "sme-loan", "name": "企業貸款", "audience": "企業", "roles": ["customer"], "status": "active",
-     "steps": [("basic", "申貸基本資料"), ("plans", "適合的方案"), ("terms", "金額與期數"), ("docs", "應備文件"), ("health", "送件前體檢"), ("submit", "送出申請")],
+     "steps": [("basic", "申貸基本資料"), ("plans", "推薦方案"), ("terms", "金額與期間"), ("docs", "應備文件"), ("health", "送件前體檢"), ("submit", "送出申請")],
      "keywords": r"借|貸|購料|薪資|備貨|資金|週轉|周轉|缺錢|缺.{0,6}萬|買.{0,4}料|備料|進貨|設備|機器|廠房|發薪|薪水|訂單|大單|創業|融資|信保|太陽能|節能"},
 ]
 # 明確屬於別的業務（現在沒有模組）

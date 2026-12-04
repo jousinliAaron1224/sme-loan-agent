@@ -158,7 +158,7 @@ function CardsView({ c, send }: P) {
     <article key={p.code} className={p.selected ? "card sel" : "card"}>
       <div className="row"><h3>{p.name}</h3><Code c={p.code} /></div>
       <p><Txt t={p.summary} /></p>
-      <dl className="nums three">{p.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>
+      <dl className="nums plan">{p.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>
       <div className="row"><span className="cond">{p.conditions.map((x) => <i key={x}>{x}</i>)}</span>
         {p.selected ? <b className="ok">✓ 已選擇</b> : !d.locked && <button className="btn primary" onClick={() => send("select", { code: p.code })}>選擇方案</button>}</div>
       <Fold><dl className="nums three">{p.more.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl><ul>{p.why.map((w) => <li key={w}><Txt t={w} /></li>)}</ul></Fold>

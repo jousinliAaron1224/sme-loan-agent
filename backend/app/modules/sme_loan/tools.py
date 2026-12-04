@@ -131,7 +131,7 @@ def _status(a):
     return {"say": f"目前步驟為「{flow.TITLE[s['at']]}」，請於工作頁完成後按「{'送出申請' if s['at'] == 'submit' else '下一步'}」。"}
 
 
-@tool("set_terms", "調整申請金額或期數（要使用者確認）", {"amount": {"type": "integer"}, "months": {"type": "integer"}})
+@tool("set_terms", "調整申請金額或借款期間（要使用者確認）", {"amount": {"type": "integer"}, "months": {"type": "integer"}})
 def _terms(a):
     service.set_terms(a.get("amount"), a.get("months"), confirm=False)
     return {"say": "申請內容與目前設定相同。"}

@@ -252,8 +252,8 @@ def _product_cards(c, f):
         g = p["sme_guarantee"]
         card = service.calc_card(f, code, r["estimate"])
         out.append({"code": code, "name": p["name"], "summary": present.summary(f, p),
-                    "nums": [["額度上限", f.m(f"prd.{code}.amount")], ["期限上限", f.m(f"prd.{code}.tenor")], ["信保保證成數", f.m(f"prd.{code}.ratio") if g["required"] else "不適用"]],
-                    "more": [["年利率", card["rate"]], card["rows"][0]],
+                    "nums": [["年利率", card["rate"]], ["額度上限", f.m(f"prd.{code}.amount")], ["期限上限", f.m(f"prd.{code}.tenor")], ["信保保證成數", f.m(f"prd.{code}.ratio") if g["required"] else "不適用"]],
+                    "more": [card["rows"][0]],
                     "conditions": conditions(p), "why": present.why_fit(f, p), "selected": s["product_code"] == code})
     return {"cards": out, "locked": not drafting()}
 

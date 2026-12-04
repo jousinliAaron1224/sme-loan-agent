@@ -215,7 +215,7 @@ def set_terms(amount: int | None = None, months: int | None = None, confirm: boo
     from . import flow
     keep = [k for k in ("basic", "plans") if flow.status(k) == "done"]
     s["requested_amount"], s["tenor_months"], s["answers"]["amount"] = a, m, a
-    for k in keep:  # 在「金額與期數」改金額，不必回頭重選方案
+    for k in keep:  # 在「金額與期間」改金額，不必回頭重選方案
         flow.sign(k)
     _refill()
     state.audit(OWNER, f"調整為 {wan(a)}、{m} 個月")

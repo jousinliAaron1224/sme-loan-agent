@@ -14,9 +14,9 @@ PURPOSE = [("green", "太陽能|節能|減碳|綠能"), ("startup", "創業|開�
 IND = [("家具製造", "家具|木作|木工"), ("餐飲", "餐飲|餐廳|咖啡|小吃"), ("物流運輸", "物流|貨運"), ("食品製造", "食品|烘焙"), ("農產品批發", "農產|蔬果"),
        ("金屬製品製造", "五金|金屬"), ("文創設計", "設計|文創"), ("旅宿業", "旅宿|民宿|旅館"), ("室內裝修", "室內裝修|裝潢公司"), ("醫療服務", "診所|牙醫")]
 PANELS = {
-    "terms": {"panel_id": "terms", "title": "金額與期數", "components": [{"type": "slider", "id": "amount", "bind": "case.requested_amount"},
+    "terms": {"panel_id": "terms", "title": "金額與期間", "components": [{"type": "slider", "id": "amount", "bind": "case.requested_amount"},
                                                                  {"type": "slider", "id": "months", "bind": "case.tenor_months"}, {"type": "calc_card", "id": "calc"}]},
-    "plans": {"panel_id": "plans", "title": "適合的方案", "components": [{"type": "product_cards", "id": "cards"}]},
+    "plans": {"panel_id": "plans", "title": "推薦方案", "components": [{"type": "product_cards", "id": "cards"}]},
     "D01": {"panel_id": "form-D01", "title": "授信申請書", "components": [{"type": "doc_preview", "id": "D01", "props": {"code": "D01"}}]},
     "D09": {"panel_id": "form-D09", "title": "信用保證申請書", "components": [{"type": "doc_preview", "id": "D09", "props": {"code": "D09"}}]},
 }
@@ -66,9 +66,9 @@ def pick(text: str, stage: str) -> tuple[str, dict] | None:
         return "estimate", a
     if re.search(r"(看|打開|開|給我).*(申請書|申請表)", text):
         return "render_panel", {"spec": PANELS["D09" if "信保" in text or "保證" in text else "D01"]}
-    if re.search(r"(看|打開|回到|顯示).*(滑桿|金額|期數|試算)", text):
+    if re.search(r"(看|打開|回到|顯示).*(滑桿|金額|期數|期間|試算)", text):
         return "render_panel", {"spec": PANELS["terms"]}
-    if re.search(r"(看|打開|回到|換|比較|其他).*方案", text):
+    if re.search(r"(看|打開|回到|換|比較|其他|推薦).*方案", text):
         return "render_panel", {"spec": PANELS["plans"]}
     if code:
         return "get_product", {"code": code.group()}
