@@ -11,7 +11,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA, OUT = ROOT / "data", ROOT / "data/demo/sources"
+DATA, OUT = ROOT / "data/partner", ROOT / "data/partner/demo/sources"  # 12/4 合併進主 repo 後，企業端資料在 data/partner/
 CID = "B010"
 W, H = 1240, 1754
 FONTS = ["/System/Library/Fonts/Hiragino Sans GB.ttc", "/System/Library/Fonts/STHeiti Medium.ttc",

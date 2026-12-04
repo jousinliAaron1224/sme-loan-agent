@@ -1,0 +1,164 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實客戶或市場",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "campaign_id": "MK-001",
+   "title": "年底定存到期・穩健配置",
+   "tag": "年底定存",
+   "purpose": "reallocate",
+   "product_ids": [
+    "WP-004"
+   ],
+   "budget": 180000,
+   "period_start": "2026-12-07",
+   "period_end": "2027-01-31",
+   "channels": [
+    "advisor",
+    "line",
+    "sms",
+    "edm"
+   ],
+   "status": "planning",
+   "owner": "MK01",
+   "created_at": "2026-12-01T09:00:00+08:00",
+   "opportunity_id": "OP-01",
+   "segment": {
+    "conditions": [],
+    "count": 0
+   },
+   "compliance": {
+    "status": "none",
+    "case_id": null
+   },
+   "approval": {
+    "status": "none",
+    "by": "",
+    "at": "",
+    "comment": ""
+   },
+   "dispatch": {}
+  },
+  {
+   "campaign_id": "MK-002",
+   "title": "KYC 到期更新邀約（11 月）",
+   "tag": "KYC 更新",
+   "purpose": "kyc_update",
+   "product_ids": [],
+   "budget": 30000,
+   "period_start": "2026-11-02",
+   "period_end": "2026-12-15",
+   "channels": [
+    "advisor",
+    "sms"
+   ],
+   "status": "dispatched",
+   "owner": "MK01",
+   "created_at": "2026-10-28T10:00:00+08:00",
+   "opportunity_id": "OP-02",
+   "segment": {
+    "conditions": [
+     {
+      "field": "kyc_days_left",
+      "op": "between",
+      "value": [
+       0,
+       45
+      ],
+      "label": "KYC 0～45 天內到期"
+     }
+    ],
+    "count": 128
+   },
+   "compliance": {
+    "status": "approve",
+    "case_id": "CP-002"
+   },
+   "approval": {
+    "status": "approved",
+    "by": "MK02",
+    "at": "2026-10-30T15:00:00+08:00",
+    "comment": ""
+   },
+   "dispatch": {
+    "at": "2026-11-02T09:00:00+08:00",
+    "by": "MK02",
+    "by_advisor": {
+     "A001": 17,
+     "A002": 31,
+     "A003": 21,
+     "A004": 18,
+     "A005": 16,
+     "A006": 12
+    },
+    "queued": 0,
+    "task_count": 115,
+    "progress": {
+     "todo": 41,
+     "contacted": 52,
+     "interested": 14,
+     "not_needed": 8
+    }
+   }
+  },
+  {
+   "campaign_id": "MK-003",
+   "title": "新春資產健診（試辦）",
+   "tag": "資產健診",
+   "purpose": "checkup",
+   "product_ids": [],
+   "budget": 60000,
+   "period_start": "2026-09-15",
+   "period_end": "2026-10-31",
+   "channels": [
+    "advisor",
+    "edm"
+   ],
+   "status": "closed",
+   "owner": "MK01",
+   "created_at": "2026-09-08T10:00:00+08:00",
+   "opportunity_id": "OP-03",
+   "segment": {
+    "conditions": [
+     {
+      "field": "max_class_ratio",
+      "op": "gt",
+      "value": 0.6,
+      "label": "單一資產類別 > 60%"
+     }
+    ],
+    "count": 210
+   },
+   "compliance": {
+    "status": "conditional",
+    "case_id": "CP-001"
+   },
+   "approval": {
+    "status": "approved",
+    "by": "MK02",
+    "at": "2026-09-12T11:00:00+08:00",
+    "comment": ""
+   },
+   "dispatch": {
+    "at": "2026-09-15T09:00:00+08:00",
+    "by": "MK02",
+    "by_advisor": {
+     "A001": 24,
+     "A002": 40,
+     "A003": 30,
+     "A004": 26,
+     "A005": 22,
+     "A006": 19
+    },
+    "queued": 12,
+    "task_count": 161,
+    "progress": {
+     "todo": 0,
+     "contacted": 98,
+     "interested": 37,
+     "not_needed": 26
+    }
+   }
+  }
+ ]
+}

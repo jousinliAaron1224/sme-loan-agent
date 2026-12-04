@@ -4,8 +4,10 @@
 **/.venv
 **/__pycache__
 **/.pytest_cache
-**/node_modules
+frontend/node_modules
 frontend/dist
 docs
+**/node_modules
 reference
 data/runtime
+data/partner/runtime

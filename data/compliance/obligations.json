@@ -1,0 +1,27 @@
+{
+ "note": "虛構示範資料（模擬資料）：示範銀行的法令義務登錄表（既有義務 21 條，工程預設）。policy_refs 是 data/kb/ 的內規段落 ID（chunker 切出的 <doc_id>-<段號>），find_related_policies 拿來召回候選；法規異動拆出的新義務編號另用 OB-RF01-01 格式，不放在本檔。",
+ "as_of": "2026-11-30",
+ "items": [
+  {"ob_id": "OB-001", "source_law": "廣告辦法", "article": "第 4 條第 1 項第 1 款", "summary": "宣傳資料內容要真實，商品事實與上架資料一致", "policy_refs": ["KB-POL-06-07"], "owner_dept": "行銷企劃部", "control": "宣傳資料送審；R-CP08 商品資料核對"},
+  {"ob_id": "OB-002", "source_law": "廣告辦法", "article": "第 4 條第 1 項第 2 款", "summary": "利率、費用、報酬與風險以衡平且顯著的方式表達", "policy_refs": ["KB-POL-06-04"], "owner_dept": "行銷企劃部", "control": "R-CP05、R-CP06、R-CP07"},
+  {"ob_id": "OB-003", "source_law": "廣告辦法", "article": "第 4 條第 1 項第 4 款", "summary": "宣傳資料以本行名義製作並列出申訴管道", "policy_refs": ["KB-POL-06-04"], "owner_dept": "行銷企劃部", "control": "R-CP11"},
+  {"ob_id": "OB-004", "source_law": "廣告辦法", "article": "第 5 條第 9 款", "summary": "不得使人誤信能保證本金之安全或保證獲利", "policy_refs": ["KB-POL-06-05", "KB-POL-06-06"], "owner_dept": "法令遵循處", "control": "R-CP01 禁用語；法遵人員判讀隱含保證"},
+  {"ob_id": "OB-005", "source_law": "廣告辦法", "article": "第 5 條第 6 款", "summary": "不得對業績及績效作誇大宣傳，最高級用語要附出處", "policy_refs": ["KB-POL-06-05", "KB-POL-06-07"], "owner_dept": "行銷企劃部", "control": "R-CP02、R-CP05"},
+  {"ob_id": "OB-006", "source_law": "廣告辦法", "article": "第 5 條第 8 款", "summary": "未經核准或未上架的商品不得預為宣傳", "policy_refs": ["KB-POL-06-07"], "owner_dept": "財富管理部", "control": "R-CP09 貨架核對"},
+  {"ob_id": "OB-007", "source_law": "廣告辦法", "article": "第 5 條第 10 款", "summary": "附註與限制條件不得以不明顯字體標示", "policy_refs": ["KB-POL-06-08"], "owner_dept": "行銷企劃部", "control": "R-CP10 字級檢查（P1）"},
+  {"ob_id": "OB-008", "source_law": "廣告辦法", "article": "第 6 條第 2 項", "summary": "宣傳資料對外使用前要經內部審核", "policy_refs": ["KB-POL-06-02"], "owner_dept": "法令遵循處", "control": "流程 C1 送審與法遵主管核決"},
+  {"ob_id": "OB-009", "source_law": "金融消費者保護法", "article": "第 8 條第 3 項", "summary": "不得藉金融教育宣導引薦個別金融商品", "policy_refs": ["KB-POL-06-01"], "owner_dept": "財富管理部", "control": "R-CP14；講座話術稿送審"},
+  {"ob_id": "OB-010", "source_law": "金融消費者保護法", "article": "第 9 條", "summary": "提供商品前確認對客戶的適合度", "policy_refs": ["KB-POL-02-02", "KB-POL-02-03"], "owner_dept": "財富管理部", "control": "流程 B 適合度規則"},
+  {"ob_id": "OB-011", "source_law": "金融消費者保護法", "article": "第 10 條", "summary": "訂約前充分說明商品重要內容並揭露風險", "policy_refs": ["KB-POL-04-02", "KB-POL-04-03"], "owner_dept": "財富管理部", "control": "建議書必要揭露（R-W12）"},
+  {"ob_id": "OB-012", "source_law": "投信投顧公會廣告及營業活動行為規範", "article": "基金廣告標準警語", "summary": "基金宣傳資料要有標準警語與「以往之經理績效不保證最低投資收益」", "policy_refs": ["KB-POL-06-03"], "owner_dept": "財富管理部", "control": "R-CP03"},
+  {"ob_id": "OB-013", "source_law": "投信投顧公會廣告及營業活動行為規範", "article": "第 10 條", "summary": "配息可能來自本金或非投資等級債券基金，名稱後方加註警語", "policy_refs": ["KB-POL-06-03", "KB-POL-06-04"], "owner_dept": "財富管理部", "control": "R-CP04"},
+  {"ob_id": "OB-014", "source_law": "投信投顧公會廣告及營業活動行為規範", "article": "配息率揭露", "summary": "提到配息率要揭露配息率不代表報酬率", "policy_refs": ["KB-POL-06-03"], "owner_dept": "財富管理部", "control": "R-CP07"},
+  {"ob_id": "OB-015", "source_law": "內控內稽辦法", "article": "第 17 條第 2 項第 2 款", "summary": "各項作業及管理規章配合法規適時更新", "policy_refs": ["KB-POL-07-02", "KB-POL-07-03"], "owner_dept": "法令遵循處", "control": "流程 C2 法規異動通報單；內規 30 日內修訂"},
+  {"ob_id": "OB-016", "source_law": "內控內稽辦法", "article": "第 17 條第 2 項第 3 款", "summary": "新商品、新服務推出前由法令遵循主管出具意見並簽署", "policy_refs": ["KB-POL-07-04"], "owner_dept": "法令遵循處", "control": "法遵審查意見書由法遵主管簽署"},
+  {"ob_id": "OB-017", "source_law": "內控內稽辦法", "article": "第 17 條第 2 項第 4 款", "summary": "督導各單位定期辦理法令遵循自行評估", "policy_refs": ["KB-POL-07-05"], "owner_dept": "法令遵循處", "control": "每半年自評"},
+  {"ob_id": "OB-018", "source_law": "內控內稽辦法", "article": "第 17 條第 2 項第 5 款", "summary": "對各單位人員辦理法規訓練", "policy_refs": ["KB-POL-07-06"], "owner_dept": "法令遵循處", "control": "年度法規訓練"},
+  {"ob_id": "OB-019", "source_law": "金融業運用 AI 核心原則", "article": "建立治理及問責機制", "summary": "AI 的使用要有申請、負責人與管理制度", "policy_refs": ["KB-POL-08-02"], "owner_dept": "資訊處", "control": "AI 工具使用申請"},
+  {"ob_id": "OB-020", "source_law": "金融業運用 AI 核心原則", "article": "保護隱私及客戶權益", "summary": "客戶資料不得輸入未經核准的外部 AI 服務", "policy_refs": ["KB-POL-08-03"], "owner_dept": "資訊處", "control": "AI 工具資料保密規定"},
+  {"ob_id": "OB-021", "source_law": "示範內規（法源待查證）", "article": "信用卡廣告警語", "summary": "信用卡宣傳資料要有「謹慎理財 信用至上」與循環信用年利率區間", "policy_refs": ["KB-POL-06-03", "KB-POL-06-04"], "owner_dept": "信用卡處", "control": "R-CP12"}
+ ]
+}

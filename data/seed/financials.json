@@ -1,0 +1,222 @@
+[
+ {
+  "customer_id": "B001",
+  "year": 2024,
+  "revenue": 66484687,
+  "cost_of_goods": 36943439,
+  "operating_expenses": 22028198,
+  "net_income": 7513050,
+  "total_assets": 75918059,
+  "total_liabilities": 22677509,
+  "cash": 14441213
+ },
+ {
+  "customer_id": "B001",
+  "year": 2025,
+  "revenue": 75687812,
+  "cost_of_goods": 39371382,
+  "operating_expenses": 27294429,
+  "net_income": 9022001,
+  "total_assets": 98826729,
+  "total_liabilities": 34687649,
+  "cash": 12591494
+ },
+ {
+  "customer_id": "B002",
+  "year": 2024,
+  "revenue": 47283295,
+  "cost_of_goods": 24289416,
+  "operating_expenses": 16655403,
+  "net_income": 6338476,
+  "total_assets": 40033361,
+  "total_liabilities": 19966705,
+  "cash": 3795847
+ },
+ {
+  "customer_id": "B002",
+  "year": 2025,
+  "revenue": 51249391,
+  "cost_of_goods": 21968246,
+  "operating_expenses": 17543101,
+  "net_income": 11738044,
+  "total_assets": 42805938,
+  "total_liabilities": 12618070,
+  "cash": 5690123
+ },
+ {
+  "customer_id": "B003",
+  "year": 2024,
+  "revenue": 44326524,
+  "cost_of_goods": 25904778,
+  "operating_expenses": 13006421,
+  "net_income": 5415325,
+  "total_assets": 43490791,
+  "total_liabilities": 9855869,
+  "cash": 6527495
+ },
+ {
+  "customer_id": "B003",
+  "year": 2025,
+  "revenue": 43048590,
+  "cost_of_goods": 22899804,
+  "operating_expenses": 13654712,
+  "net_income": 6494074,
+  "total_assets": 57923568,
+  "total_liabilities": 14024441,
+  "cash": 7313972
+ },
+ {
+  "customer_id": "B004",
+  "year": 2024,
+  "revenue": 9861404,
+  "cost_of_goods": 4730946,
+  "operating_expenses": 2036470,
+  "net_income": 3093988,
+  "total_assets": 8137982,
+  "total_liabilities": 3668700,
+  "cash": 1336380
+ },
+ {
+  "customer_id": "B004",
+  "year": 2025,
+  "revenue": 11096483,
+  "cost_of_goods": 6601605,
+  "operating_expenses": 2376449,
+  "net_income": 2118429,
+  "total_assets": 9775027,
+  "total_liabilities": 4076049,
+  "cash": 709609
+ },
+ {
+  "customer_id": "B005",
+  "year": 2024,
+  "revenue": 56059426,
+  "cost_of_goods": 33016992,
+  "operating_expenses": 12415005,
+  "net_income": 10627429,
+  "total_assets": 72468984,
+  "total_liabilities": 33436859,
+  "cash": 10133551
+ },
+ {
+  "customer_id": "B005",
+  "year": 2025,
+  "revenue": 57825532,
+  "cost_of_goods": 30017158,
+  "operating_expenses": 17912852,
+  "net_income": 9895522,
+  "total_assets": 77641906,
+  "total_liabilities": 52706385,
+  "cash": 16287483
+ },
+ {
+  "customer_id": "B006",
+  "year": 2024,
+  "revenue": 60022804,
+  "cost_of_goods": 30813693,
+  "operating_expenses": 22774712,
+  "net_income": 6434399,
+  "total_assets": 83475965,
+  "total_liabilities": 48620565,
+  "cash": 15614872
+ },
+ {
+  "customer_id": "B006",
+  "year": 2025,
+  "revenue": 69767617,
+  "cost_of_goods": 41834240,
+  "operating_expenses": 17600798,
+  "net_income": 10332579,
+  "total_assets": 58392508,
+  "total_liabilities": 17513208,
+  "cash": 4745490
+ },
+ {
+  "customer_id": "B007",
+  "year": 2024,
+  "revenue": 38011785,
+  "cost_of_goods": 13778249,
+  "operating_expenses": 11087761,
+  "net_income": 13145775,
+  "total_assets": 41243146,
+  "total_liabilities": 25540729,
+  "cash": 8896953
+ },
+ {
+  "customer_id": "B007",
+  "year": 2025,
+  "revenue": 37324894,
+  "cost_of_goods": 19686280,
+  "operating_expenses": 9438919,
+  "net_income": 8199695,
+  "total_assets": 23804243,
+  "total_liabilities": 12215304,
+  "cash": 2015726
+ },
+ {
+  "customer_id": "B008",
+  "year": 2024,
+  "revenue": 24787407,
+  "cost_of_goods": 10575226,
+  "operating_expenses": 5836425,
+  "net_income": 8375756,
+  "total_assets": 19180991,
+  "total_liabilities": 8974831,
+  "cash": 4329640
+ },
+ {
+  "customer_id": "B008",
+  "year": 2025,
+  "revenue": 26493651,
+  "cost_of_goods": 14513415,
+  "operating_expenses": 9407002,
+  "net_income": 2573234,
+  "total_assets": 36327071,
+  "total_liabilities": 18199648,
+  "cash": 6661544
+ },
+ {
+  "customer_id": "B009",
+  "year": 2024,
+  "revenue": 54038207,
+  "cost_of_goods": 30748767,
+  "operating_expenses": 20307509,
+  "net_income": 2981931,
+  "total_assets": 46519901,
+  "total_liabilities": 23611314,
+  "cash": 7078760
+ },
+ {
+  "customer_id": "B009",
+  "year": 2025,
+  "revenue": 68459226,
+  "cost_of_goods": 36634595,
+  "operating_expenses": 22142343,
+  "net_income": 9682288,
+  "total_assets": 62119329,
+  "total_liabilities": 25972245,
+  "cash": 5368759
+ },
+ {
+  "customer_id": "B010",
+  "year": 2024,
+  "revenue": 54308502,
+  "cost_of_goods": 20332414,
+  "operating_expenses": 16641348,
+  "net_income": 17334740,
+  "total_assets": 53039165,
+  "total_liabilities": 26836249,
+  "cash": 3507702
+ },
+ {
+  "customer_id": "B010",
+  "year": 2025,
+  "revenue": 61339290,
+  "cost_of_goods": 24521631,
+  "operating_expenses": 22047901,
+  "net_income": 14769758,
+  "total_assets": 64259962,
+  "total_liabilities": 24750691,
+  "cash": 5006382
+ }
+]

@@ -1,0 +1,55 @@
+{
+ "note": "虛構示範資料（模擬資料）：流程 C1 送審案件（README 15.3）。範例文件在 samples/，由 scripts/make_compliance_samples.py 產生；CP-001～CP-003 是 P0 劇本，CP-004 是 P1（R-CP14）。欄位名同 backend/app/compliance/types.py 的 ReviewCase。",
+ "as_of": "2026-11-30",
+ "p1_cases": ["CP-004"],
+ "items": [
+  {
+   "case_id": "CP-001",
+   "title": "基金 DM：示範全球投資等級債券基金",
+   "doc_type": "fund",
+   "submitter_dept": "財富管理部",
+   "purpose": "DM",
+   "submitted_on": "2026-11-28",
+   "file": "基金DM_示範全球投資等級債券基金.pdf",
+   "file_kind": "pdf",
+   "status": "pending",
+   "source_workflow": "manual"
+  },
+  {
+   "case_id": "CP-002",
+   "title": "社群貼文：小資存債術（美債 ETF）",
+   "doc_type": "fund",
+   "submitter_dept": "數位金融部",
+   "purpose": "社群",
+   "submitted_on": "2026-11-29",
+   "file": "社群貼文_美債ETF.png",
+   "file_kind": "image",
+   "status": "pending",
+   "source_workflow": "manual"
+  },
+  {
+   "case_id": "CP-003",
+   "title": "信用卡新戶活動海報",
+   "doc_type": "credit_card",
+   "submitter_dept": "信用卡處",
+   "purpose": "海報",
+   "submitted_on": "2026-11-27",
+   "file": "信用卡新戶活動海報.pdf",
+   "file_kind": "pdf",
+   "status": "pending",
+   "source_workflow": "manual"
+  },
+  {
+   "case_id": "CP-004",
+   "title": "理財講座話術稿：退休金規劃從現在開始",
+   "doc_type": "fund",
+   "submitter_dept": "財富管理部",
+   "purpose": "話術稿",
+   "submitted_on": "2026-11-30",
+   "file": "理專話術稿_理財講座.txt",
+   "file_kind": "text",
+   "status": "pending",
+   "source_workflow": "manual"
+  }
+ ]
+}

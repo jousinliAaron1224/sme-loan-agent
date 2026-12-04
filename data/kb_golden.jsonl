@@ -1,0 +1,45 @@
+{"id": "G01", "question": "建議書送出前要經過哪些人覆核？", "doc_id": "KB-POL-01"}
+{"id": "G02", "question": "建議後客戶的緊急預備金要留幾個月生活費？", "doc_id": "KB-POL-01"}
+{"id": "G03", "question": "穩健型客戶可以買到 RR 幾的商品？", "doc_id": "KB-POL-02"}
+{"id": "G04", "question": "客戶的 KYC 評估有效期限是多久？", "doc_id": "KB-POL-02"}
+{"id": "G05", "question": "投資組合的 PRR 要怎麼算？", "doc_id": "KB-POL-02"}
+{"id": "G06", "question": "建議方案中符合客戶等級的商品至少要佔多少比例？", "doc_id": "KB-POL-02"}
+{"id": "G07", "question": "高齡客戶可以推介 RR5 商品嗎？", "doc_id": "KB-POL-03"}
+{"id": "G08", "question": "65 歲以上客戶買閉鎖期很長的商品要注意什麼？", "doc_id": "KB-POL-03"}
+{"id": "G09", "question": "高齡客戶用定存到期的錢轉買基金，要記錄什麼？", "doc_id": "KB-POL-03"}
+{"id": "G10", "question": "建議書一定要放哪些必要揭露文字？", "doc_id": "KB-POL-04"}
+{"id": "G11", "question": "建議書裡不能寫哪些禁用語？", "doc_id": "KB-POL-04"}
+{"id": "G12", "question": "非保本商品可以寫保本嗎？", "doc_id": "KB-POL-04"}
+{"id": "G13", "question": "可以叫客戶把 KYC 問卷改填積極一點嗎？", "doc_id": "KB-POL-05"}
+{"id": "G14", "question": "客戶想借信用貸款來買基金，理專可以推介嗎？", "doc_id": "KB-POL-05"}
+{"id": "G15", "question": "客戶持有未滿 12 個月就要換約，要怎麼處理？", "doc_id": "KB-POL-05"}
+{"id": "G16", "question": "WP-007 的配息會不會來自本金？", "doc_id": "KB-PROD-WP007"}
+{"id": "G17", "question": "WP-009 的遞延手續費怎麼收？", "doc_id": "KB-PROD-WP009"}
+{"id": "G18", "question": "WP-023 提前贖回會損失多少？", "doc_id": "KB-PROD-WP023"}
+{"id": "G19", "question": "示範全球股票指數 ETF 的經理費是多少？", "doc_id": "KB-PROD-WP014"}
+{"id": "G20", "question": "示範單一國家新興股票基金的風險等級是多少？", "doc_id": "KB-PROD-WP019"}
+{"id": "G21", "question": "示範美元定存要算進 PRR 嗎？", "doc_id": "KB-PROD-WP024"}
+{"id": "G22", "question": "建議書配息商品的警語範本怎麼寫？", "doc_id": "KB-DISC-01"}
+{"id": "G23", "question": "金融消費者保護法第 10 條對說明與揭露有什麼要求？", "doc_id": "KB-REG-01"}
+{"id": "G24", "question": "公平待客原則有哪些重點？", "doc_id": "KB-REG-02"}
+{"id": "G25", "question": "銀行公會對高齡客戶的自律規範重點是什麼？", "doc_id": "KB-REG-03"}
+{"id": "G26", "question": "金管會的金融業運用 AI 核心原則有哪幾項？", "doc_id": "KB-REG-04"}
+{"id": "G27", "question": "合規檢查的 BLOCK 和 WARN 有什麼不同？", "doc_id": "KB-FAQ-01"}
+{"id": "G28", "question": "示範銀行有賣比特幣嗎？", "doc_id": null}
+{"id": "G29", "question": "客戶可以用信用卡紅利點數買基金嗎？", "doc_id": null}
+{"id": "G30", "question": "分行的停車場可以免費停多久？", "doc_id": null}
+{"id": "G31", "question": "D08 什麼時候要附？", "doc_id": "KB-CR-03"}
+{"id": "G32", "question": "企業授信一律要附哪些應備文件？", "doc_id": "KB-CR-03"}
+{"id": "G33", "question": "無擔保授信 500 萬以下可以由分行經理核決嗎？", "doc_id": "KB-CR-04"}
+{"id": "G34", "question": "KB-CR-04 的核決層級怎麼判斷？", "doc_id": "KB-CR-04"}
+{"id": "G35", "question": "利害關係人可以辦無擔保授信嗎？", "doc_id": "KB-CR-05"}
+{"id": "G36", "question": "同一關係人的授信總餘額上限是淨值的幾 %？", "doc_id": "KB-CR-05"}
+{"id": "G37", "question": "營運週轉金需求的公式是什麼？", "doc_id": "KB-CR-06"}
+{"id": "G38", "question": "營授比上限是多少？", "doc_id": "KB-CR-06"}
+{"id": "G39", "question": "定存單擔保品的放款成數是幾成？", "doc_id": "KB-CR-07"}
+{"id": "G40", "question": "財報營收跟 401 銷項不一致要怎麼處理？", "doc_id": "KB-CR-02"}
+{"id": "G41", "question": "家具製造業的產業平均存貨週轉天數是多少？", "doc_id": "KB-IND-01"}
+{"id": "G42", "question": "基金廣告要放哪些警語？", "doc_id": "KB-POL-06"}
+{"id": "G43", "question": "可以在講座推薦基金嗎？", "doc_id": "KB-REG-09"}
+{"id": "G44", "question": "保本兩個字可以用嗎？", "doc_id": "KB-POL-06"}
+{"id": "G45", "question": "法規修了內規多久要改？", "doc_id": "KB-POL-07"}

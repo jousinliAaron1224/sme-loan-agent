@@ -1,0 +1,227 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "customer_id": "B001",
+   "registry_changes": [
+    {
+     "date": "2025-07-25",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-07-08",
+     "title": "（虛構）食品製造業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B002",
+   "registry_changes": [
+    {
+     "date": "2025-10-05",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-01-24",
+     "title": "（虛構）餐飲業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B003",
+   "registry_changes": [
+    {
+     "date": "2025-04-13",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-06-23",
+     "title": "（虛構）金屬製品製造業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B004",
+   "registry_changes": [
+    {
+     "date": "2025-07-14",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-10-04",
+     "title": "（虛構）文創設計業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B005",
+   "registry_changes": [
+    {
+     "date": "2025-06-24",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [
+    {
+     "date": "2025-05-20",
+     "agency": "勞動主管機關（虛構）",
+     "kind": "勞動",
+     "amount": 20000
+    }
+   ],
+   "news": [
+    {
+     "date": "2026-06-17",
+     "title": "（虛構）物流運輸業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B006",
+   "registry_changes": [
+    {
+     "date": "2025-09-03",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-05-27",
+     "title": "（虛構）農產品批發業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B007",
+   "registry_changes": [
+    {
+     "date": "2025-12-17",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-08-18",
+     "title": "（虛構）醫療服務業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B008",
+   "registry_changes": [
+    {
+     "date": "2024-06-12",
+     "item": "營業地址變更"
+    },
+    {
+     "date": "2025-12-03",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [
+    {
+     "date": "2025-08-12",
+     "type": "民事：工程款給付",
+     "amount": 850000,
+     "status": "已和解"
+    }
+   ],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-06-05",
+     "title": "（虛構）室內裝修業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B009",
+   "registry_changes": [
+    {
+     "date": "2024-03-06",
+     "item": "營業地址變更"
+    },
+    {
+     "date": "2025-03-23",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-10-18",
+     "title": "（虛構）旅宿業業者參加年度產業展",
+     "tone": "neutral"
+    },
+    {
+     "date": "2026-07-15",
+     "title": "（虛構）旅宿業淡季訂房率下滑",
+     "tone": "negative"
+    }
+   ],
+   "simulated": true
+  },
+  {
+   "customer_id": "B010",
+   "registry_changes": [
+    {
+     "date": "2024-07-15",
+     "item": "營業地址變更"
+    },
+    {
+     "date": "2025-10-08",
+     "item": "資本額變更（增資）"
+    }
+   ],
+   "lawsuits": [],
+   "penalties": [],
+   "news": [
+    {
+     "date": "2026-09-04",
+     "title": "（虛構）家具製造業者參加年度產業展",
+     "tone": "neutral"
+    }
+   ],
+   "simulated": true
+  }
+ ]
+}

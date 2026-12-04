@@ -1,0 +1,130 @@
+{
+ "note": "示範內規與工程預設（虛構銀行），數字之後要再討論；虛構示範資料，模擬資料不代表真實客戶或市場",
+ "version": "MK-2026.12-demo",
+ "bank_name": "示範銀行",
+ "max_contacts_30d": 2,
+ "contact_window_days": 30,
+ "max_leads_per_advisor": 40,
+ "elderly_age_source": "data/wealth/policy.json 的 elderly_age（不另存一份）",
+ "sms_max_chars": 70,
+ "opt_out_text": {
+  "line": "不想再收到行銷訊息，請點選單「拒收行銷訊息」",
+  "sms": "拒收請回覆N",
+  "edm": "如不想再收到本行行銷郵件，請點此取消訂閱"
+ },
+ "opt_out_keywords": [
+  "拒收",
+  "取消訂閱",
+  "退訂",
+  "拒絕行銷"
+ ],
+ "min_history_samples": 100,
+ "contact_due_days": 14,
+ "opportunity_rules": {
+  "OP-01": {
+   "td_within_days": 60,
+   "cash_ratio_gt": 0.4,
+   "product_ids": [
+    "WP-004"
+   ],
+   "tag": "年底定存"
+  },
+  "OP-02": {
+   "kyc_within_days": 30,
+   "tag": "KYC 更新"
+  },
+  "OP-03": {
+   "single_class_gt": 0.6,
+   "classes": [
+    "bond",
+    "equity",
+    "multi_asset",
+    "commodity",
+    "structured"
+   ],
+   "tag": "配置健診"
+  },
+  "OP-04": {
+   "listed_within_days": 90,
+   "tag": "新商品"
+  },
+  "OP-05": {
+   "inactive_days": 180,
+   "tag": "喚醒"
+  }
+ },
+ "new_listings": [
+  {
+   "product_id": "WP-016",
+   "listed_on": "2026-10-15"
+  },
+  {
+   "product_id": "WP-012",
+   "listed_on": "2026-05-01"
+  }
+ ],
+ "enhanced_explanation": {
+  "lockup_months_gte": 12,
+  "maturity_months_gte": 12,
+  "early_redemption_penalty_gt": 0,
+  "asset_classes": [
+   "structured"
+  ]
+ },
+ "return_patterns": [
+  "\\d+(\\.\\d+)?\\s*[%％]",
+  "年化",
+  "報酬率",
+  "配息率",
+  "殖利率"
+ ],
+ "age_buckets": [
+  [
+   0,
+   34,
+   "35 歲以下"
+  ],
+  [
+   35,
+   44,
+   "35～44"
+  ],
+  [
+   45,
+   54,
+   "45～54"
+  ],
+  [
+   55,
+   64,
+   "55～64"
+  ],
+  [
+   65,
+   200,
+   "65 歲以上"
+  ]
+ ],
+ "aum_buckets": [
+  [
+   0,
+   999999,
+   "100 萬以下"
+  ],
+  [
+   1000000,
+   2999999,
+   "100～300 萬"
+  ],
+  [
+   3000000,
+   9999999,
+   "300～1,000 萬"
+  ],
+  [
+   10000000,
+   1000000000000,
+   "1,000 萬以上"
+  ]
+ ]
+}

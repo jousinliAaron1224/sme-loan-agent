@@ -1,0 +1,112 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；QA-05 網銀登入通話逐字稿（手寫，格式同 data/demo/fixtures/transcript_meeting_wang.json）",
+ "kind": "transcript",
+ "match": {
+  "filenames": [
+   "qa_05.wav",
+   "qa_05.mp3",
+   "qa_05.m4a"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "speaker_roles_hint": {
+   "spk_0": "客服",
+   "spk_1": "客戶"
+  },
+  "segments": [
+   {
+    "speaker": "spk_0",
+    "start": 0.0,
+    "end": 7.0,
+    "text": "您好，示範銀行客服中心，我是王俊傑，工號 1045，很高興為您服務。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 7.5,
+    "end": 15.0,
+    "text": "我網路銀行一直登不進去，說我被鎖住了。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 15.5,
+    "end": 27.0,
+    "text": "了解，先幫您核對身分，請問您的身分證字號和出生年月日？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 27.5,
+    "end": 36.0,
+    "text": "FAKE-ID-E265432187，八十年七月七日。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 36.5,
+    "end": 44.0,
+    "text": "謝謝，身分核對完成。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 44.5,
+    "end": 52.0,
+    "text": "那我的網銀登入帳號是哪一個？我忘記了。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 52.5,
+    "end": 66.0,
+    "text": "您的帳號是 FAKE-ACCT-0123456789012，使用者代號是您自己設定的英數字。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 66.5,
+    "end": 72.0,
+    "text": "好，我記一下。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 72.5,
+    "end": 92.0,
+    "text": "您的網銀因為密碼連續錯誤五次被鎖住，我已經幫您解鎖，請您重新設定密碼。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 92.5,
+    "end": 97.0,
+    "text": "好，我試試看……可以了，登進去了，謝謝。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 97.5,
+    "end": 108.0,
+    "text": "太好了。請問這樣有解決您的問題嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 108.5,
+    "end": 111.0,
+    "text": "有，謝謝。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 111.5,
+    "end": 118.0,
+    "text": "請問還有其他需要為您服務的地方嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 118.5,
+    "end": 121.0,
+    "text": "沒有了。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 121.5,
+    "end": 126.0,
+    "text": "感謝您的來電，祝您順利。"
+   }
+  ]
+ }
+}

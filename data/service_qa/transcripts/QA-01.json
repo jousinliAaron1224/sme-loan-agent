@@ -1,0 +1,112 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；QA-01 信用卡掛失通話逐字稿（手寫，格式同 data/demo/fixtures/transcript_meeting_wang.json）",
+ "kind": "transcript",
+ "match": {
+  "filenames": [
+   "qa_01.wav",
+   "qa_01.mp3",
+   "qa_01.m4a"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "speaker_roles_hint": {
+   "spk_0": "客服",
+   "spk_1": "客戶"
+  },
+  "segments": [
+   {
+    "speaker": "spk_0",
+    "start": 0.0,
+    "end": 6.5,
+    "text": "您好，示範銀行客服中心，我是陳怡君，工號 1021，很高興為您服務。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 7.0,
+    "end": 13.0,
+    "text": "你好，我的信用卡好像不見了，想要掛失。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 13.5,
+    "end": 24.0,
+    "text": "了解，先幫您核對身分，請問您的身分證字號和出生年月日？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 24.5,
+    "end": 33.0,
+    "text": "身分證是 FAKE-ID-A223456781，生日是七十五年三月八日。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 33.5,
+    "end": 42.0,
+    "text": "謝謝您，身分核對完成。請問遺失的是哪一張卡？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 42.5,
+    "end": 50.0,
+    "text": "就是那張示範白金卡，昨天晚上還有用。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 50.5,
+    "end": 66.0,
+    "text": "好的，我看到您名下的示範白金卡，末四碼 4821，最近一筆交易是昨天晚上 1,280 元的餐廳消費，請問是您本人刷的嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 66.5,
+    "end": 72.0,
+    "text": "對，那筆是我刷的。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 72.5,
+    "end": 95.0,
+    "text": "好的，我現在立即幫您辦理掛失止付，掛失後這張卡就不能再使用，新卡會在七個工作天內寄到您的帳單地址。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 95.5,
+    "end": 100.0,
+    "text": "好，謝謝你，這樣我就放心了。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 100.5,
+    "end": 120.0,
+    "text": "掛失已經完成，掛失編號是 LS-20261204-018。請問這樣有解決您的問題嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 120.5,
+    "end": 124.0,
+    "text": "有，解決了。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 124.5,
+    "end": 131.0,
+    "text": "請問還有其他需要為您服務的地方嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 131.5,
+    "end": 134.0,
+    "text": "沒有了，謝謝。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 134.5,
+    "end": 140.0,
+    "text": "不客氣，感謝您的來電，祝您有美好的一天。"
+   }
+  ]
+ }
+}

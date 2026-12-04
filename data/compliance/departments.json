@@ -1,0 +1,14 @@
+{
+ "note": "虛構示範資料（模擬資料）：示範銀行的單位清單（送審單位、法規異動通報單的負責單位）。",
+ "as_of": "2026-11-30",
+ "items": [
+  {"dept_id": "CMP", "name": "法令遵循處"},
+  {"dept_id": "WM", "name": "財富管理部"},
+  {"dept_id": "MKT", "name": "行銷企劃部"},
+  {"dept_id": "DIG", "name": "數位金融部"},
+  {"dept_id": "CARD", "name": "信用卡處"},
+  {"dept_id": "IT", "name": "資訊處"},
+  {"dept_id": "RISK", "name": "風險管理部"},
+  {"dept_id": "CORP", "name": "企業金融部"}
+ ]
+}

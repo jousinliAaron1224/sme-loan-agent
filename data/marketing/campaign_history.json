@@ -1,0 +1,389 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實客戶或市場",
+ "items": [
+  {
+   "history_id": "MKH-01",
+   "theme": "年初定存轉配置",
+   "month": "2025-01",
+   "product_type": "bond_fund",
+   "channel": "advisor",
+   "segments": [
+    "SG05",
+    "SG08",
+    "SG09",
+    "SG10"
+   ],
+   "reached": 975,
+   "responded": 186,
+   "converted": 45,
+   "new_assets": 26630000,
+   "cost": 146250,
+   "results": [
+    {
+     "segment": "SG05",
+     "reached": 193,
+     "responded": 31,
+     "converted": 7,
+     "new_assets": 4090000
+    },
+    {
+     "segment": "SG08",
+     "reached": 273,
+     "responded": 50,
+     "converted": 11,
+     "new_assets": 5530000
+    },
+    {
+     "segment": "SG09",
+     "reached": 156,
+     "responded": 39,
+     "converted": 9,
+     "new_assets": 5460000
+    },
+    {
+     "segment": "SG10",
+     "reached": 353,
+     "responded": 66,
+     "converted": 18,
+     "new_assets": 11550000
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-02",
+   "theme": "定期定額開戶禮",
+   "month": "2025-03",
+   "product_type": "equity_fund",
+   "channel": "line",
+   "segments": [
+    "SG01",
+    "SG02",
+    "SG03",
+    "SG04"
+   ],
+   "reached": 846,
+   "responded": 50,
+   "converted": 9,
+   "new_assets": 4090000,
+   "cost": 3508,
+   "results": [
+    {
+     "segment": "SG01",
+     "reached": 106,
+     "responded": 5,
+     "converted": 1,
+     "new_assets": 460000
+    },
+    {
+     "segment": "SG02",
+     "reached": 316,
+     "responded": 22,
+     "converted": 4,
+     "new_assets": 1930000
+    },
+    {
+     "segment": "SG03",
+     "reached": 329,
+     "responded": 17,
+     "converted": 3,
+     "new_assets": 1330000
+    },
+    {
+     "segment": "SG04",
+     "reached": 95,
+     "responded": 6,
+     "converted": 1,
+     "new_assets": 370000
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-03",
+   "theme": "KYC 到期更新提醒",
+   "month": "2025-05",
+   "product_type": "none",
+   "channel": "sms",
+   "segments": [
+    "SG01",
+    "SG05",
+    "SG06",
+    "SG09",
+    "SG10",
+    "SG11"
+   ],
+   "reached": 1002,
+   "responded": 36,
+   "converted": 6,
+   "new_assets": 0,
+   "cost": 1202,
+   "results": [
+    {
+     "segment": "SG01",
+     "reached": 128,
+     "responded": 3,
+     "converted": 1,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG05",
+     "reached": 250,
+     "responded": 8,
+     "converted": 1,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG06",
+     "reached": 289,
+     "responded": 12,
+     "converted": 2,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG09",
+     "reached": 128,
+     "responded": 6,
+     "converted": 1,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG10",
+     "reached": 140,
+     "responded": 5,
+     "converted": 1,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG11",
+     "reached": 67,
+     "responded": 2,
+     "converted": 0,
+     "new_assets": 0
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-04",
+   "theme": "多重資產收益說明會",
+   "month": "2025-07",
+   "product_type": "multi_asset_fund",
+   "channel": "edm",
+   "segments": [
+    "SG05",
+    "SG06",
+    "SG09",
+    "SG11"
+   ],
+   "reached": 657,
+   "responded": 14,
+   "converted": 1,
+   "new_assets": 580000,
+   "cost": 12099,
+   "results": [
+    {
+     "segment": "SG05",
+     "reached": 222,
+     "responded": 4,
+     "converted": 1,
+     "new_assets": 580000
+    },
+    {
+     "segment": "SG06",
+     "reached": 105,
+     "responded": 3,
+     "converted": 0,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG09",
+     "reached": 143,
+     "responded": 4,
+     "converted": 0,
+     "new_assets": 0
+    },
+    {
+     "segment": "SG11",
+     "reached": 187,
+     "responded": 3,
+     "converted": 0,
+     "new_assets": 0
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-05",
+   "theme": "美元資金停泊",
+   "month": "2025-09",
+   "product_type": "money_market",
+   "channel": "line",
+   "segments": [
+    "SG05",
+    "SG07",
+    "SG08"
+   ],
+   "reached": 548,
+   "responded": 33,
+   "converted": 6,
+   "new_assets": 4640000,
+   "cost": 3329,
+   "results": [
+    {
+     "segment": "SG05",
+     "reached": 64,
+     "responded": 4,
+     "converted": 1,
+     "new_assets": 690000
+    },
+    {
+     "segment": "SG07",
+     "reached": 299,
+     "responded": 16,
+     "converted": 3,
+     "new_assets": 2180000
+    },
+    {
+     "segment": "SG08",
+     "reached": 185,
+     "responded": 13,
+     "converted": 2,
+     "new_assets": 1770000
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-06",
+   "theme": "年底定存到期・債券配置",
+   "month": "2025-11",
+   "product_type": "bond_fund",
+   "channel": "advisor",
+   "segments": [
+    "SG04",
+    "SG06",
+    "SG07",
+    "SG12"
+   ],
+   "reached": 603,
+   "responded": 132,
+   "converted": 30,
+   "new_assets": 17860000,
+   "cost": 90450,
+   "results": [
+    {
+     "segment": "SG04",
+     "reached": 220,
+     "responded": 50,
+     "converted": 11,
+     "new_assets": 7890000
+    },
+    {
+     "segment": "SG06",
+     "reached": 182,
+     "responded": 42,
+     "converted": 9,
+     "new_assets": 4390000
+    },
+    {
+     "segment": "SG07",
+     "reached": 92,
+     "responded": 15,
+     "converted": 4,
+     "new_assets": 2030000
+    },
+    {
+     "segment": "SG12",
+     "reached": 109,
+     "responded": 25,
+     "converted": 6,
+     "new_assets": 3550000
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-07",
+   "theme": "新春資產健診",
+   "month": "2026-03",
+   "product_type": "balanced_fund",
+   "channel": "advisor",
+   "segments": [
+    "SG05",
+    "SG09",
+    "SG10",
+    "SG11"
+   ],
+   "reached": 727,
+   "responded": 140,
+   "converted": 34,
+   "new_assets": 16990000,
+   "cost": 109050,
+   "results": [
+    {
+     "segment": "SG05",
+     "reached": 110,
+     "responded": 20,
+     "converted": 4,
+     "new_assets": 1960000
+    },
+    {
+     "segment": "SG09",
+     "reached": 230,
+     "responded": 50,
+     "converted": 12,
+     "new_assets": 5460000
+    },
+    {
+     "segment": "SG10",
+     "reached": 225,
+     "responded": 50,
+     "converted": 12,
+     "new_assets": 7000000
+    },
+    {
+     "segment": "SG11",
+     "reached": 162,
+     "responded": 20,
+     "converted": 6,
+     "new_assets": 2570000
+    }
+   ]
+  },
+  {
+   "history_id": "MKH-08",
+   "theme": "全球股票基金新上架",
+   "month": "2026-06",
+   "product_type": "equity_fund",
+   "channel": "edm",
+   "segments": [
+    "SG02",
+    "SG04",
+    "SG07"
+   ],
+   "reached": 932,
+   "responded": 19,
+   "converted": 3,
+   "new_assets": 1350000,
+   "cost": 12140,
+   "results": [
+    {
+     "segment": "SG02",
+     "reached": 338,
+     "responded": 7,
+     "converted": 1,
+     "new_assets": 450000
+    },
+    {
+     "segment": "SG04",
+     "reached": 303,
+     "responded": 7,
+     "converted": 1,
+     "new_assets": 400000
+    },
+    {
+     "segment": "SG07",
+     "reached": 291,
+     "responded": 5,
+     "converted": 1,
+     "new_assets": 500000
+    }
+   ]
+  }
+ ]
+}

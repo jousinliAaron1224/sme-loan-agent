@@ -1,0 +1,422 @@
+[
+ {
+  "account_id": "ACC-P001-01",
+  "customer_id": "P001",
+  "account_number": "DEMO-P001-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2018-06-15",
+  "opening_balance": 63000,
+  "balance": 168694
+ },
+ {
+  "account_id": "ACC-P001-02",
+  "customer_id": "P001",
+  "account_number": "DEMO-P001-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 331000,
+  "balance": 344000
+ },
+ {
+  "account_id": "ACC-P002-01",
+  "customer_id": "P002",
+  "account_number": "DEMO-P002-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2022-01-15",
+  "opening_balance": 176000,
+  "balance": 204541
+ },
+ {
+  "account_id": "ACC-P003-01",
+  "customer_id": "P003",
+  "account_number": "DEMO-P003-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2012-05-15",
+  "opening_balance": 83000,
+  "balance": 538636
+ },
+ {
+  "account_id": "ACC-P004-01",
+  "customer_id": "P004",
+  "account_number": "DEMO-P004-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2015-09-15",
+  "opening_balance": 128000,
+  "balance": 275310
+ },
+ {
+  "account_id": "ACC-P004-02",
+  "customer_id": "P004",
+  "account_number": "DEMO-P004-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 189000,
+  "balance": 215000
+ },
+ {
+  "account_id": "ACC-P005-01",
+  "customer_id": "P005",
+  "account_number": "DEMO-P005-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2018-05-15",
+  "opening_balance": 100000,
+  "balance": 509249
+ },
+ {
+  "account_id": "ACC-P005-02",
+  "customer_id": "P005",
+  "account_number": "DEMO-P005-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 159000,
+  "balance": 186000
+ },
+ {
+  "account_id": "ACC-P006-01",
+  "customer_id": "P006",
+  "account_number": "DEMO-P006-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2013-05-15",
+  "opening_balance": 173000,
+  "balance": 199463
+ },
+ {
+  "account_id": "ACC-P006-02",
+  "customer_id": "P006",
+  "account_number": "DEMO-P006-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 140000,
+  "balance": 176000
+ },
+ {
+  "account_id": "ACC-P007-01",
+  "customer_id": "P007",
+  "account_number": "DEMO-P007-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2019-03-15",
+  "opening_balance": 78000,
+  "balance": 380665
+ },
+ {
+  "account_id": "ACC-P008-01",
+  "customer_id": "P008",
+  "account_number": "DEMO-P008-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2011-08-15",
+  "opening_balance": 82000,
+  "balance": 361895
+ },
+ {
+  "account_id": "ACC-P009-01",
+  "customer_id": "P009",
+  "account_number": "DEMO-P009-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2014-06-15",
+  "opening_balance": 240000,
+  "balance": 574622
+ },
+ {
+  "account_id": "ACC-P009-02",
+  "customer_id": "P009",
+  "account_number": "DEMO-P009-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 297000,
+  "balance": 332000
+ },
+ {
+  "account_id": "ACC-P010-01",
+  "customer_id": "P010",
+  "account_number": "DEMO-P010-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2020-02-15",
+  "opening_balance": 69000,
+  "balance": 247457
+ },
+ {
+  "account_id": "ACC-P010-02",
+  "customer_id": "P010",
+  "account_number": "DEMO-P010-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 74000,
+  "balance": 105000
+ },
+ {
+  "account_id": "ACC-P011-01",
+  "customer_id": "P011",
+  "account_number": "DEMO-P011-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2010-05-15",
+  "opening_balance": 248000,
+  "balance": 637681
+ },
+ {
+  "account_id": "ACC-P011-02",
+  "customer_id": "P011",
+  "account_number": "DEMO-P011-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 417000,
+  "balance": 451000
+ },
+ {
+  "account_id": "ACC-P012-01",
+  "customer_id": "P012",
+  "account_number": "DEMO-P012-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2019-04-15",
+  "opening_balance": 260000,
+  "balance": 457712
+ },
+ {
+  "account_id": "ACC-P012-02",
+  "customer_id": "P012",
+  "account_number": "DEMO-P012-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 33000,
+  "balance": 48000
+ },
+ {
+  "account_id": "ACC-P013-01",
+  "customer_id": "P013",
+  "account_number": "DEMO-P013-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2021-09-15",
+  "opening_balance": 144000,
+  "balance": 524277
+ },
+ {
+  "account_id": "ACC-P013-02",
+  "customer_id": "P013",
+  "account_number": "DEMO-P013-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 151000,
+  "balance": 190000
+ },
+ {
+  "account_id": "ACC-P014-01",
+  "customer_id": "P014",
+  "account_number": "DEMO-P014-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2019-08-15",
+  "opening_balance": 178000,
+  "balance": 302252
+ },
+ {
+  "account_id": "ACC-P015-01",
+  "customer_id": "P015",
+  "account_number": "DEMO-P015-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2017-05-15",
+  "opening_balance": 38000,
+  "balance": 71715
+ },
+ {
+  "account_id": "ACC-P015-02",
+  "customer_id": "P015",
+  "account_number": "DEMO-P015-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 222000,
+  "balance": 258000
+ },
+ {
+  "account_id": "ACC-P016-01",
+  "customer_id": "P016",
+  "account_number": "DEMO-P016-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2023-05-15",
+  "opening_balance": 163000,
+  "balance": 278255
+ },
+ {
+  "account_id": "ACC-P017-01",
+  "customer_id": "P017",
+  "account_number": "DEMO-P017-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2020-05-15",
+  "opening_balance": 237000,
+  "balance": 244146
+ },
+ {
+  "account_id": "ACC-P017-02",
+  "customer_id": "P017",
+  "account_number": "DEMO-P017-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 100000,
+  "balance": 121000
+ },
+ {
+  "account_id": "ACC-P018-01",
+  "customer_id": "P018",
+  "account_number": "DEMO-P018-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2016-01-15",
+  "opening_balance": 51000,
+  "balance": 233611
+ },
+ {
+  "account_id": "ACC-P019-01",
+  "customer_id": "P019",
+  "account_number": "DEMO-P019-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2022-02-15",
+  "opening_balance": 173000,
+  "balance": 562919
+ },
+ {
+  "account_id": "ACC-P020-01",
+  "customer_id": "P020",
+  "account_number": "DEMO-P020-01",
+  "type": "活期存款",
+  "currency": "TWD",
+  "opened_date": "2023-08-15",
+  "opening_balance": 45000,
+  "balance": 391392
+ },
+ {
+  "account_id": "ACC-P020-02",
+  "customer_id": "P020",
+  "account_number": "DEMO-P020-02",
+  "type": "數位儲蓄帳戶",
+  "currency": "TWD",
+  "opened_date": "2022-03-01",
+  "opening_balance": 467000,
+  "balance": 499000
+ },
+ {
+  "account_id": "ACC-B001-01",
+  "customer_id": "B001",
+  "account_number": "DEMO-B001-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2015-07-01",
+  "opening_balance": 1950000,
+  "balance": 10988262
+ },
+ {
+  "account_id": "ACC-B002-01",
+  "customer_id": "B002",
+  "account_number": "DEMO-B002-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2021-07-01",
+  "opening_balance": 6910000,
+  "balance": 9951652
+ },
+ {
+  "account_id": "ACC-B003-01",
+  "customer_id": "B003",
+  "account_number": "DEMO-B003-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2017-07-01",
+  "opening_balance": 7500000,
+  "balance": 8180696
+ },
+ {
+  "account_id": "ACC-B004-01",
+  "customer_id": "B004",
+  "account_number": "DEMO-B004-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2020-07-01",
+  "opening_balance": 3240000,
+  "balance": 623979
+ },
+ {
+  "account_id": "ACC-B005-01",
+  "customer_id": "B005",
+  "account_number": "DEMO-B005-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2011-07-01",
+  "opening_balance": 1560000,
+  "balance": 4092448
+ },
+ {
+  "account_id": "ACC-B006-01",
+  "customer_id": "B006",
+  "account_number": "DEMO-B006-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2021-07-01",
+  "opening_balance": 1080000,
+  "balance": 13932293
+ },
+ {
+  "account_id": "ACC-B007-01",
+  "customer_id": "B007",
+  "account_number": "DEMO-B007-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2018-07-01",
+  "opening_balance": 1950000,
+  "balance": 9813810
+ },
+ {
+  "account_id": "ACC-B008-01",
+  "customer_id": "B008",
+  "account_number": "DEMO-B008-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2019-07-01",
+  "opening_balance": 1960000,
+  "balance": 1448719
+ },
+ {
+  "account_id": "ACC-B009-01",
+  "customer_id": "B009",
+  "account_number": "DEMO-B009-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2014-07-01",
+  "opening_balance": 2800000,
+  "balance": 8814467
+ },
+ {
+  "account_id": "ACC-B010-01",
+  "customer_id": "B010",
+  "account_number": "DEMO-B010-01",
+  "type": "公司活期存款",
+  "currency": "TWD",
+  "opened_date": "2015-07-01",
+  "opening_balance": 1070000,
+  "balance": 15820777
+ }
+]

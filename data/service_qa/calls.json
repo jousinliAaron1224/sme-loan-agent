@@ -1,0 +1,72 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；今天的 6 通通話（mock 劇本：README 18.3）",
+ "as_of": "2026-12-04",
+ "items": [
+  {
+   "call_id": "QA-01",
+   "agent_id": "CS-01",
+   "call_type": "信用卡掛失",
+   "started_at": "2026-12-04T09:05:12",
+   "customer_name": "李小姐（虛構）",
+   "duration": 140.0,
+   "channel": "電話客服",
+   "transcript": "transcripts/QA-01.json",
+   "sentiment": "sentiment/QA-01.json"
+  },
+  {
+   "call_id": "QA-02",
+   "agent_id": "CS-02",
+   "call_type": "查詢扣款",
+   "started_at": "2026-12-04T09:41:30",
+   "customer_name": "黃先生（虛構）",
+   "duration": 133.0,
+   "channel": "電話客服",
+   "transcript": "transcripts/QA-02.json",
+   "sentiment": "sentiment/QA-02.json"
+  },
+  {
+   "call_id": "QA-03",
+   "agent_id": "CS-03",
+   "call_type": "定存解約",
+   "started_at": "2026-12-04T10:12:03",
+   "customer_name": "吳太太（虛構）",
+   "duration": 342.0,
+   "channel": "電話客服",
+   "transcript": "transcripts/QA-03.json",
+   "sentiment": "sentiment/QA-03.json"
+  },
+  {
+   "call_id": "QA-04",
+   "agent_id": "CS-02",
+   "call_type": "匯款延遲",
+   "started_at": "2026-12-04T10:58:47",
+   "customer_name": "鄭先生（虛構）",
+   "duration": 160.0,
+   "channel": "電話客服",
+   "transcript": "transcripts/QA-04.json",
+   "sentiment": "sentiment/QA-04.json"
+  },
+  {
+   "call_id": "QA-05",
+   "agent_id": "CS-04",
+   "call_type": "網銀登入",
+   "started_at": "2026-12-04T11:20:15",
+   "customer_name": "蔡小姐（虛構）",
+   "duration": 126.0,
+   "channel": "電話客服",
+   "transcript": "transcripts/QA-05.json",
+   "sentiment": "sentiment/QA-05.json"
+  },
+  {
+   "call_id": "QA-06",
+   "agent_id": "CS-01",
+   "call_type": "一般詢問",
+   "started_at": "2026-12-04T13:02:56",
+   "customer_name": "許先生（虛構）",
+   "duration": 74.0,
+   "channel": "電話客服",
+   "transcript": "transcripts/QA-06.json",
+   "sentiment": "sentiment/QA-06.json"
+  }
+ ]
+}

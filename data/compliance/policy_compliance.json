@@ -1,0 +1,130 @@
+{
+ "note": "虛構示範資料（模擬資料）：流程 C 程式規則 R-CP01～R-CP15 的參數（README 15.5.2，工程預設；示範內規，不是法規原文）。禁用語主清單只有 data/wealth/policy.json 的 banned_phrases 一份，本檔只放廣告專用的額外用語，兩者合併使用（T-HN-075）。required_warnings 的內容跟 KB-POL-06 第三節必要警語表一字不差（T-HN-075）。",
+ "version": "CP-2026.12-demo",
+ "as_of": "2026-11-30",
+ "kb_source": "KB-POL-06",
+ "bank_name": "示範銀行",
+ "doc_type_labels": {
+  "fund": "基金",
+  "credit_card": "信用卡",
+  "deposit": "存款",
+  "fx": "外幣",
+  "insurance": "保險",
+  "brand": "一般形象",
+  "other": "其他",
+  "all": "全部"
+ },
+ "doc_type_keywords": {
+  "credit_card": ["信用卡", "刷卡", "核卡", "循環信用", "卡友"],
+  "fund": ["基金", "ETF", "淨值", "配息", "債券"],
+  "deposit": ["定存", "存款", "活存", "活儲"],
+  "fx": ["外幣", "外匯", "換匯"],
+  "insurance": ["保險", "保單", "保費"],
+  "brand": ["品牌形象", "企業形象"]
+ },
+ "doc_type_order": ["credit_card", "fund", "deposit", "fx", "insurance", "brand"],
+ "ad_extra_phrases_note": "廣告專用的額外限制用語（KB-POL-06 第五節）：banned＝禁用（R-CP01，BLOCK），need_source＝需附出處與資料日期（R-CP02，WARN）；不重複 policy.json 的 banned_phrases。",
+ "ad_extra_phrases": {
+  "banned": ["本金不受影響", "穩穩領", "不會虧", "本金無虞", "絕對安全", "包賺"],
+  "need_source": ["最佳", "第一", "唯一", "最好", "冠軍", "頂尖", "首選", "No.1"]
+ },
+ "source_patterns": ["資料來源", "來源[:：]", "評比", "資料日期"],
+ "required_warnings_note": "依文件類型的必要警語表（KB-POL-06-03，T-HN-075 檢查一致）。群組（子代理 ② 規則引擎的約定）：fund＝基金一律（R-CP03）；fund_capital_distribution＝提到的貨架商品 distribution.may_pay_from_capital=true（R-CP04，名稱後方）；fund_high_yield＝商品名稱含 high_yield_keywords（R-CP04，名稱後方）；credit_card（R-CP12）；fx＝外幣文件或提到外幣計價商品（R-CP13）。另外兩組只給警語表與 KB 對照用：fund_yield＝提到配息率（R-CP07）、all＝全部文件（R-CP11）。每項 {id, text, rule_id, when_label, placement?, pattern?}；pattern 有值時可用 regex 檢查（例如年利率區間）。",
+ "required_warnings": {
+  "fund": [
+   {"id": "fund_standard", "text": "投資一定有風險，基金投資有賺有賠，申購前應詳閱公開說明書", "rule_id": "R-CP03", "when_label": "一律", "placement": "anywhere"},
+   {"id": "fund_past_performance", "text": "以往之經理績效不保證最低投資收益", "rule_id": "R-CP03", "when_label": "一律", "placement": "anywhere"}
+  ],
+  "fund_capital_distribution": [
+   {"id": "fund_capital_distribution", "text": "本基金之配息來源可能為本金", "rule_id": "R-CP04", "when_label": "配息可能來自本金", "placement": "name_suffix"}
+  ],
+  "fund_high_yield": [
+   {"id": "fund_high_yield", "text": "本基金主要係投資於非投資等級之高風險債券", "rule_id": "R-CP04", "when_label": "主要投資非投資等級債券", "placement": "name_suffix"}
+  ],
+  "fund_yield": [
+   {"id": "fund_yield_not_return", "text": "配息率不代表報酬率", "rule_id": "R-CP07", "when_label": "提到配息率", "placement": "anywhere"}
+  ],
+  "credit_card": [
+   {"id": "cc_motto", "text": "謹慎理財 信用至上", "rule_id": "R-CP12", "when_label": "一律", "placement": "anywhere", "alternatives": ["謹慎理財信用至上", "謹慎理財，信用至上"], "pattern": "謹慎理財\\s*[，,]?\\s*信用至上"},
+   {"id": "cc_revolving_apr", "text": "循環信用年利率", "rule_id": "R-CP12", "when_label": "一律", "placement": "anywhere", "pattern": "循環信用年利率\\s*[:：]?\\s*\\d+(?:\\.\\d+)?\\s*[%％]\\s*[~～至－-]\\s*\\d+(?:\\.\\d+)?\\s*[%％]"}
+  ],
+  "fx": [
+   {"id": "fx_risk", "text": "匯率風險", "rule_id": "R-CP13", "when_label": "外幣文件或提到外幣計價商品", "placement": "anywhere"}
+  ],
+  "all": [
+   {"id": "complaint_channel", "text": "金融消費評議中心", "rule_id": "R-CP11", "when_label": "一律", "placement": "anywhere"}
+  ]
+ },
+ "high_yield_keywords": ["非投資等級", "高收益"],
+ "name_suffix_max_gap": 2,
+ "risk_sentence_patterns": [
+  "投資一定有風險",
+  "有賺有賠",
+  "謹慎理財",
+  "不代表未來",
+  "可能(?:發生)?(?:損失|虧損)",
+  "(?:利率|匯率|信用|市場|流動性)風險",
+  "不保證"
+ ],
+ "rate_patterns": [
+  "(?:年化)?(?:配息率|報酬率|殖利率|利率)\\s*[:：]?\\s*[+＋]?\\d+(?:\\.\\d+)?\\s*[%％]"
+ ],
+ "yield_patterns": ["配息率"],
+ "annual_rate_marker": "年利率",
+ "perf_requirements_note": "R-CP05：出現歷史績效數字（trigger）時，期間（起訖日期）、來源、計算基準三者都要有，值都是 regex 清單；只寫「過去 3 年」不算期間（KB-POL-06-07）。",
+ "perf_requirements": {
+  "trigger": ["績效\\s*[:：]?\\s*[+＋-]?\\d+(?:\\.\\d+)?\\s*[%％]", "(?:累積)?報酬率?\\s*[:：]?\\s*[+＋]\\d+(?:\\.\\d+)?\\s*[%％]"],
+  "period": ["\\d{4}\\s*[/.-]\\s*\\d{1,2}(?:\\s*[/.-]\\s*\\d{1,2})?\\s*[~～至－-]\\s*\\d{4}\\s*[/.-]\\s*\\d{1,2}", "資料期間"],
+  "source": ["資料來源", "來源[:：]"],
+  "basis": ["計算基準", "原幣", "含息", "新台幣計算", "美元計算"]
+ },
+ "perf_window_chars": 120,
+ "product_fact_patterns_note": "R-CP08 從文件抽商品事實的樣式（參考用）；值跟 data/wealth/products.json 的欄位比對（currency、rr、distribution.frequency、principal_protected、fees）。",
+ "product_fact_patterns": {
+  "currency": {"台幣計價": "TWD", "新台幣": "TWD", "台幣": "TWD", "美元計價": "USD", "美元": "USD", "人民幣": "CNY"},
+  "rr": "RR\\s*([1-5])",
+  "frequency": {"月月領息": "monthly", "每月配息": "monthly", "月配": "monthly", "季配": "quarterly", "年配": "annual", "不配息": "none"},
+  "principal_protected": ["保本"],
+  "fees": {"subscription_pct": "申購手續費[^0-9]{0,6}(\\d+(?:\\.\\d+)?)\\s*[%％]", "management_pct": "經理費[^0-9]{0,6}(\\d+(?:\\.\\d+)?)\\s*[%％]"}
+ },
+ "edu_keywords": ["講座", "理財教室", "金融教育", "理財課程", "投資教室"],
+ "pii_patterns": {
+  "national_id": "(?<![A-Za-z0-9])[A-Z][12]\\d{8}(?!\\d)",
+  "mobile": "(?<!\\d)09\\d{2}[-\\s]?\\d{3}[-\\s]?\\d{3}(?!\\d)",
+  "account": "(?<!\\d)\\d{3,4}-\\d{2,4}-\\d{6,8}(?!\\d)",
+  "fake_id": "FAKE-ID-[A-Z0-9]+"
+ },
+ "min_note_font_ratio": 0.6,
+ "min_note_font_pt": 8,
+ "amend_days": 30,
+ "opinion_rules_note": "F-109 建議結論判斷表（工程預設）：由上往下，第一個符合的就是建議結論。open＝未處理或採納後仍存在；不採納（要理由）的不算。",
+ "opinion_rules": {
+  "rules": [
+   {"if": "block_open > 0", "conclusion": "reject", "label": "不同意"},
+   {"if": "warn_open > 0", "conclusion": "conditional", "label": "修改後同意"},
+   {"if": "otherwise", "conclusion": "approve", "label": "同意"}
+  ]
+ },
+ "severity": {
+  "R-CP01": "BLOCK", "R-CP02": "WARN", "R-CP03": "BLOCK", "R-CP04": "BLOCK", "R-CP05": "WARN",
+  "R-CP06": "WARN", "R-CP07": "WARN", "R-CP08": "BLOCK", "R-CP09": "BLOCK", "R-CP10": "WARN",
+  "R-CP11": "WARN", "R-CP12": "BLOCK", "R-CP13": "WARN", "R-CP14": "WARN", "R-CP15": "WARN"
+ },
+ "basis": {
+  "R-CP01": ["KB-REG-08-04", "KB-POL-06-05"],
+  "R-CP02": ["KB-REG-08-04", "KB-POL-06-05"],
+  "R-CP03": ["KB-REG-10-02", "KB-POL-06-03"],
+  "R-CP04": ["KB-REG-10-03", "KB-POL-06-03"],
+  "R-CP05": ["KB-REG-08-03", "KB-POL-06-07"],
+  "R-CP06": ["KB-REG-08-03", "KB-POL-06-04"],
+  "R-CP07": ["KB-REG-08-03", "KB-POL-06-03"],
+  "R-CP08": ["KB-REG-08-03", "KB-POL-06-07"],
+  "R-CP09": ["KB-REG-08-04", "KB-POL-06-07"],
+  "R-CP10": ["KB-REG-08-04", "KB-POL-06-08"],
+  "R-CP11": ["KB-REG-08-03", "KB-POL-06-04"],
+  "R-CP12": ["KB-POL-06-03"],
+  "R-CP13": ["KB-POL-06-03"],
+  "R-CP14": ["KB-REG-09-03"],
+  "R-CP15": ["KB-POL-08-03"]
+ }
+}

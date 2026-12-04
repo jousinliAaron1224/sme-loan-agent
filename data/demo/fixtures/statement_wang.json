@@ -1,0 +1,54 @@
+{
+ "note": "虛構示範資料：王建民（虛構，W001）在示範證券（虛構）的基金對帳單判讀結果（手寫，對應 data/demo/statement_wang.png，由 scripts/make_demo_docs.py 產生；持有部位跟 data/wealth 的王建民一致）。第 2 筆市值看不清楚，故意填 null、信心低。",
+ "kind": "statement",
+ "match": {
+  "filenames": [
+   "statement_wang.png",
+   "statement_wang.jpg",
+   "statement_wang.pdf"
+  ],
+  "sha256": [
+   "f7ccac2e61e667c5d39b15c5235c6c6dd00bf4dbc03ac1a728aee57c713195b7"
+  ]
+ },
+ "default": true,
+ "result": {
+  "doc_type": "對帳單",
+  "institution": "示範證券（虛構）",
+  "date": "2026-11-30",
+  "holdings": [
+   {
+    "name": "示範單一國家新興股票基金",
+    "code": "WP-019",
+    "units": 152380.9,
+    "market_value": 4000000,
+    "currency": "TWD",
+    "confidence": "高"
+   },
+   {
+    "name": "示範全球投資等級債券基金",
+    "code": "WP-004",
+    "units": 98522.2,
+    "market_value": null,
+    "currency": "TWD",
+    "confidence": "低"
+   },
+   {
+    "name": "示範台幣貨幣市場基金",
+    "code": "WP-001",
+    "units": 45248.9,
+    "market_value": 500000,
+    "currency": "TWD",
+    "confidence": "高"
+   },
+   {
+    "name": "美元活期存款",
+    "code": null,
+    "units": null,
+    "market_value": 3200,
+    "currency": "USD",
+    "confidence": "高"
+   }
+  ]
+ }
+}

@@ -9,10 +9,9 @@ import json
 from typing import Any
 
 import boto3
-from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError, NoCredentialsError
 
-from ..types import LLMError, LLMResponse, Message, ToolCall, ToolSpec
+from ..types import EmbeddingUnsupported, LLMError, LLMResponse, Message, ToolCall, ToolSpec
 
 
 def _to_converse_messages(messages: list[Message]) -> list[dict[str, Any]]:
@@ -27,6 +26,16 @@ def _to_converse_messages(messages: list[Message]) -> list[dict[str, Any]]:
             kind = b.get("type")
             if kind == "text" and b.get("text"):
                 converted.append({"text": b["text"]})
+            elif kind in ("image", "document") and isinstance(b.get("source"), dict):  # F-31 看圖
+                import base64
+                src = b["source"]
+                raw = base64.b64decode(src.get("data", ""))
+                media = src.get("media_type", "")
+                if kind == "image":
+                    fmt = "jpeg" if media.endswith(("jpeg", "jpg")) else "png"
+                    converted.append({"image": {"format": fmt, "source": {"bytes": raw}}})
+                else:
+                    converted.append({"document": {"format": "pdf", "name": "uploaded-document", "source": {"bytes": raw}}})
             elif kind == "tool_use":
                 converted.append({"toolUse": {"toolUseId": b["id"], "name": b["name"], "input": b.get("input") or {}}})
             elif kind == "tool_result":
@@ -45,12 +54,42 @@ def _to_converse_messages(messages: list[Message]) -> list[dict[str, Any]]:
 class BedrockProvider:
     name = "bedrock"
 
-    def __init__(self, model_id: str, region: str):
+    def __init__(self, model_id: str, region: str, embed_model_id: str = ""):
         if not model_id:
             raise LLMError("LLM_PROVIDER=bedrock 但沒設定 BEDROCK_MODEL_ID")
         self.model = model_id
-        self.client = boto3.client("bedrock-runtime", region_name=region,
-                                   config=Config(read_timeout=60, connect_timeout=5, retries={"max_attempts": 2}))
+        self.embed_model = embed_model_id
+        self.client = boto3.client("bedrock-runtime", region_name=region)
+
+    def embed(self, texts: list[str], kind: str = "document") -> list[list[float]]:
+        """F-16：Bedrock embedding（invoke_model）。支援 Cohere Embed（一次最多 96 段）與 Titan Text Embeddings（一次一段）。"""
+        if not self.embed_model:
+            raise EmbeddingUnsupported("沒設定 BEDROCK_EMBED_MODEL_ID")
+        out: list[list[float]] = []
+        try:
+            if "cohere" in self.embed_model:
+                input_type = "search_query" if kind == "query" else "search_document"
+                for i in range(0, len(texts), 96):
+                    body = {"texts": texts[i:i + 96], "input_type": input_type, "embedding_types": ["float"]}
+                    data = self._invoke(body)
+                    vectors = data["embeddings"]
+                    out.extend(vectors["float"] if isinstance(vectors, dict) else vectors)
+            else:
+                for text in texts:
+                    out.append(self._invoke({"inputText": text})["embedding"])
+        except NoCredentialsError as exc:
+            raise LLMError("找不到 AWS 憑證（AWS_ACCESS_KEY_ID 等）") from exc
+        except ClientError as exc:
+            code = exc.response.get("Error", {}).get("Code", "")
+            raise LLMError(f"Bedrock embedding 錯誤 {code}：{exc.response.get('Error', {}).get('Message', '')}") from exc
+        except BotoCoreError as exc:
+            raise LLMError(f"Bedrock 連線錯誤：{exc}") from exc
+        return out
+
+    def _invoke(self, body: dict) -> dict:
+        response = self.client.invoke_model(modelId=self.embed_model, body=json.dumps(body),
+                                            contentType="application/json", accept="application/json")
+        return json.loads(response["body"].read())
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
         kwargs: dict[str, Any] = {

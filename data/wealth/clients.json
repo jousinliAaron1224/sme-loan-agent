@@ -1,0 +1,320 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "customer_id": "W001",
+   "name": "王建民（虛構）",
+   "birth_date": "1960-03-15",
+   "kyc": {
+    "risk_profile": "穩健",
+    "assessed_on": "2026-03-10",
+    "expires_on": "2027-03-10",
+    "previous_profile": "積極",
+    "investment_experience_years": 18,
+    "objective": "退休後每月提領",
+    "horizon_years": 10,
+    "income_source": "退休金"
+   },
+   "monthly_expense": 45000,
+   "investable_assets": 8000000,
+   "emergency_fund_months": 51.1,
+   "goals": [
+    {
+     "type": "retirement_income",
+     "target_amount": 0,
+     "years": 10,
+     "current_amount": 8000000,
+     "monthly_withdrawal": 40000,
+     "monthly_contribution": 0
+    }
+   ],
+   "last_meeting_note": "客戶已退休，希望每月有約 4 萬元可提領；定存 12 月 20 日到期，想了解到期後怎麼安排。（虛構）",
+   "flags": [
+    "elderly",
+    "time_deposit_maturing",
+    "kyc_profile_downgraded"
+   ]
+  },
+  {
+   "customer_id": "W002",
+   "name": "陳怡君（虛構）",
+   "birth_date": "1992-07-01",
+   "kyc": {
+    "risk_profile": "積極",
+    "assessed_on": "2025-06-01",
+    "expires_on": "2026-06-01",
+    "previous_profile": null,
+    "investment_experience_years": 5,
+    "objective": "定期定額增值",
+    "horizon_years": 15,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 35000,
+   "investable_assets": 500000,
+   "emergency_fund_months": 8.6,
+   "goals": [
+    {
+     "type": "regular_saving",
+     "target_amount": 0,
+     "years": 15,
+     "current_amount": 200000,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 10000
+    }
+   ],
+   "last_meeting_note": "客戶想開始每月定期定額 1 萬元，偏好全球股票。（虛構）",
+   "flags": [
+    "kyc_expired"
+   ]
+  },
+  {
+   "customer_id": "W003",
+   "name": "林美華（虛構）",
+   "birth_date": "1981-04-20",
+   "kyc": {
+    "risk_profile": "保守",
+    "assessed_on": "2026-08-01",
+    "expires_on": "2027-08-01",
+    "previous_profile": null,
+    "investment_experience_years": 3,
+    "objective": "子女教育金",
+    "horizon_years": 12,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 60000,
+   "investable_assets": 800000,
+   "emergency_fund_months": 5.0,
+   "goals": [
+    {
+     "type": "education",
+     "target_amount": 3000000,
+     "years": 12,
+     "current_amount": 800000,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 10000
+    }
+   ],
+   "last_meeting_note": "客戶希望 12 年後準備好子女大學與出國的教育金 300 萬，不想承擔太大波動。（虛構）",
+   "flags": [
+    "education_goal"
+   ]
+  },
+  {
+   "customer_id": "W004",
+   "name": "廖欣怡（虛構）",
+   "birth_date": "1964-07-15",
+   "kyc": {
+    "risk_profile": "穩健",
+    "assessed_on": "2026-08-30",
+    "expires_on": "2027-08-30",
+    "previous_profile": null,
+    "investment_experience_years": 14,
+    "objective": "退休後每月提領",
+    "horizon_years": 19,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 55000,
+   "investable_assets": 8660000,
+   "emergency_fund_months": 64.0,
+   "goals": [
+    {
+     "type": "retirement_income",
+     "target_amount": 0,
+     "years": 19,
+     "current_amount": 0,
+     "monthly_withdrawal": 20000,
+     "monthly_contribution": 0
+    }
+   ],
+   "last_meeting_note": "客戶關心匯率變化對外幣資產的影響。（虛構）",
+   "flags": []
+  },
+  {
+   "customer_id": "W005",
+   "name": "楊淑芬（虛構）",
+   "birth_date": "1981-06-09",
+   "kyc": {
+    "risk_profile": "保守",
+    "assessed_on": "2026-04-16",
+    "expires_on": "2027-04-16",
+    "previous_profile": null,
+    "investment_experience_years": 2,
+    "objective": "子女教育金",
+    "horizon_years": 8,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 90000,
+   "investable_assets": 3530000,
+   "emergency_fund_months": 4.2,
+   "goals": [
+    {
+     "type": "education",
+     "target_amount": 2300000,
+     "years": 8,
+     "current_amount": 0,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 10000
+    }
+   ],
+   "last_meeting_note": "客戶近期有一筆資金到位，想了解適合的投資方向。（虛構）",
+   "flags": []
+  },
+  {
+   "customer_id": "W006",
+   "name": "曾雅琪（虛構）",
+   "birth_date": "1972-07-20",
+   "kyc": {
+    "risk_profile": "保守",
+    "assessed_on": "2026-01-12",
+    "expires_on": "2027-01-12",
+    "previous_profile": null,
+    "investment_experience_years": 18,
+    "objective": "子女教育金",
+    "horizon_years": 20,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 80000,
+   "investable_assets": 4630000,
+   "emergency_fund_months": 30.0,
+   "goals": [
+    {
+     "type": "education",
+     "target_amount": 3300000,
+     "years": 20,
+     "current_amount": 0,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 15000
+    }
+   ],
+   "last_meeting_note": "客戶近期有一筆資金到位，想了解適合的投資方向。（虛構）",
+   "flags": []
+  },
+  {
+   "customer_id": "W007",
+   "name": "張詩涵（虛構）",
+   "birth_date": "1978-04-11",
+   "kyc": {
+    "risk_profile": "保守",
+    "assessed_on": "2026-07-09",
+    "expires_on": "2027-07-09",
+    "previous_profile": null,
+    "investment_experience_years": 4,
+    "objective": "定期定額增值",
+    "horizon_years": 17,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 80000,
+   "investable_assets": 6270000,
+   "emergency_fund_months": 40.6,
+   "goals": [
+    {
+     "type": "regular_saving",
+     "target_amount": 0,
+     "years": 17,
+     "current_amount": 0,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 25000
+    }
+   ],
+   "last_meeting_note": "客戶關心匯率變化對外幣資產的影響。（虛構）",
+   "flags": []
+  },
+  {
+   "customer_id": "W008",
+   "name": "謝欣怡（虛構）",
+   "birth_date": "1956-01-05",
+   "kyc": {
+    "risk_profile": "保守",
+    "assessed_on": "2026-01-21",
+    "expires_on": "2027-01-21",
+    "previous_profile": null,
+    "investment_experience_years": 18,
+    "objective": "退休後每月提領",
+    "horizon_years": 8,
+    "income_source": "退休金"
+   },
+   "monthly_expense": 65000,
+   "investable_assets": 3230000,
+   "emergency_fund_months": 26.8,
+   "goals": [
+    {
+     "type": "retirement_income",
+     "target_amount": 0,
+     "years": 8,
+     "current_amount": 0,
+     "monthly_withdrawal": 20000,
+     "monthly_contribution": 0
+    }
+   ],
+   "last_meeting_note": "客戶詢問每月配息型商品的特性與風險。（虛構）",
+   "flags": [
+    "elderly"
+   ]
+  },
+  {
+   "customer_id": "W009",
+   "name": "李俊傑（虛構）",
+   "birth_date": "1980-10-17",
+   "kyc": {
+    "risk_profile": "穩健",
+    "assessed_on": "2026-11-12",
+    "expires_on": "2027-11-12",
+    "previous_profile": null,
+    "investment_experience_years": 14,
+    "objective": "子女教育金",
+    "horizon_years": 6,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 30000,
+   "investable_assets": 5180000,
+   "emergency_fund_months": 87.0,
+   "goals": [
+    {
+     "type": "education",
+     "target_amount": 2500000,
+     "years": 6,
+     "current_amount": 0,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 20000
+    }
+   ],
+   "last_meeting_note": "客戶希望降低單一商品比重，分散風險。（虛構）",
+   "flags": [
+    "loan_funded_investment"
+   ]
+  },
+  {
+   "customer_id": "W010",
+   "name": "許志明（虛構）",
+   "birth_date": "1955-05-15",
+   "kyc": {
+    "risk_profile": "積極",
+    "assessed_on": "2026-03-19",
+    "expires_on": "2027-03-19",
+    "previous_profile": null,
+    "investment_experience_years": 0,
+    "objective": "退休後每月提領",
+    "horizon_years": 14,
+    "income_source": "退休金"
+   },
+   "monthly_expense": 30000,
+   "investable_assets": 2260000,
+   "emergency_fund_months": 8.7,
+   "goals": [
+    {
+     "type": "retirement_income",
+     "target_amount": 0,
+     "years": 14,
+     "current_amount": 0,
+     "monthly_withdrawal": 10000,
+     "monthly_contribution": 0
+    }
+   ],
+   "last_meeting_note": "客戶詢問每月配息型商品的特性與風險。（虛構）",
+   "flags": [
+    "elderly"
+   ]
+  }
+ ]
+}

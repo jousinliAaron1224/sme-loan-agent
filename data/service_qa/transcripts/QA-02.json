@@ -1,0 +1,112 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；QA-02 查詢扣款通話逐字稿（手寫，格式同 data/demo/fixtures/transcript_meeting_wang.json）",
+ "kind": "transcript",
+ "match": {
+  "filenames": [
+   "qa_02.wav",
+   "qa_02.mp3",
+   "qa_02.m4a"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "speaker_roles_hint": {
+   "spk_0": "客服",
+   "spk_1": "客戶"
+  },
+  "segments": [
+   {
+    "speaker": "spk_0",
+    "start": 0.0,
+    "end": 7.0,
+    "text": "您好，示範銀行客服中心，我是林志明，工號 1027，很高興為您服務。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 7.5,
+    "end": 15.0,
+    "text": "你好，我想問一下我信用卡上禮拜有一筆扣款，我看不懂是什麼。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 15.5,
+    "end": 30.0,
+    "text": "好的，我這邊看到您最近一筆刷卡是 11 月 27 日 3,960 元，商店名稱是示範線上商城，是這筆嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 30.5,
+    "end": 38.0,
+    "text": "等一下，你都還沒問我是誰，就直接跟我講金額喔？"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 38.5,
+    "end": 50.0,
+    "text": "不好意思，那我補核對一下身分，請問您的身分證字號和出生年月日？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 50.5,
+    "end": 58.0,
+    "text": "FAKE-ID-B198765432，六十八年十月二日。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 58.5,
+    "end": 66.0,
+    "text": "謝謝，身分核對完成。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 66.5,
+    "end": 75.0,
+    "text": "所以那筆 3,960 是什麼？我完全沒有印象，很擔心是被盜刷。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 75.5,
+    "end": 95.0,
+    "text": "這筆是示範線上商城的年費自動續訂，每年十一月扣款，如果您要取消，可以到商城的會員中心辦理。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 95.5,
+    "end": 104.0,
+    "text": "喔，原來是那個，好，我自己去取消。不過你們剛剛那樣真的很不安全。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 104.5,
+    "end": 115.0,
+    "text": "是，造成您的疑慮很抱歉，我們會改進。請問這樣有解決您的問題嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 115.5,
+    "end": 118.0,
+    "text": "有啦。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 118.5,
+    "end": 125.0,
+    "text": "請問還有其他需要為您服務的地方嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 125.5,
+    "end": 128.0,
+    "text": "沒有。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 128.5,
+    "end": 133.0,
+    "text": "感謝您的來電，再見。"
+   }
+  ]
+ }
+}

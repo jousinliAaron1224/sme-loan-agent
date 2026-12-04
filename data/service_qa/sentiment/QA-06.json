@@ -1,0 +1,58 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；QA-06 客戶發言的情緒（手寫，格式同 data/demo/fixtures/sentiment_meeting_wang.json；index 是逐字稿段落序號）",
+ "kind": "sentiment",
+ "match": {
+  "filenames": [
+   "qa_06.wav",
+   "qa_06.mp3",
+   "qa_06.m4a"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "items": [
+   {
+    "index": 1,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.1,
+     "Negative": 0.08,
+     "Neutral": 0.8,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 3,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.1,
+     "Negative": 0.08,
+     "Neutral": 0.8,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 5,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.1,
+     "Negative": 0.08,
+     "Neutral": 0.8,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 7,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.1,
+     "Negative": 0.08,
+     "Neutral": 0.8,
+     "Mixed": 0.02
+    }
+   }
+  ]
+ }
+}

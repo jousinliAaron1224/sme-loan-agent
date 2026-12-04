@@ -1,0 +1,14 @@
+{
+ "seed": 20261203,
+ "as_of": "2026-11-30",
+ "period_start": "2026-06-01",
+ "generator": "scripts/generate_data.py",
+ "note": "全部是虛構資料，與任何真實個人、公司、帳戶無關。",
+ "counts": {
+  "customers": 30,
+  "accounts": 42,
+  "transactions": 5238,
+  "loans": 9,
+  "financials": 20
+ }
+}

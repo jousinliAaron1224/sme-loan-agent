@@ -1,0 +1,78 @@
+{
+ "note": "虛構示範資料：王建民面談中客戶發言的情緒（手寫，F-37 P1；index 是逐字稿段落序號；實機 Comprehend 後更新）",
+ "kind": "sentiment",
+ "match": {
+  "filenames": [
+   "meeting_wang.m4a",
+   "meeting_wang.mp3",
+   "meeting_wang.wav"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "items": [
+   {
+    "index": 1,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.08,
+     "Negative": 0.06,
+     "Neutral": 0.84,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 3,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.08,
+     "Negative": 0.06,
+     "Neutral": 0.84,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 5,
+    "sentiment": "MIXED",
+    "scores": {
+     "Positive": 0.3,
+     "Negative": 0.32,
+     "Neutral": 0.08,
+     "Mixed": 0.3
+    }
+   },
+   {
+    "index": 7,
+    "sentiment": "NEGATIVE",
+    "scores": {
+     "Positive": 0.02,
+     "Negative": 0.91,
+     "Neutral": 0.05,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 9,
+    "sentiment": "NEUTRAL",
+    "scores": {
+     "Positive": 0.08,
+     "Negative": 0.06,
+     "Neutral": 0.84,
+     "Mixed": 0.02
+    }
+   },
+   {
+    "index": 11,
+    "sentiment": "POSITIVE",
+    "scores": {
+     "Positive": 0.81,
+     "Negative": 0.03,
+     "Neutral": 0.14,
+     "Mixed": 0.02
+    }
+   }
+  ]
+ }
+}

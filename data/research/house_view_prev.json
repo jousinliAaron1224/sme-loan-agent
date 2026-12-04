@@ -1,0 +1,43 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場；新聞、總經數據與來源名稱都是虛構的",
+ "report_id": "RS-2026-10",
+ "as_of": "2026-10-31",
+ "items": [
+  {
+   "asset_class": "tw_equity",
+   "label": "台股",
+   "view": "overweight",
+   "reason": "半導體出口動能延續，企業獲利預估上修"
+  },
+  {
+   "asset_class": "us_equity",
+   "label": "美股",
+   "view": "neutral",
+   "reason": "企業獲利穩健，但評價已不便宜"
+  },
+  {
+   "asset_class": "em_equity",
+   "label": "新興股",
+   "view": "neutral",
+   "reason": "新興市場內部分歧，等待資金流向明朗"
+  },
+  {
+   "asset_class": "ig_bond",
+   "label": "投資等級債",
+   "view": "neutral",
+   "reason": "降息訊號尚未明朗，先維持中性存續期間"
+  },
+  {
+   "asset_class": "hy_bond",
+   "label": "非投資等級債",
+   "view": "neutral",
+   "reason": "違約率低，但利差已處低檔"
+  },
+  {
+   "asset_class": "usd",
+   "label": "美元",
+   "view": "neutral",
+   "reason": "台美利差仍大，美元短期區間整理"
+  }
+ ]
+}

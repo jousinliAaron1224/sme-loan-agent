@@ -1,13 +1,30 @@
+# 金鑰（架構鐵律 4）
 .env
 .env.*
 !.env.example
-data/runtime/
+
+# 本機產生、不進 git：Transcribe 結果快取（F-32）、私人檔案（例如不想公開的錄音）
+data/cache/
+data/private/
+
+# Python
 __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+
+# 前端
 node_modules/
 frontend/dist/
+
+# 系統
 .DS_Store
 *.tsbuildinfo
+
+# 知識庫向量快取（F-16／F-30）
+data/kb_cache/
+
+# Claude Code 子代理的 worktree
 .claude/
+data/runtime/
+data/partner/runtime/

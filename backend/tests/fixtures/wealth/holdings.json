@@ -1,0 +1,100 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場（測試用小型資料集）",
+ "items": [
+  {
+   "holding_id": "H0001",
+   "customer_id": "W001",
+   "product_id": "WP-019",
+   "amount_twd": 4000000,
+   "cost_twd": 4200000,
+   "purchase_date": "2023-05-10",
+   "funding_source": "salary",
+   "currency": "USD"
+  },
+  {
+   "holding_id": "H0002",
+   "customer_id": "W001",
+   "product_id": "deposit",
+   "deposit_type": "time",
+   "maturity_date": "2026-12-20",
+   "amount_twd": 1500000,
+   "cost_twd": 1500000,
+   "purchase_date": "2025-12-20",
+   "funding_source": "salary",
+   "currency": "TWD"
+  },
+  {
+   "holding_id": "H0003",
+   "customer_id": "W001",
+   "product_id": "WP-004",
+   "amount_twd": 1200000,
+   "cost_twd": 1250000,
+   "purchase_date": "2024-02-01",
+   "funding_source": "salary",
+   "currency": "USD"
+  },
+  {
+   "holding_id": "H0004",
+   "customer_id": "W001",
+   "product_id": "deposit",
+   "deposit_type": "demand",
+   "amount_twd": 800000,
+   "cost_twd": 800000,
+   "purchase_date": "2020-01-01",
+   "funding_source": "salary",
+   "currency": "TWD"
+  },
+  {
+   "holding_id": "H0005",
+   "customer_id": "W001",
+   "product_id": "WP-001",
+   "amount_twd": 500000,
+   "cost_twd": 500000,
+   "purchase_date": "2025-08-01",
+   "funding_source": "salary",
+   "currency": "TWD"
+  },
+  {
+   "holding_id": "H0006",
+   "customer_id": "W002",
+   "product_id": "deposit",
+   "deposit_type": "demand",
+   "amount_twd": 300000,
+   "cost_twd": 300000,
+   "purchase_date": "2022-01-01",
+   "funding_source": "salary",
+   "currency": "TWD"
+  },
+  {
+   "holding_id": "H0007",
+   "customer_id": "W002",
+   "product_id": "WP-014",
+   "amount_twd": 200000,
+   "cost_twd": 190000,
+   "purchase_date": "2025-09-01",
+   "funding_source": "salary",
+   "currency": "USD"
+  },
+  {
+   "holding_id": "H0008",
+   "customer_id": "W003",
+   "product_id": "WP-006",
+   "amount_twd": 500000,
+   "cost_twd": 490000,
+   "purchase_date": "2025-03-01",
+   "funding_source": "salary",
+   "currency": "TWD"
+  },
+  {
+   "holding_id": "H0009",
+   "customer_id": "W003",
+   "product_id": "deposit",
+   "deposit_type": "demand",
+   "amount_twd": 300000,
+   "cost_twd": 300000,
+   "purchase_date": "2021-01-01",
+   "funding_source": "salary",
+   "currency": "TWD"
+  }
+ ]
+}

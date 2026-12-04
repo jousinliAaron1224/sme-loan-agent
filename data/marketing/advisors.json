@@ -1,0 +1,41 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實客戶或市場",
+ "items": [
+  {
+   "advisor_id": "A001",
+   "name": "周理專（虛構）",
+   "branch": "示範分行（虛構）",
+   "is_demo_user": true
+  },
+  {
+   "advisor_id": "A002",
+   "name": "吳理專（虛構）",
+   "branch": "示範東區分行（虛構）",
+   "is_demo_user": false
+  },
+  {
+   "advisor_id": "A003",
+   "name": "孫理專（虛構）",
+   "branch": "示範西區分行（虛構）",
+   "is_demo_user": false
+  },
+  {
+   "advisor_id": "A004",
+   "name": "馬理專（虛構）",
+   "branch": "示範南區分行（虛構）",
+   "is_demo_user": false
+  },
+  {
+   "advisor_id": "A005",
+   "name": "朱理專（虛構）",
+   "branch": "示範北區分行（虛構）",
+   "is_demo_user": false
+  },
+  {
+   "advisor_id": "A006",
+   "name": "胡理專（虛構）",
+   "branch": "示範中區分行（虛構）",
+   "is_demo_user": false
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實客戶或市場；單位成本是工程預設",
+ "items": [
+  {
+   "channel": "advisor",
+   "label": "理專電話／面談",
+   "unit_cost": 150,
+   "fixed_cost": 0,
+   "mass": false,
+   "note": "理專時間成本（工程預設）"
+  },
+  {
+   "channel": "line",
+   "label": "LINE 官方帳號",
+   "unit_cost": 0.6,
+   "fixed_cost": 3000,
+   "mass": true,
+   "note": "每則訊息費＋圖文製作（工程預設）"
+  },
+  {
+   "channel": "sms",
+   "label": "簡訊",
+   "unit_cost": 1.2,
+   "fixed_cost": 0,
+   "mass": true,
+   "note": "每則簡訊（工程預設）"
+  },
+  {
+   "channel": "edm",
+   "label": "EDM 電子郵件",
+   "unit_cost": 0.15,
+   "fixed_cost": 12000,
+   "mass": true,
+   "note": "每封寄送＋版型設計（工程預設）"
+  }
+ ]
+}

@@ -1,10 +1,18 @@
 {
-  "name": "ai-banking-partner-frontend",
+  "name": "banking-agent-hackathon-frontend",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc -b && vite build" },
-  "dependencies": { "react": "^19.3.1", "react-dom": "^19.3.1" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "pdfjs-dist": "^6.5.438",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

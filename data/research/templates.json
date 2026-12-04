@@ -1,0 +1,150 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場；新聞、總經數據與來源名稱都是虛構的",
+ "items": [
+  {
+   "template_id": "monthly",
+   "name": "市場月報",
+   "sections": [
+    {
+     "no": 0,
+     "key": "cover",
+     "title": "封面",
+     "by": "program",
+     "has_fact": true,
+     "has_view": false,
+     "advisor_only": false,
+     "client": "full",
+     "max_chars": null,
+     "generated": [
+      "report_id",
+      "as_of",
+      "author",
+      "status",
+      "ai_disclaimer"
+     ],
+     "agent_writes": ""
+    },
+    {
+     "no": 1,
+     "key": "highlights",
+     "title": "一頁重點",
+     "by": "agent",
+     "has_fact": true,
+     "has_view": false,
+     "advisor_only": false,
+     "client": "full",
+     "max_chars": 250,
+     "generated": [],
+     "agent_writes": "3 點重點，每點是事實＋出處"
+    },
+    {
+     "no": 2,
+     "key": "market_review",
+     "title": "市場回顧",
+     "by": "agent",
+     "has_fact": true,
+     "has_view": true,
+     "advisor_only": false,
+     "client": "simplified",
+     "max_chars": 500,
+     "generated": [
+      "snapshot_table",
+      "charts"
+     ],
+     "agent_writes": "事實區＋觀點區"
+    },
+    {
+     "no": 3,
+     "key": "macro_events",
+     "title": "總經與事件",
+     "by": "agent",
+     "has_fact": true,
+     "has_view": true,
+     "advisor_only": false,
+     "client": "none",
+     "max_chars": 450,
+     "generated": [
+      "macro_table"
+     ],
+     "agent_writes": "事實區（引用 N-、MC-）＋觀點區"
+    },
+    {
+     "no": 4,
+     "key": "moves",
+     "title": "顯著變動",
+     "by": "agent",
+     "has_fact": true,
+     "has_view": false,
+     "advisor_only": false,
+     "client": "none",
+     "max_chars": 400,
+     "generated": [
+      "moves_table"
+     ],
+     "agent_writes": "每個變動的可能原因（事實區，引用新聞）；不確定就寫「原因待觀察」"
+    },
+    {
+     "no": 5,
+     "key": "house_view",
+     "title": "資產觀點",
+     "by": "agent",
+     "has_fact": false,
+     "has_view": true,
+     "advisor_only": false,
+     "client": "view_only",
+     "max_chars": 450,
+     "generated": [
+      "house_view_table"
+     ],
+     "agent_writes": "每個變更的理由（觀點區，引用證據）"
+    },
+    {
+     "no": 6,
+     "key": "risk_scenarios",
+     "title": "風險情境",
+     "by": "agent",
+     "has_fact": true,
+     "has_view": true,
+     "advisor_only": false,
+     "client": "one_paragraph",
+     "max_chars": 250,
+     "generated": [
+      "stress_table"
+     ],
+     "agent_writes": "一段說明"
+    },
+    {
+     "no": 7,
+     "key": "talking_points",
+     "title": "理專面談重點",
+     "by": "agent",
+     "has_fact": false,
+     "has_view": true,
+     "advisor_only": true,
+     "client": "none",
+     "max_chars": 300,
+     "generated": [],
+     "agent_writes": "3～5 點話術（不得有保證、預測價位）"
+    },
+    {
+     "no": 8,
+     "key": "appendix",
+     "title": "資料與方法、聲明",
+     "by": "program",
+     "has_fact": true,
+     "has_view": false,
+     "advisor_only": false,
+     "client": "full",
+     "max_chars": null,
+     "generated": [
+      "sources",
+      "as_of",
+      "methods",
+      "disclaimers"
+     ],
+     "agent_writes": ""
+    }
+   ]
+  }
+ ]
+}

@@ -1,47 +1,297 @@
-# PROGRESS
+# PROGRESS：發生了什麼
 
-## 2026-12-04
-- 09:30–10:10 Step 0–5：骨架、引擎、企業主端、行員端、表單、Docker（後來行員端整個移除，見下）。
-- 10:20 版控：本專案是 `banking-agent-hackathon` repo 的孤兒分支 `sme-loan-agent`（與 `main` 沒有共同歷史），這個資料夾是它的 worktree。**兩個分支不要互相 merge。** 推到私有 repo `jousinliAaron1224/sme-loan-agent`（遠端名 `mine`）。
-- 10:40 變更「只做客戶端」：行員頁面、API、工具、徵信報告、退回補件、內規問答全部移除；`指引_20261204_銀行內部文件格式.md` 不做。
-- 變更「改名與多模組」A 部分：網站名「華南 AI 金融夥伴」、compose／package／FastAPI 名稱、模組登記表 `app/modules/registry.py`、第一句話分派、路由別名。**B 部分（資料夾、分支、repo 改名）等 16:30 凍結後。**
-- 變更「人機互動三大核心」：
-  - F-40：`scripts/make_source_docs.py` 產 37 份憑證圖＋manifest；每個數字是 fact（`app/evidence.py`），文字用 `⟦文字|fact⟧` 標記；前端憑證檢視器（色塊、多來源分頁、算式同色、懸停連動）。
-  - F-41：`app/progress.py` 進度軸（讀取時依時間推進，不呼叫模型）；兩種會卡住的情況（文件過期、金額超過上限）可點去處理；照會準備 3 題。
-  - F-42：`app/panels.py` 白名單驗證、`render_panel`／`focus_field` 工具、8 種元件、雙向同步；不合法 spec 用預設面板。
-- 銀行端介面 `app/bank.py`、`docs/整合介面_銀行端.md`：預設逐站通過，之後換成朋友的專案。
+## 現在在做什麼／下一步
 
-- 11:20–11:50 變更「文字撰寫規範」（指引 7.1）：所有客戶端文字改寫；系統提示移到 `app/agent/prompts.py`；模型輸出檢查加口語詞與金額單位（`llm/guard.py`）；體檢改三行卡片、兩種燈號、5P 改名、最大差異；金額全部萬元（月付金、手續費、總成本小數一位，區間單位寫一次）。
-- 變更「工作頁步驟與互動節奏」：步驟定義在 `modules/registry.py`，狀態在 `modules/sme_loan/flow.py`；改內容不產生對話，「下一步」才一則；回上一步、需重新確認、修改、開啟新對話（已送出的收到 `parked`，頁首可回去）。
-- 朋友的 repo 已備份到私有 repo 的 `banking-agent-hackathon` 分支（f3bccd8，只放著，不合併）。接 Bedrock 不用合併，填 `.env` 即可。
+**產品方向（12/4 中午）**：主產品改成給華南客戶（個人與企業）用的客戶端，組員正在改；流程 A～F 保留為「加分項」的行員後台。C～F 的位置要照組員的新結構接（組員的改動還沒推到 GitHub，到 12:10 為止 origin 最新是 f3bccd8）。指令：[docs/changes/ClaudeCode指令_20261204_接續完成流程C到F.md](docs/changes/ClaudeCode指令_20261204_接續完成流程C到F.md)。
+
+### 中斷子代理盤點與結果（12:10 盤點，12:30 全部完成）
+
+| 流程 | 子代理 | 狀態 | 還缺什麼 |
+|---|---|---|---|
+| C 法遵 | 第 0 步、①②③④ | 已合併（③ 在中斷前已做完，12:10 補上 main.py 接點） | P1（F-123～F-126） |
+| D 行銷 | D1 資料＋規則計算 | 救回、已合併 | — |
+| D 行銷 | D2 Agent／工具／API／劇本 | 救回，對齊 D1 正式介面後合併 | — |
+| D 行銷 | D3 前端 | 救回、已合併 | 右欄「AI 進度」跑完仍顯示 0/7（小瑕疵）；P1「模擬 14 天後」、匯出企劃書 |
+| E 投研 | E1 資料＋計算規則 | 救回、已合併 | — |
+| E 投研 | E2 Agent／工具／API／劇本／發布進知識庫 | 救回、已合併 | 清單 `summary()` 沒有 BLOCK／high／法遵（左欄色標空白）；段落表格資料 |
+| E 投研 | E3 前端 | 救回、對齊 E2 後合併 | 「重寫這段」走問 AI；客戶版不能改；P1 F-176～178 |
+| F 客服品質 | ① 後端、② 前端 | 救回、已合併（前端接真 API） | F-199 上傳真實錄音（P1） |
+
+**能不能 demo（12:30，伺服器 18ffb3a，mock 模式）**
+
+| 流程 | 能 demo 嗎 | 入口 | 還缺什麼 |
+|---|---|---|---|
+| C 法遵 | 真 API（瀏覽器驗過 CP-001） | `#/compliance`（法遵專員／法遵主管登入） | P1 |
+| D 行銷 | 真 API（瀏覽器驗過 MK-001 到文案） | `#/marketing`（行銷企劃／行銷主管） | 法遵核決後才能派發，demo 要先在 C 核決；進度 0/7 小瑕疵 |
+| E 投研 | 真 API（瀏覽器驗過 RS-2026-11 起草） | `#/research`（投資研究員／研究主管） | 發布要等 C 核決客戶版 |
+| F 客服品質 | 真 API（瀏覽器驗過批次品檢） | `#/service-qa`（客服主管） | P1 |
+
+- **下一步**：組員的客戶端推上來後，照新結構調整 C～F 的入口（目前都在原本的行員工作台導覽）；真模型與真 AWS 實測（需要憑證）；demo 腳本加 D、E、F 段落；15:30 之後只修錯。
+
+判斷（整合時）：
+- Dockerfile 原本沒有 `COPY data/compliance`，容器裡法遵案件是空的（跟流程 A 當初一樣的問題）；已補上，`data/marketing`、`data/research`、`data/service_qa` 一起補。
+- 指令說部署用 `scripts/server_update.sh`，repo 裡沒有這支，照舊用 `scripts/deploy_remote.sh`；`/api/health` 不回 commit，版本以部署腳本印的 commit 為準。
+- 組員的改動到 12:30 還沒推到 GitHub（origin 最新是我們的 commit），所以 C～F 先接在原本的導覽與首頁。
+- D：MK-001 實際符合條件、出現「年底定存」標籤的是 W006（變更文件寫 W003，但 W003 沒有定存；W001 66 歲不在 35～64）；周理專 40 人剛好到上限（文件寫 38）；「1～2 月定存到期」解讀成 60 天內到期；送法遵也做成確認卡（T-HN-105 寫三張卡、送審算送出申請）；mock 送法遵後 D 這邊記「修改後同意（示範模擬）」，C 真的核決後以 C 為準；簡訊超過 70 字的錯誤用 `SMS_LENGTH`，沒有規則編號。
+- E：顯著變動用母體標準差（ddof=0），改用樣本標準差只剩 1 個；資料實際是 13 條指數＋USDTWD 共 14 列；11 月新興股是上漲 +3.77%（文件示意寫下跌），所以「新興股減碼」的理由用新興債下跌與資金外流；流程 A 已有 `request_ai_review`，審稿員工具改名 `request_research_review`；審稿題目編號 `RQ-01`；客戶版送法遵後要等 C 法遵主管核決才能發布（不做捷徑，鐵律 26）；月報段落出處 `RS-2026-11-05` 加進引用格式。
+- F：客訴風險三條件中 2 個以上算高、1 個算中；R-QA05 程式觸發先標「待 AI 確認」不扣分，AI 附原句確認後才扣；「送輔導」不經模型，按鈕直接產生確認卡。
+- C：CP-002 的商品名改成貨架沒有的「示範美國長天期公債 ETF」（貨架真的有 WP-005 示範美國公債 ETF）；兩份法規摘要的條文是從法規轉載網站核對，不是全國法規資料庫原文；RF-01 找不到公會原文，`full_text` 標「示範改寫」。
+- 首頁最新公告加入已發布的月報（所有角色），照生效日新到舊排。
+
+## 紀錄（新到舊）
+
+### 2026-12-04 從 banking-agent-hackathon 合併進新主 repo
+
+- 變更文件：[docs/changes/README變更_20261204_搬到團隊新repo.md](docs/changes/README變更_20261204_搬到團隊新repo.md)。主 repo 改成 https://github.com/jousinliAaron1224/sme-loan-agent（交件用）。舊 repo 打了標籤 `pre-migration-20261204`（`23f113a`）。
+- 新 repo 沒有 `main`：預設分支 `sme-loan-agent`（組員的企業端，14 個 commit，跟本 repo 沒有共同歷史）、另一個分支 `banking-agent-hackathon`（本 repo 在 `f3bccd8` 的舊版，本 repo 的 main 已經包含它）。合併目標是預設分支，用 `--allow-unrelated-histories`。
+- 秘密掃描（兩邊、含歷史）：沒有金鑰樣式字串，也沒有 commit 過 `.env`／`.pem`／`.key`。組員資料沒有像真實身分證字號的格式。
+
+判斷（整合時）：
+- 同路徑 61 個：32 個內容完全相同（知識庫、授信資料，組員複製後沒改過）；29 個衝突全是平台程式與設定（`backend/app/main.py`、`llm/`、`frontend/` 進入點、`Dockerfile`、`compose.yaml`、requirements、`package.json`…），取本 repo 最新版（組員那份是他的客戶端程式本身，已在 `partner/`）。
+- 組員獨有的 81 個客戶端檔案（根目錄 `backend/app/engine`、`modules`、`evidence.py`…、`frontend/src/pages`、`components`、`ui.tsx`、`data/products`、`data/demo/sources`、`templates/`、測試 `test_flow.py`、`test_engine.py`）跟 `partner/` 重複，刪掉，只留 `partner/`（組員最新 commit `608c881` 只多一份文件，程式跟 `partner/` 照抄的 `7b59d45` 相同）。唯一沒搬的是 `frontend/src/vite-env.d.ts`（本 repo 前端不需要）。
+- 組員的 README、CLAUDE.md、PROGRESS 整份放 `docs/enterprise/`；CLAUDE.md 的企業端規則併進本 repo CLAUDE.md 最後一節；他的 docs、`reference/`、`scripts/make_source_docs.py` 保留原位（腳本的資料路徑改成 `data/partner/`）。
+- `.gitignore`、`.dockerignore`、`.env.example` 取聯集（加 `BANK_MODE`、`BANK_TOKEN`、`reference`、`data/partner/runtime`）。
+- compose 專案名、port 3300、子網域不改（組員原本是 `ai-banking-partner`／3400，不用）。
+
+### 企業端（組員）的紀錄
+
+組員原本的 PROGRESS 整份在 [docs/enterprise/PROGRESS.md](docs/enterprise/PROGRESS.md)（12/4 企業貸款模組：選方案、備文件、送件前體檢、進度軸、憑證檢視器等）。
+
+### 2026-12-04 客戶端對接（F-210～F-216）
+
+- 變更文件：[docs/changes/README變更_20261204_客戶端對接.md](docs/changes/README變更_20261204_客戶端對接.md)；計畫 [docs/plan-customer-sync.md](docs/plan-customer-sync.md)；README 第 0、2、4 節與新第 19 節；給組員的約定 [docs/integration/customer-contract.md](docs/integration/customer-contract.md)。
+- 組員 repo `jousinliAaron1224/sme-loan-agent`（commit `7b59d45`）是 FastAPI＋React、有自己的 `/api/*`（變更文件 6.2 的 `service` 模式）。**Brian 決定照抄進本 repo**：後端 `backend/app/partner/`（API `/api/partner/*`）、前端 `frontend/src/partner/`（`#/customer`）、資料 `data/partner/`；兩個子代理平行搬，主代理做入口頁與接點。
+- F-210 入口頁 `#/`：未登入看到「我是客戶」「行員登入」；已登入的行員打開網站到 `#/home`。瀏覽器驗過入口 → 客戶端 → 行員登入，沒有 console 錯誤。617 個測試通過。
+
+判斷（整合時）：
+- 變更文件的唯讀快照、同步腳本、`/customer/` 靜態掛載（F-211、F-212、F-213 原版）停用，鐵律 28 改成「照抄並記來源」（`data/partner/SOURCE.md`）。組員更新時再照抄一次。
+- 組員的 package 也叫 `app`，搬成 `app.partner`；API 加前綴 `/api/partner`，原本靜態的憑證圖 `/sources/*` 改成 `GET /api/partner/source-images/{檔名}`（防路徑穿越）。
+- 模型呼叫改走本 repo 的 LLM 閘道（鐵律 1），刪掉組員的 anthropic／bedrock provider；mock 模式直接用組員劇本（`mock_partner.py`），真模型失敗照組員原本做法退回 mock。
+- `/api/partner/*` 不需要行員登入（`auth/deps.PUBLIC_PREFIXES`，鐵律 17 的例外、鐵律 29）；T-HN-058 跳過這個前綴，新增 T-HN-127。
+- 客戶端樣式全部限縮在 `.partner-root`，並擋住行員端同名 class 滲入。
+- 客戶端只有一位共用的 demo 客戶（狀態存 `data/partner/runtime/state.json`，不進 git），跟組員原設計一樣；「重置 Demo」一起重置。
+- **待 Brian 決定**：組員畫面用「華南銀行」字樣（頁首「華南銀行 AI 金融夥伴」、開場白），本 repo 之前的規則是只用「示範銀行」、不放真實銀行品牌（介面改版文件 7.3、知識庫品牌檢查）。照鐵律 28 沒改組員的程式。
+- 測試偶發失敗（T-HN-080、T-HN-125 各出現一次，重跑就過）：看起來是模組層級 store 在測試間的狀態，之後要查。
+
+### 2026-12-04 整合法遵檢核 Agent 變更（F-100～F-127）
+
+- 變更文件：[docs/changes/README變更_20261204_法遵檢核Agent.md](docs/changes/README變更_20261204_法遵檢核Agent.md)。編號直接接續（F-100～F-127、T-HN-071～091、鐵律 20～22、規則 R-CP01～15），不用改編。整合進 README 第 0、1 節（流程 C、法遵使用者、為什麼做）、第 2 節（F-100～F-127）、第 3 節（pypdf、pdf.js、difflib…）、第 4 節（鐵律 20～22）、第 5 節（T-HN-071～091、手動驗收）、第 6 節（M7）、第 7、8 節、14.3 角色與示範帳號表（加法遵專員、法遵主管、CP01、CP02），以及新的第 15 節「流程 C：法遵檢核」（設計原則、名詞、流程、畫面、資料、知識庫、規則、AI 驗證、產出、工具與 API、劇本、提示詞、對照法巴、跟介面的接點）。
+- 計畫：[docs/plan-compliance.md](docs/plan-compliance.md)。
+- 第 0 步（commit `1858790`，已部署、T-HN-007 通過）：`roles.py` 加法遵兩個角色、`MODULE_WORKFLOWS_EXTRA`、`COMPLIANCE_ROLES`、`COMPLIANCE_SIGN_ROLES`；示範帳號 CP01、CP02（T-HN-059／064／067 的帳號清單跟著加）；前端角色、模組、`#/compliance` 路由、導覽、首頁功能入口、`App.tsx` 掛 `CompliancePage`；介面約定 `backend/app/compliance/types.py`、`frontend/src/compliance/types.ts`、`api.ts` 的 `cp*` 函式。
+
+判斷（整合時）：
+- 變更文件提到同時收到 `研究紀錄_法遵檢核Agent_20261204.md`，但 repo 裡沒有這個檔；`docs/research/` 先不建，法規出處寫在知識庫文件結尾的「出處」行。
+- 一個模組（法遵檢核）對應兩個流程：`roles.MODULE_WORKFLOWS_EXTRA`，`workflows_for()` 一起列出。
+- 「送主管核決」「產生通報單」走既有確認卡；誰能按確認在後端檢查（`COMPLIANCE_SIGN_ROLES`，鐵律 20），不是只靠前端隱藏按鈕。
+- 導覽列目前只有一層，直接加「法遵檢核」。
+
+### 2026-12-04 介面改版與登入：合併、驗收、P1
+
+- 4 個子代理合併（`8ce5757`、`cf64b98`）：後端帳號（scrypt、HMAC token、鎖定、權限、帳號管理、稽核）、首頁 API、登入／帳戶／帳號管理頁、外框與首頁、工作台搬進模組頁。T-HN-031 的子行程測試改成先用管理員登入（子行程拿不到 conftest 的 token）。
+- 手動驗收（docker＋Chrome，Playwright）1～7 全部通過、console 沒有錯誤：登入頁 → 理專首頁 3 張海報 → 王建民建議書（第 1 輪 R-W02、R-W06、GR-OUTPUT 三個 BLOCK → 第 2 輪 0 BLOCK）→ 送出覆核 → 財管主管首頁第一張「王建民（虛構）的建議書等你覆核」→ 核准；企金 RM 的財管卡片是灰的、打 `#/wealth` 被擋回首頁、CR-001 審查員 4 題；管理員帳號管理、檢視身分切審查部；個人帳戶；重新整理留在同一頁且仍登入。驗收時修了：首頁關鍵字膠囊被功能入口蓋住、帳號管理姓名欄換行、合規規則 WARN 標籤白字淡灰底（流程 A 的 `.sev` 蓋掉了底色，改版前就有）。
+- P1：F-92 預設密碼提醒、F-93 首頁搜尋框（`GET /api/home/search`，知識庫檢索不經模型）、F-94 稽核記上登入的行員（`actor_id`）、F-95 帳號操作紀錄分頁、F-96 依時段問候。
+- 伺服器（`1ecb816` 起）：沒帶 token 401、RM 登入首頁海報正確。
+- 判斷：首頁公告依角色篩選（知識庫 `audience`），不篩的話理專首頁會先看到授信文件；理專名下只有 1 位客戶 KYC 要處理（變更文件範例寫 3 位），照資料顯示；反白 logo 的星星改品牌紅（白底上白星星看不見）；帳號相關 API 不用 pydantic（422 會把密碼原樣回傳）。
+
+### 2026-12-04 整合介面改版與登入變更（F-80～F-96）
+
+- 變更文件：[docs/changes/README變更_20261204_介面改版與登入.md](docs/changes/README變更_20261204_介面改版與登入.md)。編號直接接在現有之後（F-80～F-96、T-HN-058～070、鐵律 17～19），不用改編。整合進 README 標題與第 0 節（產品名「金融 AI 工作台」、現況快照）、第 2 節（F-80～F-96）、第 3 節（帳號儲存、密碼雜湊、token、前端路由…）、第 4 節（鐵律 17～19）、第 5 節（T-HN-058～070、手動驗收 1～8）、第 6 節（M6）、第 7 節（刪掉「自己做帳號登入系統」，加 SSO／深色模式等不做）、第 8 節（待決定）與新的第 14 節「介面與帳號」（變更文件第 6～12 節、附錄 A、環境變數）。
+- 計畫：[docs/plan-ui-auth.md](docs/plan-ui-auth.md)。照變更文件第 16 節：主代理先做第 0 步，再同時開 4 個子代理（各自 worktree、只改自己那欄的檔案），最後主代理合併。
+- 第 0 步（commit `30f66a2`、`b9c1e65`，已部署、T-HN-007 通過）：`styles.css` 換色票、`frontend/public/logo.svg`／`favicon.svg`、頁籤標題；介面約定 `backend/app/auth/roles.py`、`frontend/src/auth/types.ts`、`AuthContext.tsx`、`api.ts`（token、`authFetch`、`withToken`、`ApiError`、帳號與首頁 API 簽名）、`router.ts`，以及登入頁等空殼。
+
+判斷（整合時）：
+- `<audio>` 播放面談錄音（`GET /api/uploads/{id}`）不能帶 `Authorization` 標頭：只有這支 GET 另外接受 `?access_token=`，前端 `withToken()`；README 鐵律 17 註明這個例外。
+- `--err` 改指向新的 `--block`（深酒紅），舊 class 不用改；「通過」「AWS 即時」改用 `--ok` 綠，品牌紅只用在按鈕、導覽、連結。
+- 產品名改「金融 AI 工作台」只改前端與文件；後端提示詞裡的「行員 AI 工作台」不動，避免影響 Agent 行為與 mock 劇本。
+- `Logo.tsx` 原本建議放 `frontend/src/shell/`，但子代理 ④ 管 shell、③ 管登入頁（登入頁要反白版）；改放 `frontend/src/auth/Logo.tsx`，④ 從那裡 import。
+
+### 2026-12-04 流程 A：授信報告 Agent 實作（F-50～F-70）
+
+- 分工：子代理 C1 做 `data/credit/`（產生器 `scripts/generate_credit_data.py`，種子 20261204）與 `backend/app/credit/` 計算與合規引擎（R-C01～R-C15、審查員規則版），78 個測試；子代理 C2 做授信知識庫 16 份與黃金集 11 題；主對話做授信報告狀態（`credit/report.py`）、16 個工具、流程 `credit_memo`、AI 審查員（不帶工具）、mock 劇本 `mock_credit.py`、`/api/credit/*`、前端（案件清單、審查員提問分頁、審查部畫面）。
+- 三個案件（mock、斷網，`test_credit_flow.py`）：CR-001 申請 500 萬 → R-C08 BLOCK（週轉金上限 3,196,065 的 156%）→ Agent 降到 350 萬、重寫 c1／c7／c12 → 只剩 R-C10 WARN、寫 c13 說明 → 審查員 4 題（2 high）→ RM 回覆 → 加承諾條件「主要收款帳戶移入本行、每兩個月提供 401」→ 送審確認卡；CR-002 利害關係人無擔保 → R-C04 停下列選項，RM 說同意定存質押才改 → R-C05 WARN；CR-003 缺 D05、D07 停在文件齊備，引用 KB-CR-03。
+- docker＋headless Chrome 走完 CR-001：報告、審查員提問、RM 回覆、送審確認卡、審查部附條件核准，console 沒有錯誤。
+- 測試 299 passed。
+
+判斷（整合時）：
+- 數字追溯的排除清單（`wealth/numbers.py`）加「401 銷項／報表」與「5P」：它們是專有名詞不是數字，原本會被段落檢查與 R-C13 擋。兩個流程共用同一份，所以段落檢查與合規規則結果一致。
+- `Dockerfile` 原本沒帶 `data/credit`，容器裡流程 A 會 500；已補，ARCHITECTURE 同步。
+- RM 在畫面回覆審查員或改段落會自動重檢，回覆到一半時會出現 R-C12 BLOCK（還有 high 沒回覆），這是對的；畫面上每輪標觸發原因（「RM 回覆審查員」）讓人看得懂。
+- mock 劇本的知識庫引用：搜尋結果給模型時是 `<documents>` 文字不是 JSON，劇本改成直接抓段落 id；段落被退回時劇本會拿掉被點名的數字，退兩次改保守寫法，不會無限重試。
+- C1 的介面差異（只加不改名）：規則回當次嚴重度（R-C08／R-C10 預設 WARN、達門檻才 BLOCK）、`build_results()`、`ci` 缺結果自動重算、R-C03 一律用重算的疑點比對；`check_credit_compliance` 工具照用，算評等時把建議額度帶進去。
+
+
+### 2026-12-04 demo 腳本（流程 B 主軸＋流程 A）
+
+- [docs/submission/demo-script.md](docs/submission/demo-script.md)：合併 README 12.8、11.2.1、13.7；時間照授信變更文件建議（B 約 1:40、A 約 0:50、治理與收尾約 0:20），附錄影前檢查、刪減順序、CR-002／CR-003／審查部的補充示範、知識庫段落、備援。
+- 判斷：README 12.8 第 3 步要「規則＋Guardrails 擋下 → 自己修正」，但 mock 劇本的初稿原本只會被規則擋（禁用語在 write_section 就被段落檢查退回，到不了 Guardrails）。改成王建民第一版第 4 段多一句「一定會回本」（不在禁用語清單、屬 Guardrails 拒絕主題「保證獲利」），第 1 輪變成 R-W02、R-W06、GR-OUTPUT 三個 BLOCK，第二版改寫時拿掉；T-HN-024 加一條斷言鎖住。真模型時第一版不一定會寫出這種話，demo 用 mock 錄最穩。
+
+### 2026-12-04 整合授信報告 Agent 變更（F-35～F-61 → 實際 F-50～F-76）
+
+- 變更文件：[docs/changes/README變更_20261204_授信報告Agent.md](docs/changes/README變更_20261204_授信報告Agent.md)。整合進 README 第 0～8 節（平台改名「行員 AI 工作台」、背景、功能表、技術選擇、鐵律 13～16、測試、里程碑 M5、明確不做、待決定）與新的第 13 節「流程 A：授信報告 Agent」。
+- 編號順延（對照在計畫第 0 節）：功能 +15（F-30～F-49 保留給 AWS）、測試 +11、鐵律 +1、變更文件的「新第 11 節」放第 13 節；變更文件引用流程 B 的舊編號換成實際編號。
+- 計畫：[docs/plan-credit-memo.md](docs/plan-credit-memo.md)（資料規格、引擎介面、報告段落、分工）。沒有收到研究紀錄檔，`docs/research/` 不用建。
+
+### 2026-12-04 F-31 文件判讀（對帳單圖片 → 核對卡）
+
+- 新工具 `extract_document`（需要確認）：上傳的 png／jpg／pdf 經 LLM 閘道看圖（Bedrock Converse 的 image／document block；anthropic provider 原格式就支援；mock 依 sha256 或檔名回 `statement_wang.json`），抽出文件種類、機構、日期與每筆持有部位（含信心高／低），抽出文字再過 Guardrails INPUT。
+- 核對卡：表格可直接改，模型看不清楚（null）或低信心的數字格標黃；按「確認寫入」才以改過的值寫進這個 session 的 `external_holdings`，取消不寫；之後 `get_client_profile` 會帶出他行部位。
+- 示範對帳單 `data/demo/statement_wang.png`（虛構，`scripts/make_demo_docs.py` 產生）：照 README 12.5 改成跟王建民一致（RR5 單一國家基金 400 萬約佔一半）、浮水印「模擬資料」，第 2 筆市值故意模糊；腳本名照 README（先用過的 `make_demo_statement.py` 只存在一個 commit，直接改名）；Pillow 加進 `requirements-dev.txt`；mock 劇本：上傳 → 判讀 → 核對卡 → 確認後列出寫入的部位。
+- 測試 208 passed（新增 T-HN-031 對帳單這一半、T-HN-032 五個；不 import boto3 的子行程測試也跑對帳單）；docker＋headless Chrome 上傳 png、改模糊那格、確認寫入，實測正常。
+- 判斷：他行部位只存在這次 session（不寫回 `data/wealth/`），跟「理專確認過的面談資料」同一層級；美元部位不換匯，台幣合計只加台幣（沒有匯率資料，避免算錯）。
+
+### 2026-12-04 AWS 前端與 Guardrails 第二層（F-32～F-35）
+
+- F-34 (a)：合規檢查在規則之後，建議書文字再過 Guardrails（OUTPUT）；被擋算 BLOCK（`GR-OUTPUT`），跟規則共用「退回 → 修正 → 重檢」；AWS 失敗時標 error，不默默通過。
+- F-35：頂端服務狀態列（模型＋4 個 AWS 服務的燈、重新檢查）；步驟面板每步標服務（`Transcribe・示範`、`規則檢查`、`Guardrails`…）。
+- F-32／F-33：對話框 📎 上傳；音檔 → Agent 呼叫 `transcribe_meeting` → `summarize_meeting`；右側「面談紀錄」分頁：播放、重點附時間（點了跳播）、KYC 落差提示、客戶負面情緒段落、逐字稿。mock 劇本接上（王建民：「想衝高一點報酬」→ 提醒重做 KYC，不改 KYC）。
+- 測試 202 passed（新增 T-HN-031 Agent 端到端、T-HN-034 合規第二層）；docker＋headless Chrome 上傳 wav 實測正常。
+
+### 2026-12-04 合併 W4（AWS 後端）＋F-29
+
+- W4：`backend/app/cloud/`（S3、Transcribe、Guardrails、Comprehend 的 aws／mock 兩版、狀態檢查、錯誤分類）、上傳與狀態 API（`api_cloud.py`）、面談工具 `transcribe_meeting`／`summarize_meeting`、`scripts/aws_setup.py`／`aws_check.py`、`docs/aws-setup.md`、T-HN-030～038。合併時只有 ARCHITECTURE 衝突（兩邊各自加列，都保留）。檢查過：只建私有 bucket（封鎖公開存取、加密、1 天刪除）與 Guardrail，沒有公開資源、沒有個資。
+- W4 的判斷（記錄）：Guardrails aws 失敗時退回同一份離線規則（policy.json 禁止用語等）並標 fallback、狀態燈變紅，不用 fixture；mock Guardrails 不把單獨的「保本」當違規（那是 R-W13 依方案判斷）；上傳中繼資料只在記憶體。
+- F-29：`wealth/montecarlo.py`（歷史月報酬重抽樣、固定種子、1,000 次）＋`plan_goal(method=monte_carlo)`；新工具 `get_proposal`；建議書加「客戶版摘要」「理專面談重點」兩段（同樣經過禁用語與數字檢查）；mock 劇本：蒙地卡羅、客戶不想碰海外（只投資台灣重新配置並重檢）、客戶版摘要；前端「列印客戶版」（高齡大字）。
+- 整合時修掉：`build_allocation` 工具把引擎的商品明細（名稱、RR、費用）蓋成精簡版，改成沿用引擎結果；揭露段遇到 `deposit` 假商品會錯。
+- 測試 200 passed（含 T-HN-030～038 與 F-29 的 6 個）。
+
+### 2026-12-04 F-28 主管覆核與匯出 PDF（P1）
+
+- 上方「身分」切換理專／主管；主管頁：待覆核清單、建議書唯讀、合規檢查、核准／退回（退回必填意見）、稽核紀錄。
+- 退回後建議書解鎖，理專看到意見，Agent 的提示詞也帶著意見；可修改重檢後再送出。
+- 稽核紀錄 `backend/app/wealth/audit.py`：只增不改，記憶體＋`data/runtime/audit.jsonl`（不進 git）；送出、核准、退回、理專改段落都會記。
+- 匯出 PDF：瀏覽器列印，A4，`@page` 每頁頁首（客戶、文件編號、狀態）、頁尾警語與頁碼；沒加 PDF 套件。
+- T-HN-029（5 個測試）；全部 161 passed。docker＋headless Chrome 實測：送出 → 主管退回（空白意見被擋）→ 理專看到退回意見；PDF 3 頁、頁首頁尾正常。
+- 時間一律用台灣時間（UTC+8）：容器沒有時區資料，原本顯示 UTC。
+
+### 2026-12-03 整合財管建議書 Agent 變更（F-19～F-29，對應變更文件的 F-10～F-34）
+
+- 變更文件：[docs/changes/README變更_20261203_財管建議書Agent.md](docs/changes/README變更_20261203_財管建議書Agent.md)。整合進 README 第 0～8 節與新的第 11 節；計畫：[docs/plan-wealth-proposal.md](docs/plan-wealth-proposal.md)（含編號對照、資料規格、引擎介面、合規輸入輸出格式）。
+- 編號依使用者指示改成 F-19～F-29、T-HN-016～029（對照表在計畫第 0 節）；資料檢索已整合，所以變更文件第 9 點照做：知識庫內容換成財管文件，沿用 F-10～F-15 的程式。
+- 已完成：
+  - F-19 流程切換：`backend/app/workflows/`（`retail_demo` 5 個工具、`wealth_proposal` 11 個工具，各自的提示詞與範例問題）；session 帶 `workflow_id`，Agent 迴圈只給該流程的工具；`GET /api/workflows`。
+  - F-20 財管假資料（W1）：`scripts/generate_wealth_data.py`、`data/wealth/`、T-HN-017。
+  - F-10／F-11 內容（W2）：知識庫換成 35 份財管文件（內規 5、商品說明書 24、警語範本、法規摘要 4、FAQ），251 段；黃金集 30 題 recall@5 100%、找不到題 3/3；引用 ID 改為 `KB-POL-02-03` 格式；找不到門檻 0.4 → 0.5（校準見 `kb/search.py` 註解）。
+  - 財管工具 10 個（`get_client_profile`…`submit_for_review`），建議書狀態 `wealth/proposal.py`（存在 session）、`wealth/workbench.py`；工具結果的 `_events` 由迴圈轉成 `proposal_updated`、`compliance_result` 串流事件。
+  - API：`/api/wealth/clients`、`/api/wealth/clients/{id}`、`/api/wealth/products`、`/api/proposals/{id}`、`PATCH /api/proposals/{id}/sections/{section_id}`（理專改段落後自動重跑合規檢查）。
+  - F-26 前端理專工作台：流程切換、客戶清單（KYC 狀態、高齡標記）、右側「步驟／建議書／合規檢查」分頁、段落編輯、合規檢查輪次與規則依據連到知識庫。
+  - F-27 mock 劇本（`llm/providers/mock_wealth.py`）：王建民（第一版故意 BLOCK → 修正 → WARN 說明）、陳怡君（KYC 過期停止）、林美華（教育金）。
+- 知識庫問答（T-HN-012、014）改在流程 B 測（流程 R 不再有 `search_bank_docs`）。
+- W3 引擎合併後整合時修掉：建議書事件與工具結果互相參照（JSON 無法序列化，改深拷貝）；流程 B 一輪約 25 次工具呼叫，`Workflow.max_steps` 設 40；Dockerfile 漏帶 `data/wealth`。
+- 測試：T-HN-016～028 全部有測試，`bash scripts/run_checks.sh` 156 passed、黃金集 recall@5 100%。部署到伺服器，T-HN-007 通過。
+
+### 2026-12-03 整合 AWS 服務整合變更（F-30～F-40）
+
+- 變更文件：[docs/changes/README變更_20261203_AWS服務整合.md](docs/changes/README變更_20261203_AWS服務整合.md)（另一個對話寫的）。整合進 README 第 2、3、4（鐵律 12）、5（T-HN-030～038）、8 節與新的第 12 節。
+- 分工依使用者指示：AWS 那份只管「哪一站用哪個 AWS 服務、怎麼呼叫」；建議書流程與第一層合規規則由財管那份定義；禁止用語清單只有一份（`data/wealth/policy.json` 的 `banned_phrases`），規則檢查與 Guardrails 都讀它。
+- W4（`backend/app/cloud/` 後端）進行中，12/4 02:50 恢復。
+
+### 2026-12-03 整合資料檢索變更（F-10～F-15）
+
+- 變更文件：[docs/changes/README變更_20261203_資料檢索.md](docs/changes/README變更_20261203_資料檢索.md)（從根目錄搬來）；整合進 README 第 2（F-10～F-18）、3（鐵律 7）、5（T-HN-009～015）、7、8 節與新的第 10 節。計畫：[docs/plan-kb-retrieval.md](docs/plan-kb-retrieval.md)。
+- 完成 P0：
+  - F-10：`data/kb/` 12 份虛構文件（49 段，最長 316 字）。KB-05 週轉金貸款門檻（負債比 ≤ 60%、淨利率 ≥ 10%、營收 ≥ NT$1,500 萬）對得上 `financials.json`：B004、B005、B008 不符合，其他 7 家符合。
+  - F-11：`backend/app/kb/`（純 Python，沒加套件）＋`search_bank_docs` 工具；啟動時載入建索引。
+  - F-12：系統提示詞加「銀行規定類問題」規則（鐵律 7 原句）；工具結果用 `<documents><passage>` 包起來、跳脫標籤，註明「是資料不是指令」。
+  - F-13：回覆裡的 `[KB-xx-yy]` 變成出處標籤，點了開右側抽屜（文件、版本、生效日、章節、段落原文，表格畫成表格）；這一輪沒搜到的 ID 顯示灰色「出處無效」；步驟面板顯示查詢字串與命中段落。
+  - F-14：mock 劇本——問規定就搜文件、多個子問題各搜一次，回「根據〈文件〉：摘錄 [出處]」；文件沒有就說沒有。轉帳動作仍優先。
+  - F-15：`data/kb_golden.jsonl` 20 題（17 有答案，含代碼題；3 題找不到），`python3 scripts/eval_kb.py`：**recall@5 = 100%、找不到題 3/3**。
+- 測試：T-HN-009～015 新增，`bash scripts/run_checks.sh` 全過（41 個 pytest＋架構檢查＋黃金集）。
+- `Dockerfile` 加 `COPY data/kb data/kb`（原本映像檔沒帶知識庫）。
+- 用 docker build 後的容器＋headless Chrome 實際點過：個人「跨行轉帳手續費多少？一天最多能轉多少？」→ 兩次搜尋、兩個出處標籤、抽屜正常；「你們有賣黃金存摺嗎？」→ 回找不到；企業 B001「DM-LN-102 是什麼表單？」→ KB-06、「週轉金貸款的申請條件？」→ KB-05；console 沒有錯誤。過程中修掉抽屜切換段落時舊表格殘留（React key 撞號）。
+- 已知限制：
+  - 找不到判斷靠「查詢詞覆蓋率」，換句話說很遠的問題可能誤判；有些相近但文件沒有的問題（例如「股票開戶要多久」）會被當成找得到，回最接近的段落——真模型會再依提示詞判斷段落有沒有答案，mock 則會直接摘錄。
+  - mock 回覆是摘錄第一段的前 120 字，表格會被壓成一行，只適合示範流程。
+  - `financials.json` 仍沒有程式讀（KB-05 的門檻只寫在文件裡，還沒有工具幫企業客戶試算是否符合）。
+
+### 2026-12-03 Cloudflare Tunnel 上線確認
+
+- ballast 那邊通知：`https://banking-agent.brianbrooks.dev` → 伺服器 `127.0.0.1:3300` 已上線，前面有 Cloudflare Access（白名單 email＋一次性驗證碼）；未登入會導到 Access 登入頁，已列進 ballast 的 `check_public_exposure.sh` 定期檢查。
+- 檢查本專案：沒有任何 Host／Origin 檢查（沒有 TrustedHostMiddleware、CORS 設定；前端用相對路徑 `/api` 同源呼叫），**不需要加允許來源，也不用重建**。
+- 在伺服器模擬 cloudflared 的 header（`Host: banking-agent.brianbrooks.dev`、`X-Forwarded-Proto: https`、`X-Forwarded-For`、`Cf-Connecting-Ip`、`Origin`）實測：`GET /` 200、`/api/health` 正常、建 session＋一輪對話完成。仍只綁 `127.0.0.1:3300`。
+
+### 2026-12-03 依 repo-docs-workflow skill 檢查文件
+
+- 拿 skill 的 README／PROGRESS／ARCHITECTURE／CLAUDE.md 規格逐項比對，補上缺口（只改文件與檢查程式的註解，沒改程式行為）：
+  - README 第 4 節末的 ARCHITECTURE 更新規則：改成條列，補上「資料表／欄位／索引／migration／資料檔格式」與「每次整合完變更文件要從頭檢查 ARCHITECTURE」。
+  - CLAUDE.md 規則 1：補變更文件檔名格式、整合後要檢查 ARCHITECTURE。
+  - ARCHITECTURE：基準 commit 更新為 `ca2aad0`；加樹狀總覽；「資料與儲存」明寫沒有資料庫／索引／快取／備份，並加「誰讀、誰寫」表（發現 `financials.json` 目前沒有任何程式讀取、`loans.json` 只有 API 回傳但前端沒顯示）；部署寫明沒有 compose profile；測試一節寫明沒有 CI、沒有評測資料。
+  - `scripts/check_architecture.py`：同步成 skill 版（只差三行註解，行為相同）。
+
+### 2026-12-03 初始化：四份文件、骨架、伺服器部署
+
+- 依 [docs/初始化指令_20261203_華南黑客松_huanan-agent.md](docs/初始化指令_20261203_華南黑客松_huanan-agent.md) 建立專案；專案名改為 `banking-agent-hackathon`（指令檔原文保留，未改內文）。
+- 計畫：[docs/plan-skeleton.md](docs/plan-skeleton.md)。
+- 文件：README、PROGRESS、ARCHITECTURE、CLAUDE.md、`scripts/check_architecture.py`（照指令原文）。
+- 完成 F-01～F-07（P0），並完成 F-08（重置、示範客戶切換）、F-09（`docs/submission/` 三份空白範本）。
+  - 後端：FastAPI、LLM 閘道（bedrock／anthropic／mock）、手動 Agent 迴圈、工具註冊表＋5 個工具（查餘額、查交易、支出統計、查約定收款人、轉帳〔需確認〕）、記憶體 BankStore。
+  - 假資料：種子 20261203，個人 20、企業 10、帳戶 42、交易 5238 筆（2026-06-01～11-30）、貸款 9、財報 20。
+  - 前端：左對話、右步驟面板、確認卡、示範客戶下拉、重置。
+  - 用 headless Chrome（Playwright）實際點過：分析支出 → 轉帳確認卡 → 確認 → 餘額更新，畫面正常。過程中修掉一個白畫面 bug（useEffect 回傳了 `scrollIntoView()` 的回傳值）。
+- 測試：`bash scripts/run_checks.sh` 全部通過（T-HN-001～006、008）。
+- 筆電：`docker compose up --build` 可開 `http://localhost:3300`，mock 模式。
+- GitHub：`https://github.com/brianlin142/banking-agent-hackathon`（公開）。
+- 伺服器部署（commit `0d1cd76`）：`bash scripts/deploy_remote.sh` → clone 到 `~/banking-agent-hackathon`、build、啟動，健康檢查通過。部署前確認 3300 沒被佔用，**沿用 3300，不用改 Cloudflare 路由**。伺服器沒有 `.env` → mock 模式。
+- T-HN-007（伺服器上 `bash scripts/check_server_isolation.sh`）**通過**：3000 → 307、3100 → 307、3200 → 200（與部署前相同）；ballast 6 個容器、radar 1 個容器照常執行；本專案只綁 `127.0.0.1:3300`。伺服器上打一輪 mock 對話正常。
+- 對外網址 `https://banking-agent.brianbrooks.dev` 回 302 導向 Cloudflare Access 登入頁（路由與 Access 生效；登入後的畫面需人工確認）。
+- 部署腳本小修：健康檢查等待時不再印出「連線被重設」的雜訊；修完再部署一次，確認腳本可重複執行。
 
 ## 整合時的判斷
-- 步驟是否「需重新確認」用確認當時的輸入值比對（`flow.inputs`），改回原值就恢復，不用重做。
-- 在「金額與期間」改金額不會要求回頭重選方案；在「申貸基本資料」改金額，方案、金額、文件、體檢都要重新確認；金額或期數改了，授信申請書與信用保證申請書要重新確認文件。
-- 差異百分比以較大的一方（財報營收）為分母，和指引 7.1 範例一致（754 萬元＝12.3%）；引擎內部觸發門檻不變。申請金額差異以試算需求為分母。
-- 體檢第二項用「財報營收年增」對「存摺入帳年增」（引擎的規則），不是範例寫的 401 年增。
-- 「送出申請」這一步用既有的 `doc_preview`（授信申請書）當最後確認，不加新元件。
-- 使用者決定：頁首拿掉「AI 協助產生・行員覆核」與「預約行員回電」按鈕；在對話說「找真人行員／預約回電」仍會開預約視窗；表單頁尾的 AI 字樣保留。
-- 使用者決定：年利率放在方案卡片第一格（7.1 只列三項）；步驟名稱改「推薦方案」「金額與期間」。「找真人行員」按鈕改「預約行員回電」。
-- 「先假設都通過」＝銀行端節點自動跑到撥款；畫面不出現「核准」字樣，也沒有准駁預測。
-- 文件不缺但過期時可以送出，由「文件審查 Agent」卡住並帶去上傳（指引 F-41 的例子）。
-- 申請額度超過試算需求 150%：滑桿提示、送出後「額度試算 Agent」卡住；試算完成後鎖定金額。
-- 憑證圖只做主角 B010；另加聯徵、公開資訊、方案說明、試算說明、產業概況，數字才都有出處。
-- 使用者自己填的數字，出處是「你填的」。舊訊息保留當時的出處，不隨之後改金額而變。
-- 模型輸出裡帶單位的數字對不到 fact，或含禁用語，就改用工具產生的文字；模型連不上自動改用 mock。
-- 「行員通常 1 個工作天內」這類預計時間是示範設定，不是憑證數字。
-- 放款檔沒有帶過來：本行短借＝財報短期借款－聯徵他行短借。
-- 公平原則：不問、不用年齡；SME-03 的 45 歲以下只列為條件。
-- 同意查詢聯徵之前，系統不載入聯徵數字。
-- demo 的「今天」固定為 2026-12-04（`backend/app/config.py`）。
-- 燈號：≥70 綠、≥50 黃；單一項目低於三成最多黃、一成以下紅（工程預設）。
-- 引擎仍在 `app/engine/`，搬進 `modules/sme_loan/` 留到交件後。
 
-## 還沒做
-- Bedrock：保留思考區塊、輸出上限、檢查腳本（等憑證再做）。
-- 用真的 Bedrock 跑一次主線（等 `.env` 的憑證與 `BEDROCK_MODEL_ID`）。
-- 資料夾、分支、GitHub repo 改名（16:30 後）。
-- 真的上傳解析、錄影備案。
+| 日期 | 衝突或模糊之處 | 決定 | 原因 |
+|---|---|---|---|
+| 2026-12-03 | 指令裡的專案名 `huanan-agent`、網址 `huanan.brianbrooks.dev` | 全部改為 `banking-agent-hackathon`（repo、compose 專案、伺服器 `~/banking-agent-hackathon`）、`banking-agent.brianbrooks.dev`（Access policy `banking-agent-team`）；指令檔與檔名保留原文 | 使用者補充指示 |
+| 2026-12-03 | 技術表寫「LLM 預設 bedrock」，但 `.env.example` 只能放欄位名稱、F-01 要乾淨筆電能直接跑 | `LLM_PROVIDER` 沒填時當作 `mock`；正式 demo 在 `.env` 填 `bedrock` | 沒有憑證時 bedrock 一定失敗；demo 穩定優先 |
+| 2026-12-03 | F-03 只要求 3 個示範工具，但 F-06 確認卡需要一個「會動到錢」的工具才能 demo | 多做 `list_payees`、`transfer_funds`（需確認）共 5 個工具 | 讓確認卡與 T-HN-003 有實際對象 |
+| 2026-12-03 | ARCHITECTURE 開頭要寫「對應的 commit」，但同一個 commit 無法寫進自己的 hash | 開頭寫「基準 commit」＝本次修改之前的 HEAD；第一個 commit 寫「無」。要查實際對應的 commit：`git log -1 -- ARCHITECTURE.md` | 技術上不可能自我引用 |
+| 2026-12-03 | Anthropic 備用模型未指定 | 預設 `claude-opus-5-5`、effort `low`（回得快）、啟用 server-side fallback（拒答時自動換備援模型） | 目前最新的 Opus；demo 重視速度 |
+| 2026-12-03 | 指令說 Bedrock 用 boto3 Converse；Anthropic SDK 另有 Bedrock 用的 client | 照指令用 boto3 `bedrock-runtime` Converse | Workshop 帳號一定有 bedrock-runtime；不綁定 Claude 以外的模型 |
+| 2026-12-03 | 資料檢索 F-11 寫「最高分低於門檻回 not_found」，但 BM25 分數的大小跟查詢長度、文件長度有關，用黃金集試過找不到一個能分開「有答案」與「沒答案」的分數門檻 | 改用「查詢詞（去掉虛詞後）被前幾段涵蓋的 idf 加權比例」≥ 0.4，或有代碼精確命中，才算找到；常數 `NOT_FOUND_COVERAGE` 在 `backend/app/kb/search.py` 開頭 | 黃金集 17 題有答案的最低 0.486、3 題沒答案最高 0.366，門檻放中間 |
+| 2026-12-03 | 10.5 說 mock 的 `query` 用原問題 | 原問題含多個子問題（用 ？。； 切）時，每個子問題各搜一次 | demo 題「手續費多少？一天最多能轉多少？」用原問題只會搜到 KB-01，第二個問題沒有出處 |
+| 2026-12-03 | 10.5 的 mock 關鍵字清單 | 照清單，另外加「約定、年費、貸款、信貸、房貸、開戶、營業時間、客服、補發、黃金、保管箱、個人資料」 | 黃金集與 demo 題會用到；「黃金、保管箱」是為了讓找不到題也走文件檢索，回「文件中沒有」而不是去查餘額 |
+| 2026-12-03 | 「轉帳手續費」與「轉帳」劇本衝突 | 有「轉／匯＋金額」或「轉給／匯給」才算轉帳動作；否則有規定類關鍵字就查文件 | 照 10.5「轉帳劇本優先」但不讓「轉帳手續費」被當成轉帳 |
+| 2026-12-03 | 工具結果要包成 `<documents>` 給模型，但工具 handler 回傳的是 dict（前端步驟面板也要用） | `Tool` 加選填欄位 `render_for_model`；Agent 迴圈有它就用它產生給模型的文字，前端仍拿 dict | 不改既有工具、不改既有欄位（規則 4 只新增） |
+| 2026-12-03 | 10.3 說「依標題結構切段」，沒說表格與文字的關係 | 同一標題下的文字與表格放得下（500 字）就合併成一段；表格太長才依列切、每段重複表頭 | 表格脫離說明文字會看不懂；12 份文件都放得下 |
+| 2026-12-03 | KB-05 的財務門檻要對得上 `financials.json`，但財報沒有流動資產欄位（流動比率算不出來） | 門檻用負債比、淨利率、營收 | 只用財報有的欄位 |
+| 2026-12-03 | 中文斷詞用二字組，「信貸」「定存」「一天最多」等口語詞會跟文件用字對不上 | 在文件內文補同義說法（例如「個人信用貸款（俗稱信貸）」「定期存款（定存）」「每日上限就是一天最多可以轉出的金額」），不做同義詞表 | 最簡單、可見、不用改程式；同義詞表留給 F-16 向量召回解決 |
+| 2026-12-03 | README 說檢索「啟動時載入」，但文件格式錯會讓服務起不來 | 啟動時載入；失敗只印警告，服務照常起來（搜尋時才回錯誤）。T-HN-009 會在 commit 前擋掉格式錯誤 | demo 穩定優先 |
+| 2026-12-03 | 伺服器 `.env` 由人手動放 | compose 的 `env_file` 設 `required: false`，沒有 `.env` 也能啟動（mock） | 部署不必等 `.env`；之後放好 `.env` 再跑一次 `deploy.sh` 即可 |
+| 2026-12-03 | 財管變更文件用 F-10～F-34、T-HN-009～027，與已整合的資料檢索、AWS 變更撞號 | 依使用者指示：財管 F-19～F-29、T-HN-016～029；AWS F-30～F-40、T-HN-030～038；P2（原 F-32～34）不編號；對照表在計畫第 0 節 | 規則 4：已用的編號不改 |
+| 2026-12-03 | 兩份變更文件都要新增章節、AWS 那份自稱「鐵律 8」 | 財管放 README 第 11 節、AWS 第 12 節（第 10 節是資料檢索）；AWS 的鐵律改為 12 | 第 8～11 條已被財管那份用掉 |
+| 2026-12-03 | AWS 變更要求另寫 `docs/plan-aws-services.md` | 先併進 `docs/plan-wealth-proposal.md`（W4 一節） | 時間緊，一份共用規格讓四條線對齊 |
+| 2026-12-03 | 「推介」是否包含建議方案裡保留（keep）的既有部位 | 包含：R-W02／03／04／06 檢查方案裡所有項目；R-W07（新推介 RR5）只看 new | 依 KB-POL-03「保留的 RR5 也算推介」；王建民劇本才會在第一版被擋 |
+| 2026-12-03 | R-W08 閉鎖期與期限比較 | `max(閉鎖月數, 到期月數) > 投資期限×12` 才 WARN | 結構型商品到期前不能自由贖回，兩者都算 |
+| 2026-12-03 | R-W14 數字追溯的範圍 | 只檢查 Agent 寫的段落（理專手改的段落、程式產生的封面／揭露不檢查） | 理專手改是人的責任；程式段落數字本來就來自資料 |
+| 2026-12-03 | 流程 R 原本有知識庫問答，題目改成財管 | 知識庫換成財管文件；`search_bank_docs` 只放在流程 B，流程 R 保留轉帳等 5 個工具 | 零售規定文件已移除，留著工具只會一直回「找不到」 |
+| 2026-12-03 | 知識庫引用 ID 改成 `KB-POL-02-03`，注入測試文件 `KB-99` 不符合新格式 | 改名 `KB-TEST-99`（舊檔刪除，W2 處理） | 新正規表示式 `KB-[A-Z]+-[A-Z]*\d{2,3}-\d{2}` |
+| 2026-12-04 | F-29 沒有專屬測試 ID（T-HN-029 是主管覆核） | 蒙地卡羅併入 T-HN-019（目標試算）、後續對話併入 T-HN-024（王建民 mock 端到端） | 不新增編號；性質相同 |
+| 2026-12-04 | W3 把「單一市場 ≤ 60%」實作成「單一資產類別 ≤ 60%」，沒有市場（地區）集中度規則 | 照程式；「只投資台灣」方案不會被擋，mock 回覆提醒市場集中 | 程式為準（CLAUDE.md 規則 2） |
+| 2026-12-04 | 授信變更文件的編號 F-35～F-61、T-HN-028～046、鐵律 12～15 跟既有編號重複 | 一律順延：F +15（F-50～F-76）、T-HN +11（T-HN-039～057）、鐵律 +1（13～16）；README 第 13 節 | CLAUDE.md 第 4 條：已用的編號不改名；F-30～F-49 已保留給 AWS |
+| 2026-12-04 | 變更文件建議把 B 的報告骨架與規則執行器抽成共用模組 `reports/`、`rules/` | 不抽；A 自己實作 `backend/app/credit/`，直接重用 B 的純函式（數字追溯 `wealth/numbers.py`、稽核 `wealth/audit.py`）、合規結果格式相同；報告放 `session.proposal`，前端面板共用 | 變更文件允許「抽不乾淨就讓 A 自己實作」；B 的 `Proposal`／規則跟財管欄位綁很緊，交件前抽會動到 B 已通過的測試 |
+| 2026-12-04 | 變更文件 M5 寫「B 的 P1 與 A 的 P0 誰先做【待確認】」 | 不用問：B 的 P1（F-28、F-29）已完成 | 現況 |
+| 2026-12-04 | CR-001「修正後只剩 WARN」但變更文件沒指定是哪條 WARN | 讓 CR-001 的負責人近 12 個月有 1 次延遲繳款（已結清）→ R-C10 WARN；額度 350 萬對上限約 320 萬是 109%，不觸發 R-C08 | 劇本要有「BLOCK → 修正 → 只剩 WARN → 寫說明」，跟流程 B 一致 |
 
-## 待確認
-- 核心原則「no etra note」的確切意思（指引第 0 節目前是假設）。
+## 待辦
+
+### 【待確認】（需要決定）
+
+1. ~~題目~~：已定為「理專 AI 工作台：財管建議書 Agent」（12/3）。
+2. **組員 GitHub 帳號與 email**：給我帳號就能加成 collaborator。
+3. **Bedrock 模型 ID 與 region**（AWS 信附的 PDF）：填進 `.env` 的 `BEDROCK_MODEL_ID`、`AWS_REGION`。
+4. **伺服器版 LLM**：目前伺服器沒有 `.env` → mock。要用 anthropic 就在伺服器 `~/banking-agent-hackathon/.env` 放 `LLM_PROVIDER=anthropic` 與金鑰後跑 `bash scripts/deploy.sh`。
+5. **repo 公開**：已照預設設為公開（T-HN-006 通過，資料全虛構）；若要改私人請告知。
+6. `LLM_PROVIDER` 沒填 = mock、Anthropic 預設 `claude-opus-5-5`／effort `low`：見上表，可討論。
+7. **資料檢索的工程預設**（README 10.3 表）：文件 12 份、段落上限 500 字／重疊 50、BM25 k1=1.5 b=0.75、召回 BM25 20／代碼 10、取前 5 段、找不到門檻＝覆蓋率 0.4、黃金集 20 題、recall 門檻 90%。目前都照預設，要改請告知。
+8. **F-16 向量召回的 Bedrock embedding 模型 ID**：沒有就只用兩路（目前狀態），不影響 demo。
+9. **財管的工程預設數字**（README 11.5、計畫第 2 節）：高齡 65 歲、單一商品 ≤ 30%、單一市場 ≤ 60%、預備金 6 個月、KYC 365 天、修改上限 3 輪、找不到門檻 0.5。目前都照預設。
+10. **Demo 錄影**：是否需要事先錄一份 mock 流程影片當備援。
+
+### 人工事項
+
+- Kiro 2000 credits：**12/3 23:59 前兌換**。
+- 12/4 早上前：筆電先 `docker compose build`，確保映像檔與套件都已下載（現場網路不穩也能跑）。
+
+### 程式待辦
+
+- 用真的 Bedrock／Anthropic 跑一輪（provider 程式已寫好但還沒用真憑證測過）。
+- 資料檢索 P1：F-16 向量召回還沒接上檢索；P2 的 F-18 不做。
+- 題目確定後：結合「客戶資料工具＋文件檢索」的 demo 題（例如企業客戶問「我符不符合週轉金貸款資格」→ 讀財報＋查 KB-05）。

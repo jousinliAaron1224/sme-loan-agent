@@ -1,0 +1,76 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；QA-06 一般詢問通話逐字稿（手寫，格式同 data/demo/fixtures/transcript_meeting_wang.json）",
+ "kind": "transcript",
+ "match": {
+  "filenames": [
+   "qa_06.wav",
+   "qa_06.mp3",
+   "qa_06.m4a"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "speaker_roles_hint": {
+   "spk_0": "客服",
+   "spk_1": "客戶"
+  },
+  "segments": [
+   {
+    "speaker": "spk_0",
+    "start": 0.0,
+    "end": 6.0,
+    "text": "您好，示範銀行客服中心，請問有什麼需要？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 6.5,
+    "end": 14.0,
+    "text": "請問你們分行週六有開嗎？"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 14.5,
+    "end": 28.0,
+    "text": "一般分行週六沒有營業，不過示範銀行有三家假日服務分行，週六上午九點到下午三點有開。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 28.5,
+    "end": 34.0,
+    "text": "哪三家？"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 34.5,
+    "end": 48.0,
+    "text": "分別是台北信義、台中七期和高雄左營分行，詳細地址可以在官網的據點查詢看到。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 48.5,
+    "end": 54.0,
+    "text": "好，那要帶什麼？"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 54.5,
+    "end": 66.0,
+    "text": "如果是開戶的話，請帶雙證件和印章。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 66.5,
+    "end": 70.0,
+    "text": "好，知道了。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 70.5,
+    "end": 74.0,
+    "text": "好的，再見。"
+   }
+  ]
+ }
+}

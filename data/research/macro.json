@@ -1,0 +1,150 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場；新聞、總經數據與來源名稱都是虛構的",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "indicator_id": "MC-01",
+   "name": "示範美國 CPI 年增率",
+   "region": "美國",
+   "unit": "%",
+   "latest": 2.9,
+   "previous": 2.7,
+   "change": 0.2,
+   "period": "2026-10",
+   "released_on": "2026-11-13",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-02",
+   "name": "示範美國核心 PCE 年增率",
+   "region": "美國",
+   "unit": "%",
+   "latest": 2.8,
+   "previous": 2.8,
+   "change": 0.0,
+   "period": "2026-10",
+   "released_on": "2026-11-26",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-03",
+   "name": "示範美國政策利率（上限）",
+   "region": "美國",
+   "unit": "%",
+   "latest": 3.75,
+   "previous": 4.0,
+   "change": -0.25,
+   "period": "2026-11",
+   "released_on": "2026-11-05",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-04",
+   "name": "示範美國 10 年期公債殖利率（月底）",
+   "region": "美國",
+   "unit": "%",
+   "latest": 3.85,
+   "previous": 4.2,
+   "change": -0.35,
+   "period": "2026-11",
+   "released_on": "2026-11-30",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-05",
+   "name": "示範美國失業率",
+   "region": "美國",
+   "unit": "%",
+   "latest": 4.4,
+   "previous": 4.3,
+   "change": 0.1,
+   "period": "2026-10",
+   "released_on": "2026-11-07",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-06",
+   "name": "示範美國 ISM 製造業指數",
+   "region": "美國",
+   "unit": "點",
+   "latest": 48.6,
+   "previous": 49.2,
+   "change": -0.6,
+   "period": "2026-11",
+   "released_on": "2026-11-25",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-07",
+   "name": "示範台灣出口年增率",
+   "region": "台灣",
+   "unit": "%",
+   "latest": 18.4,
+   "previous": 12.1,
+   "change": 6.3,
+   "period": "2026-10",
+   "released_on": "2026-11-18",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-08",
+   "name": "示範台灣 CPI 年增率",
+   "region": "台灣",
+   "unit": "%",
+   "latest": 1.8,
+   "previous": 1.9,
+   "change": -0.1,
+   "period": "2026-10",
+   "released_on": "2026-11-06",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-09",
+   "name": "示範台灣央行重貼現率",
+   "region": "台灣",
+   "unit": "%",
+   "latest": 2.0,
+   "previous": 2.0,
+   "change": 0.0,
+   "period": "2026-11",
+   "released_on": "2026-11-26",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-10",
+   "name": "示範中國製造業 PMI",
+   "region": "中國",
+   "unit": "點",
+   "latest": 49.8,
+   "previous": 50.1,
+   "change": -0.3,
+   "period": "2026-11",
+   "released_on": "2026-11-23",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-11",
+   "name": "示範新興市場債券基金資金流向",
+   "region": "新興市場",
+   "unit": "億美元",
+   "latest": -42.0,
+   "previous": -15.0,
+   "change": -27.0,
+   "period": "2026-11",
+   "released_on": "2026-11-21",
+   "source": "示範統計資料（虛構）"
+  },
+  {
+   "indicator_id": "MC-12",
+   "name": "示範美元指數月變動",
+   "region": "全球",
+   "unit": "%",
+   "latest": -1.2,
+   "previous": 0.6,
+   "change": -1.8,
+   "period": "2026-11",
+   "released_on": "2026-11-30",
+   "source": "示範統計資料（虛構）"
+  }
+ ]
+}

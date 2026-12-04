@@ -1,0 +1,210 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實客戶或市場；客群是虛構分類，不是華南銀行的真實客群",
+ "items": [
+  {
+   "segment_id": "SG01",
+   "name": "小資族・穩健",
+   "description": "35 歲以下、資產 100 萬以下、不屬積極型",
+   "priority": 8,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "lt",
+     "value": 35
+    },
+    {
+     "field": "aum",
+     "op": "lt",
+     "value": 1000000
+    },
+    {
+     "field": "risk_profile",
+     "op": "ne",
+     "value": "積極"
+    }
+   ]
+  },
+  {
+   "segment_id": "SG02",
+   "name": "小資族・積極",
+   "description": "35 歲以下、積極型",
+   "priority": 9,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "lt",
+     "value": 35
+    },
+    {
+     "field": "risk_profile",
+     "op": "eq",
+     "value": "積極"
+    }
+   ]
+  },
+  {
+   "segment_id": "SG03",
+   "name": "青年置產族",
+   "description": "35 歲以下、資產 100 萬以上",
+   "priority": 11,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "lt",
+     "value": 35
+    }
+   ]
+  },
+  {
+   "segment_id": "SG04",
+   "name": "科技新貴・積極",
+   "description": "28～49 歲、積極型、資產 300 萬以上",
+   "priority": 5,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "between",
+     "value": [
+      28,
+      49
+     ]
+    },
+    {
+     "field": "risk_profile",
+     "op": "eq",
+     "value": "積極"
+    },
+    {
+     "field": "aum",
+     "op": "gte",
+     "value": 3000000
+    }
+   ]
+  },
+  {
+   "segment_id": "SG05",
+   "name": "雙薪家庭・穩健",
+   "description": "其他客群都不符合的中壯年客戶",
+   "priority": 99,
+   "conditions": []
+  },
+  {
+   "segment_id": "SG06",
+   "name": "子女教育族",
+   "description": "35～54 歲、資產 300 萬以下",
+   "priority": 10,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "between",
+     "value": [
+      35,
+      54
+     ]
+    },
+    {
+     "field": "aum",
+     "op": "lt",
+     "value": 3000000
+    }
+   ]
+  },
+  {
+   "segment_id": "SG07",
+   "name": "企業主・高資產",
+   "description": "資產 1,000 萬以上",
+   "priority": 4,
+   "conditions": [
+    {
+     "field": "aum",
+     "op": "gte",
+     "value": 10000000
+    }
+   ]
+  },
+  {
+   "segment_id": "SG08",
+   "name": "存款族・保守",
+   "description": "保守型或未評估、現金比例 60% 以上",
+   "priority": 7,
+   "conditions": [
+    {
+     "field": "risk_profile",
+     "op": "in",
+     "value": [
+      "保守",
+      "未評估"
+     ]
+    },
+    {
+     "field": "cash_ratio",
+     "op": "gte",
+     "value": 0.6
+    }
+   ]
+  },
+  {
+   "segment_id": "SG09",
+   "name": "退休準備族",
+   "description": "55～64 歲",
+   "priority": 6,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "between",
+     "value": [
+      55,
+      64
+     ]
+    }
+   ]
+  },
+  {
+   "segment_id": "SG10",
+   "name": "退休族・保守",
+   "description": "65 歲以上、保守型或未評估",
+   "priority": 2,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "gte",
+     "value": 65
+    },
+    {
+     "field": "risk_profile",
+     "op": "in",
+     "value": [
+      "保守",
+      "未評估"
+     ]
+    }
+   ]
+  },
+  {
+   "segment_id": "SG11",
+   "name": "退休族・穩健",
+   "description": "65 歲以上、穩健或積極型",
+   "priority": 3,
+   "conditions": [
+    {
+     "field": "age",
+     "op": "gte",
+     "value": 65
+    }
+   ]
+  },
+  {
+   "segment_id": "SG12",
+   "name": "沉睡客戶",
+   "description": "180 天以上沒有交易也沒有行銷接觸",
+   "priority": 1,
+   "conditions": [
+    {
+     "field": "days_since_activity",
+     "op": "gte",
+     "value": 180
+    }
+   ]
+  }
+ ]
+}

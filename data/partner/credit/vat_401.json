@@ -1,0 +1,1366 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "customer_id": "B001",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 11515964,
+   "purchases": 6320035
+  },
+  {
+   "customer_id": "B001",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 10578736,
+   "purchases": 6109333
+  },
+  {
+   "customer_id": "B001",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 10612148,
+   "purchases": 5784813
+  },
+  {
+   "customer_id": "B001",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 11756219,
+   "purchases": 6525806
+  },
+  {
+   "customer_id": "B001",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 10169034,
+   "purchases": 5804781
+  },
+  {
+   "customer_id": "B001",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 10763304,
+   "purchases": 5502749
+  },
+  {
+   "customer_id": "B001",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 13113991,
+   "purchases": 6591717
+  },
+  {
+   "customer_id": "B001",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 12722821,
+   "purchases": 6739637
+  },
+  {
+   "customer_id": "B001",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 12668505,
+   "purchases": 6085567
+  },
+  {
+   "customer_id": "B001",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 13500653,
+   "purchases": 7308538
+  },
+  {
+   "customer_id": "B001",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 11453983,
+   "purchases": 5730090
+  },
+  {
+   "customer_id": "B001",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 13234847,
+   "purchases": 6923425
+  },
+  {
+   "customer_id": "B001",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 13387533,
+   "purchases": 7024926
+  },
+  {
+   "customer_id": "B001",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 15748541,
+   "purchases": 8013601
+  },
+  {
+   "customer_id": "B001",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 14169531,
+   "purchases": 6929372
+  },
+  {
+   "customer_id": "B001",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 14600146,
+   "purchases": 7007654
+  },
+  {
+   "customer_id": "B001",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 14519978,
+   "purchases": 7927518
+  },
+  {
+   "customer_id": "B002",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 8061710,
+   "purchases": 3950515
+  },
+  {
+   "customer_id": "B002",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 7493905,
+   "purchases": 3667234
+  },
+  {
+   "customer_id": "B002",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 7742604,
+   "purchases": 4135682
+  },
+  {
+   "customer_id": "B002",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 7865344,
+   "purchases": 3793127
+  },
+  {
+   "customer_id": "B002",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 8506176,
+   "purchases": 4534395
+  },
+  {
+   "customer_id": "B002",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 7903865,
+   "purchases": 3953802
+  },
+  {
+   "customer_id": "B002",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 8352769,
+   "purchases": 3538469
+  },
+  {
+   "customer_id": "B002",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 9215067,
+   "purchases": 4002219
+  },
+  {
+   "customer_id": "B002",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 9213715,
+   "purchases": 3990037
+  },
+  {
+   "customer_id": "B002",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 8460740,
+   "purchases": 3483230
+  },
+  {
+   "customer_id": "B002",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 8360641,
+   "purchases": 3624003
+  },
+  {
+   "customer_id": "B002",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 8579041,
+   "purchases": 3650701
+  },
+  {
+   "customer_id": "B002",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 8763162,
+   "purchases": 3560158
+  },
+  {
+   "customer_id": "B002",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 9934520,
+   "purchases": 4387823
+  },
+  {
+   "customer_id": "B002",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 8886437,
+   "purchases": 3634047
+  },
+  {
+   "customer_id": "B002",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 10290531,
+   "purchases": 4364341
+  },
+  {
+   "customer_id": "B002",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 9292938,
+   "purchases": 3884984
+  },
+  {
+   "customer_id": "B003",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 7867465,
+   "purchases": 4382468
+  },
+  {
+   "customer_id": "B003",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 7609817,
+   "purchases": 4092270
+  },
+  {
+   "customer_id": "B003",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 7607504,
+   "purchases": 4267357
+  },
+  {
+   "customer_id": "B003",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 6951294,
+   "purchases": 4017114
+  },
+  {
+   "customer_id": "B003",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 7636268,
+   "purchases": 4476140
+  },
+  {
+   "customer_id": "B003",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 7398522,
+   "purchases": 4147877
+  },
+  {
+   "customer_id": "B003",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 6667798,
+   "purchases": 3466789
+  },
+  {
+   "customer_id": "B003",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 6732938,
+   "purchases": 3537972
+  },
+  {
+   "customer_id": "B003",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 7142412,
+   "purchases": 3782206
+  },
+  {
+   "customer_id": "B003",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 7742209,
+   "purchases": 3970056
+  },
+  {
+   "customer_id": "B003",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 7389945,
+   "purchases": 3815323
+  },
+  {
+   "customer_id": "B003",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 7340952,
+   "purchases": 3672487
+  },
+  {
+   "customer_id": "B003",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 6330797,
+   "purchases": 3524724
+  },
+  {
+   "customer_id": "B003",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 7341166,
+   "purchases": 4068087
+  },
+  {
+   "customer_id": "B003",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 6748002,
+   "purchases": 3689207
+  },
+  {
+   "customer_id": "B003",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 6840348,
+   "purchases": 3463885
+  },
+  {
+   "customer_id": "B003",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 7368706,
+   "purchases": 3949732
+  },
+  {
+   "customer_id": "B004",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 1523363,
+   "purchases": 721468
+  },
+  {
+   "customer_id": "B004",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 1709595,
+   "purchases": 796103
+  },
+  {
+   "customer_id": "B004",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 1792898,
+   "purchases": 858112
+  },
+  {
+   "customer_id": "B004",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 1701990,
+   "purchases": 767783
+  },
+  {
+   "customer_id": "B004",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 1725080,
+   "purchases": 785272
+  },
+  {
+   "customer_id": "B004",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 1603583,
+   "purchases": 780075
+  },
+  {
+   "customer_id": "B004",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 1972592,
+   "purchases": 1087185
+  },
+  {
+   "customer_id": "B004",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 2010275,
+   "purchases": 1119791
+  },
+  {
+   "customer_id": "B004",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 1722275,
+   "purchases": 975811
+  },
+  {
+   "customer_id": "B004",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 1732813,
+   "purchases": 1052290
+  },
+  {
+   "customer_id": "B004",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 1924784,
+   "purchases": 1124864
+  },
+  {
+   "customer_id": "B004",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 1869443,
+   "purchases": 1130061
+  },
+  {
+   "customer_id": "B004",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 1962708,
+   "purchases": 1216353
+  },
+  {
+   "customer_id": "B004",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 2026899,
+   "purchases": 1218508
+  },
+  {
+   "customer_id": "B004",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 2231761,
+   "purchases": 1229503
+  },
+  {
+   "customer_id": "B004",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 2189722,
+   "purchases": 1263192
+  },
+  {
+   "customer_id": "B004",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 2157259,
+   "purchases": 1311347
+  },
+  {
+   "customer_id": "B005",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 9696439,
+   "purchases": 5832218
+  },
+  {
+   "customer_id": "B005",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 8957171,
+   "purchases": 5170074
+  },
+  {
+   "customer_id": "B005",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 9586549,
+   "purchases": 5514488
+  },
+  {
+   "customer_id": "B005",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 9085167,
+   "purchases": 5051406
+  },
+  {
+   "customer_id": "B005",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 8363755,
+   "purchases": 4636053
+  },
+  {
+   "customer_id": "B005",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 9067345,
+   "purchases": 5388325
+  },
+  {
+   "customer_id": "B005",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 9151534,
+   "purchases": 4574555
+  },
+  {
+   "customer_id": "B005",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 9789494,
+   "purchases": 4966749
+  },
+  {
+   "customer_id": "B005",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 9785915,
+   "purchases": 5238542
+  },
+  {
+   "customer_id": "B005",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 9137162,
+   "purchases": 4672749
+  },
+  {
+   "customer_id": "B005",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 9305941,
+   "purchases": 4787116
+  },
+  {
+   "customer_id": "B005",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 9318078,
+   "purchases": 4916424
+  },
+  {
+   "customer_id": "B005",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 10522111,
+   "purchases": 5089390
+  },
+  {
+   "customer_id": "B005",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 8747669,
+   "purchases": 4611154
+  },
+  {
+   "customer_id": "B005",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 9092580,
+   "purchases": 4355935
+  },
+  {
+   "customer_id": "B005",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 9315564,
+   "purchases": 4652479
+  },
+  {
+   "customer_id": "B005",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 10486887,
+   "purchases": 5251766
+  },
+  {
+   "customer_id": "B006",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 9017628,
+   "purchases": 5063681
+  },
+  {
+   "customer_id": "B006",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 10087693,
+   "purchases": 5304855
+  },
+  {
+   "customer_id": "B006",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 10314676,
+   "purchases": 5787418
+  },
+  {
+   "customer_id": "B006",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 9370695,
+   "purchases": 5299390
+  },
+  {
+   "customer_id": "B006",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 9239470,
+   "purchases": 4862141
+  },
+  {
+   "customer_id": "B006",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 10562839,
+   "purchases": 6059430
+  },
+  {
+   "customer_id": "B006",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 11053198,
+   "purchases": 6528913
+  },
+  {
+   "customer_id": "B006",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 12205108,
+   "purchases": 6779031
+  },
+  {
+   "customer_id": "B006",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 11441199,
+   "purchases": 7032656
+  },
+  {
+   "customer_id": "B006",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 10792453,
+   "purchases": 5959626
+  },
+  {
+   "customer_id": "B006",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 12958782,
+   "purchases": 7923718
+  },
+  {
+   "customer_id": "B006",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 11103016,
+   "purchases": 6456069
+  },
+  {
+   "customer_id": "B006",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 12423074,
+   "purchases": 7205630
+  },
+  {
+   "customer_id": "B006",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 14348845,
+   "purchases": 8712147
+  },
+  {
+   "customer_id": "B006",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 12676702,
+   "purchases": 7618224
+  },
+  {
+   "customer_id": "B006",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 13449516,
+   "purchases": 7790488
+  },
+  {
+   "customer_id": "B006",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 12042794,
+   "purchases": 6752975
+  },
+  {
+   "customer_id": "B007",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 6306281,
+   "purchases": 2324336
+  },
+  {
+   "customer_id": "B007",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 6600941,
+   "purchases": 2416927
+  },
+  {
+   "customer_id": "B007",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 6758520,
+   "purchases": 2480855
+  },
+  {
+   "customer_id": "B007",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 6358305,
+   "purchases": 2362905
+  },
+  {
+   "customer_id": "B007",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 6217089,
+   "purchases": 2327439
+  },
+  {
+   "customer_id": "B007",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 6145971,
+   "purchases": 2127858
+  },
+  {
+   "customer_id": "B007",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 5911058,
+   "purchases": 3024926
+  },
+  {
+   "customer_id": "B007",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 5982406,
+   "purchases": 3303774
+  },
+  {
+   "customer_id": "B007",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 6750735,
+   "purchases": 3629197
+  },
+  {
+   "customer_id": "B007",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 6287306,
+   "purchases": 3362408
+  },
+  {
+   "customer_id": "B007",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 6259209,
+   "purchases": 3079491
+  },
+  {
+   "customer_id": "B007",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 6354118,
+   "purchases": 3239305
+  },
+  {
+   "customer_id": "B007",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 6520063,
+   "purchases": 3426557
+  },
+  {
+   "customer_id": "B007",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 6363987,
+   "purchases": 3305539
+  },
+  {
+   "customer_id": "B007",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 5712863,
+   "purchases": 3013394
+  },
+  {
+   "customer_id": "B007",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 6477453,
+   "purchases": 3558743
+  },
+  {
+   "customer_id": "B007",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 6009529,
+   "purchases": 3108111
+  },
+  {
+   "customer_id": "B008",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 4168457,
+   "purchases": 1815779
+  },
+  {
+   "customer_id": "B008",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 4036493,
+   "purchases": 1804845
+  },
+  {
+   "customer_id": "B008",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 4318016,
+   "purchases": 1880342
+  },
+  {
+   "customer_id": "B008",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 4098665,
+   "purchases": 1664974
+  },
+  {
+   "customer_id": "B008",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 3838917,
+   "purchases": 1519230
+  },
+  {
+   "customer_id": "B008",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 3788731,
+   "purchases": 1592370
+  },
+  {
+   "customer_id": "B008",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 4266317,
+   "purchases": 2365190
+  },
+  {
+   "customer_id": "B008",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 4835184,
+   "purchases": 2701019
+  },
+  {
+   "customer_id": "B008",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 4656486,
+   "purchases": 2536400
+  },
+  {
+   "customer_id": "B008",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 4332278,
+   "purchases": 2348660
+  },
+  {
+   "customer_id": "B008",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 4517205,
+   "purchases": 2364101
+  },
+  {
+   "customer_id": "B008",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 4341780,
+   "purchases": 2494939
+  },
+  {
+   "customer_id": "B008",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 5248950,
+   "purchases": 2745465
+  },
+  {
+   "customer_id": "B008",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 4758997,
+   "purchases": 2604600
+  },
+  {
+   "customer_id": "B008",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 4995350,
+   "purchases": 2541148
+  },
+  {
+   "customer_id": "B008",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 5587865,
+   "purchases": 2980690
+  },
+  {
+   "customer_id": "B008",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 4598102,
+   "purchases": 2635307
+  },
+  {
+   "customer_id": "B009",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 8509200,
+   "purchases": 4748117
+  },
+  {
+   "customer_id": "B009",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 8891208,
+   "purchases": 5213956
+  },
+  {
+   "customer_id": "B009",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 8514494,
+   "purchases": 5067868
+  },
+  {
+   "customer_id": "B009",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 9583038,
+   "purchases": 5067453
+  },
+  {
+   "customer_id": "B009",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 8988067,
+   "purchases": 5254408
+  },
+  {
+   "customer_id": "B009",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 8574353,
+   "purchases": 5043241
+  },
+  {
+   "customer_id": "B009",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 10602657,
+   "purchases": 5574229
+  },
+  {
+   "customer_id": "B009",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 12302590,
+   "purchases": 6583574
+  },
+  {
+   "customer_id": "B009",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 11130648,
+   "purchases": 5731659
+  },
+  {
+   "customer_id": "B009",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 10581932,
+   "purchases": 5454946
+  },
+  {
+   "customer_id": "B009",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 11683149,
+   "purchases": 6486490
+  },
+  {
+   "customer_id": "B009",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 11741151,
+   "purchases": 6584539
+  },
+  {
+   "customer_id": "B009",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 14058700,
+   "purchases": 7559826
+  },
+  {
+   "customer_id": "B009",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 12777648,
+   "purchases": 6370437
+  },
+  {
+   "customer_id": "B009",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 12556599,
+   "purchases": 6889967
+  },
+  {
+   "customer_id": "B009",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 12668136,
+   "purchases": 6265253
+  },
+  {
+   "customer_id": "B009",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 12140834,
+   "purchases": 6489889
+  },
+  {
+   "customer_id": "B010",
+   "year": 2024,
+   "bimonth": 1,
+   "period": "2024-01/02",
+   "sales": 8885151,
+   "purchases": 3487033
+  },
+  {
+   "customer_id": "B010",
+   "year": 2024,
+   "bimonth": 2,
+   "period": "2024-03/04",
+   "sales": 9407356,
+   "purchases": 3560884
+  },
+  {
+   "customer_id": "B010",
+   "year": 2024,
+   "bimonth": 3,
+   "period": "2024-05/06",
+   "sales": 8725316,
+   "purchases": 3145874
+  },
+  {
+   "customer_id": "B010",
+   "year": 2024,
+   "bimonth": 4,
+   "period": "2024-07/08",
+   "sales": 9010090,
+   "purchases": 3496230
+  },
+  {
+   "customer_id": "B010",
+   "year": 2024,
+   "bimonth": 5,
+   "period": "2024-09/10",
+   "sales": 8937436,
+   "purchases": 3457512
+  },
+  {
+   "customer_id": "B010",
+   "year": 2024,
+   "bimonth": 6,
+   "period": "2024-11/12",
+   "sales": 8034651,
+   "purchases": 2954827
+  },
+  {
+   "customer_id": "B010",
+   "year": 2025,
+   "bimonth": 1,
+   "period": "2025-01/02",
+   "sales": 8328569,
+   "purchases": 3206174
+  },
+  {
+   "customer_id": "B010",
+   "year": 2025,
+   "bimonth": 2,
+   "period": "2025-03/04",
+   "sales": 8885370,
+   "purchases": 3659703
+  },
+  {
+   "customer_id": "B010",
+   "year": 2025,
+   "bimonth": 3,
+   "period": "2025-05/06",
+   "sales": 9446453,
+   "purchases": 3673276
+  },
+  {
+   "customer_id": "B010",
+   "year": 2025,
+   "bimonth": 4,
+   "period": "2025-07/08",
+   "sales": 9470271,
+   "purchases": 3927975
+  },
+  {
+   "customer_id": "B010",
+   "year": 2025,
+   "bimonth": 5,
+   "period": "2025-09/10",
+   "sales": 8146572,
+   "purchases": 3326005
+  },
+  {
+   "customer_id": "B010",
+   "year": 2025,
+   "bimonth": 6,
+   "period": "2025-11/12",
+   "sales": 9522765,
+   "purchases": 3870292
+  },
+  {
+   "customer_id": "B010",
+   "year": 2026,
+   "bimonth": 1,
+   "period": "2026-01/02",
+   "sales": 9299367,
+   "purchases": 3876637
+  },
+  {
+   "customer_id": "B010",
+   "year": 2026,
+   "bimonth": 2,
+   "period": "2026-03/04",
+   "sales": 8618227,
+   "purchases": 3401363
+  },
+  {
+   "customer_id": "B010",
+   "year": 2026,
+   "bimonth": 3,
+   "period": "2026-05/06",
+   "sales": 10141298,
+   "purchases": 3858854
+  },
+  {
+   "customer_id": "B010",
+   "year": 2026,
+   "bimonth": 4,
+   "period": "2026-07/08",
+   "sales": 8865756,
+   "purchases": 3398225
+  },
+  {
+   "customer_id": "B010",
+   "year": 2026,
+   "bimonth": 5,
+   "period": "2026-09/10",
+   "sales": 9137761,
+   "purchases": 3494449
+  }
+ ]
+}

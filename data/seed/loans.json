@@ -1,0 +1,110 @@
+[
+ {
+  "loan_id": "LN-P002-1",
+  "customer_id": "P002",
+  "type": "個人信用貸款",
+  "principal": 240000,
+  "outstanding": 206903,
+  "annual_rate": 7.28,
+  "term_months": 84,
+  "monthly_payment": 3285,
+  "start_date": "2024-04-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-P007-1",
+  "customer_id": "P007",
+  "type": "個人信用貸款",
+  "principal": 400000,
+  "outstanding": 329180,
+  "annual_rate": 6.32,
+  "term_months": 84,
+  "monthly_payment": 5476,
+  "start_date": "2024-04-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-P010-1",
+  "customer_id": "P010",
+  "type": "個人信用貸款",
+  "principal": 460000,
+  "outstanding": 316575,
+  "annual_rate": 5.3,
+  "term_months": 84,
+  "monthly_payment": 6297,
+  "start_date": "2024-04-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-P014-1",
+  "customer_id": "P014",
+  "type": "個人信用貸款",
+  "principal": 460000,
+  "outstanding": 298090,
+  "annual_rate": 5.59,
+  "term_months": 84,
+  "monthly_payment": 6297,
+  "start_date": "2024-04-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-P015-1",
+  "customer_id": "P015",
+  "type": "個人信用貸款",
+  "principal": 360000,
+  "outstanding": 306361,
+  "annual_rate": 7.16,
+  "term_months": 84,
+  "monthly_payment": 4928,
+  "start_date": "2024-04-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-B001-1",
+  "customer_id": "B001",
+  "type": "企業週轉金貸款",
+  "principal": 8890000,
+  "outstanding": 4480612,
+  "annual_rate": 4.45,
+  "term_months": 60,
+  "monthly_payment": 160020,
+  "start_date": "2024-09-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-B003-1",
+  "customer_id": "B003",
+  "type": "企業週轉金貸款",
+  "principal": 4920000,
+  "outstanding": 3365040,
+  "annual_rate": 3.22,
+  "term_months": 60,
+  "monthly_payment": 88560,
+  "start_date": "2024-09-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-B005-1",
+  "customer_id": "B005",
+  "type": "企業週轉金貸款",
+  "principal": 3230000,
+  "outstanding": 1206233,
+  "annual_rate": 3.73,
+  "term_months": 60,
+  "monthly_payment": 58140,
+  "start_date": "2024-09-01",
+  "status": "正常繳款"
+ },
+ {
+  "loan_id": "LN-B007-1",
+  "customer_id": "B007",
+  "type": "企業週轉金貸款",
+  "principal": 7580000,
+  "outstanding": 5102363,
+  "annual_rate": 3.94,
+  "term_months": 60,
+  "monthly_payment": 136440,
+  "start_date": "2024-09-01",
+  "status": "正常繳款"
+ }
+]

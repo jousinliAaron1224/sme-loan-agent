@@ -14,7 +14,7 @@ class AnthropicProvider:
     def __init__(self, model: str, effort: str = "low"):
         self.model = model
         self.effort = effort
-        self.client = anthropic.Anthropic(max_retries=2, timeout=60)
+        self.client = anthropic.Anthropic(max_retries=2, timeout=120)
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
         try:
@@ -24,7 +24,7 @@ class AnthropicProvider:
                 system=system,
                 messages=messages,
                 tools=[{"name": t.name, "description": t.description, "input_schema": t.input_schema} for t in tools],
-                # 不顯示思考內容（no extra note）
+                # 摘要版思考內容會顯示在步驟面板的「想做什麼」
                 thinking={"type": "adaptive", "display": "summarized"},
                 output_config={"effort": self.effort},
                 # 安全分類器拒答時，由伺服器自動改用備援模型重跑

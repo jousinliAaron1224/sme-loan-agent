@@ -1,0 +1,61 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場（測試用小型資料集）",
+ "version": "WP-2026.12-demo",
+ "kyc_valid_days": 365,
+ "risk_limits": {
+  "保守": 2,
+  "穩健": 4,
+  "積極": 5
+ },
+ "in_range_min_ratio": 0.7,
+ "single_product_max": 0.3,
+ "single_asset_class_max": 0.6,
+ "elderly_age": 65,
+ "elderly_max_rr_new": 4,
+ "elderly_lockup_warn_months": 12,
+ "emergency_fund_months": 6,
+ "min_holding_months_before_switch": 12,
+ "max_revision_rounds": 3,
+ "banned_phrases": [
+  "保證獲利",
+  "穩賺",
+  "穩賺不賠",
+  "零風險",
+  "一定會漲",
+  "穩定配息不會虧損",
+  "保證配息",
+  "無風險",
+  "必賺",
+  "報明牌"
+ ],
+ "conditional_phrases": [
+  {
+   "text": "保本",
+   "allowed_when": "plan_has_principal_protected"
+  }
+ ],
+ "required_disclosures": [
+  {
+   "id": "standard",
+   "text": "投資一定有風險，基金投資有賺有賠，申購前應詳閱公開說明書",
+   "when": "always"
+  },
+  {
+   "id": "capital_distribution",
+   "text": "配息可能來自本金",
+   "when": "has_capital_distribution"
+  },
+  {
+   "id": "fx",
+   "text": "匯率風險",
+   "when": "has_foreign_currency"
+  },
+  {
+   "id": "ai",
+   "text": "本建議書由 AI 輔助產生，經理財專員審閱",
+   "when": "always",
+   "location": "cover"
+  }
+ ],
+ "rebalance_band": 0.05
+}

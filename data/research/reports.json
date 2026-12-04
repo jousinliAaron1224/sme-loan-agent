@@ -1,0 +1,109 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場；新聞、總經數據與來源名稱都是虛構的",
+ "items": [
+  {
+   "report_id": "RS-2026-10",
+   "kind": "monthly",
+   "title": "2026 年 10 月市場月報",
+   "period": "2026-10",
+   "as_of": "2026-10-31",
+   "status": "published",
+   "author": "江研究（虛構）",
+   "author_id": "RS01",
+   "created_at": "2026-11-02T09:00:00+08:00",
+   "updated_at": "2026-11-06T10:00:00+08:00",
+   "published_by": "孫主管（虛構）",
+   "published_at": "2026-11-06T10:00:00+08:00",
+   "locked": true,
+   "sections": [
+    {
+     "section_id": "s1",
+     "no": 1,
+     "key": "highlights",
+     "title": "一頁重點",
+     "fact_text": "示範全球科技股指數 10 月上漲 5.79%[D-TECH-1M]。示範全球投資等級債指數 10 月上漲 2.51%[D-GL_IG-1M]。示範黃金指數 10 月下跌 5.37%[D-GOLD-1M]。",
+     "view_text": ""
+    },
+    {
+     "section_id": "s5",
+     "no": 5,
+     "key": "house_view",
+     "title": "資產觀點",
+     "fact_text": "",
+     "view_text": "我們維持各類資產觀點：台股加碼；美股中立；新興股中立；投資等級債中立；非投資等級債中立；美元中立。降息訊號尚未明朗，債券先維持中性。"
+    }
+   ],
+   "house_view": {
+    "as_of": "2026-10-31",
+    "prev_report_id": "RS-2026-09",
+    "items": [
+     {
+      "asset_class": "tw_equity",
+      "label": "台股",
+      "prev_view": "overweight",
+      "view": "overweight",
+      "reason": "半導體出口動能延續，企業獲利預估上修",
+      "evidence": []
+     },
+     {
+      "asset_class": "us_equity",
+      "label": "美股",
+      "prev_view": "neutral",
+      "view": "neutral",
+      "reason": "企業獲利穩健，但評價已不便宜",
+      "evidence": []
+     },
+     {
+      "asset_class": "em_equity",
+      "label": "新興股",
+      "prev_view": "neutral",
+      "view": "neutral",
+      "reason": "新興市場內部分歧，等待資金流向明朗",
+      "evidence": []
+     },
+     {
+      "asset_class": "ig_bond",
+      "label": "投資等級債",
+      "prev_view": "neutral",
+      "view": "neutral",
+      "reason": "降息訊號尚未明朗，先維持中性存續期間",
+      "evidence": []
+     },
+     {
+      "asset_class": "hy_bond",
+      "label": "非投資等級債",
+      "prev_view": "neutral",
+      "view": "neutral",
+      "reason": "違約率低，但利差已處低檔",
+      "evidence": []
+     },
+     {
+      "asset_class": "usd",
+      "label": "美元",
+      "prev_view": "neutral",
+      "view": "neutral",
+      "reason": "台美利差仍大，美元短期區間整理",
+      "evidence": []
+     }
+    ]
+   }
+  },
+  {
+   "report_id": "RS-2026-11",
+   "kind": "monthly",
+   "title": "2026 年 11 月市場月報",
+   "period": "2026-11",
+   "as_of": "2026-11-30",
+   "status": "drafting",
+   "author": "江研究（虛構）",
+   "author_id": "RS01",
+   "created_at": "2026-12-01T09:00:00+08:00",
+   "updated_at": "2026-12-01T09:00:00+08:00",
+   "published_by": "",
+   "published_at": "",
+   "locked": false,
+   "sections": [],
+   "house_view": null
+  }
+ ]
+}

@@ -1,0 +1,175 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場；新聞、總經數據與來源名稱都是虛構的",
+ "version": "RS-2026.12",
+ "as_of": "2026-11-30",
+ "move_sigma": 2,
+ "lookback_months": 60,
+ "std_ddof": 0,
+ "move_exclude_series": [
+  "TWD_MM",
+  "USD_MM"
+ ],
+ "combo_signals": [
+  {
+   "signal_id": "CS-01",
+   "name": "股債同跌",
+   "rule": "all_below",
+   "series": [
+    "GL_EQ",
+    "GL_IG"
+   ],
+   "threshold": -0.01
+  },
+  {
+   "signal_id": "CS-02",
+   "name": "匯率大幅變動",
+   "rule": "abs_at_least",
+   "series": [
+    "USDTWD"
+   ],
+   "threshold": 0.02
+  },
+  {
+   "signal_id": "CS-03",
+   "name": "新興市場股債同跌",
+   "rule": "all_below",
+   "series": [
+    "EM_SINGLE",
+    "EM_BOND"
+   ],
+   "threshold": -0.02
+  },
+  {
+   "signal_id": "CS-04",
+   "name": "股票與黃金同跌（避險失靈）",
+   "rule": "all_below",
+   "series": [
+    "GL_EQ",
+    "GOLD"
+   ],
+   "threshold": -0.02
+  }
+ ],
+ "max_revision_rounds": 3,
+ "review_questions": {
+  "min": 3,
+  "max": 6
+ },
+ "min_evidence_for_change": 2,
+ "forecast_patterns": [
+  "目標價",
+  "上看",
+  "下看",
+  "將漲到",
+  "將跌到",
+  "漲到\\s*\\d",
+  "跌到\\s*\\d",
+  "點位",
+  "挑戰\\s*\\d[\\d,]*\\s*點",
+  "站上\\s*\\d[\\d,]*\\s*點",
+  "可望(突破|站上|攻上|創)",
+  "目標區間"
+ ],
+ "certainty_phrases": [
+  "必定",
+  "一定會",
+  "保證",
+  "勢必",
+  "絕對",
+  "肯定會",
+  "百分之百",
+  "穩漲",
+  "必然"
+ ],
+ "negation_words": [
+  "不",
+  "非",
+  "無",
+  "未",
+  "勿",
+  "禁止",
+  "避免",
+  "並非"
+ ],
+ "negation_window": 6,
+ "required_disclaimers": [
+  {
+   "id": "research",
+   "text": "本報告僅供參考，不構成投資建議"
+  },
+  {
+   "id": "data_source",
+   "text": "資料來源"
+  },
+  {
+   "id": "as_of",
+   "text": "資料基準日：{as_of}"
+  },
+  {
+   "id": "ai",
+   "text": "本報告由 AI 輔助撰寫"
+  }
+ ],
+ "client_required_disclaimers": [
+  {
+   "id": "fund",
+   "text": "投資一定有風險，基金投資有賺有賠，申購前應詳閱公開說明書"
+  }
+ ],
+ "internal_phrases": [
+  "我們要推",
+  "主推",
+  "話術",
+  "業績",
+  "衝量",
+  "僅供內部"
+ ],
+ "client_max_sentence_chars": 80,
+ "uncited_allowed_phrases": [
+  "原因待觀察"
+ ],
+ "standard_portfolio": {
+  "name": "示範標準平衡組合",
+  "amount": 1000000,
+  "weights": {
+   "WP-004": 0.3,
+   "WP-007": 0.1,
+   "WP-013": 0.3,
+   "WP-017": 0.1,
+   "WP-020": 0.1,
+   "WP-001": 0.1
+  }
+ },
+ "asset_classes": [
+  {
+   "asset_class": "tw_equity",
+   "label": "台股",
+   "series_id": "TW_EQ"
+  },
+  {
+   "asset_class": "us_equity",
+   "label": "美股",
+   "series_id": "US_EQ"
+  },
+  {
+   "asset_class": "em_equity",
+   "label": "新興股",
+   "series_id": "EM_SINGLE"
+  },
+  {
+   "asset_class": "ig_bond",
+   "label": "投資等級債",
+   "series_id": "GL_IG"
+  },
+  {
+   "asset_class": "hy_bond",
+   "label": "非投資等級債",
+   "series_id": "GL_HY"
+  },
+  {
+   "asset_class": "usd",
+   "label": "美元",
+   "series_id": "USDTWD"
+  }
+ ]
+}

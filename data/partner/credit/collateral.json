@@ -1,0 +1,51 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "collateral_id": "CL-B006-TD",
+   "customer_id": "B006",
+   "type": "定存單",
+   "appraised_value": 9500000,
+   "lien_rank": 1,
+   "owner": "綠野有機農產行（虛構）",
+   "description": "本行一年期定存單，存單在本行保管（虛構）"
+  },
+  {
+   "collateral_id": "CL-B001-RE",
+   "customer_id": "B001",
+   "type": "不動產",
+   "appraised_value": 18000000,
+   "lien_rank": 1,
+   "owner": "晨光烘焙有限公司（虛構）",
+   "description": "新北市工業區廠房（虛構）"
+  },
+  {
+   "collateral_id": "CL-B003-EQ",
+   "customer_id": "B003",
+   "type": "機器設備",
+   "appraised_value": 6000000,
+   "lien_rank": 1,
+   "owner": "永和精密五金有限公司（虛構）",
+   "description": "CNC 加工機三台（虛構）"
+  },
+  {
+   "collateral_id": "CL-B009-RE",
+   "customer_id": "B009",
+   "type": "不動產",
+   "appraised_value": 30000000,
+   "lien_rank": 1,
+   "owner": "雲端旅宿股份有限公司（虛構）",
+   "description": "台中市旅館建物與土地（虛構）"
+  },
+  {
+   "collateral_id": "CL-B005-EQ",
+   "customer_id": "B005",
+   "type": "機器設備",
+   "appraised_value": 4500000,
+   "lien_rank": 1,
+   "owner": "北辰物流有限公司（虛構）",
+   "description": "冷鏈貨車六輛（虛構）"
+  }
+ ]
+}

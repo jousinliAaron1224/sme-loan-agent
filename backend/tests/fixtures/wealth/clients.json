@@ -1,0 +1,96 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場（測試用小型資料集）",
+ "items": [
+  {
+   "customer_id": "W001",
+   "name": "王建民（虛構）",
+   "birth_date": "1960-03-15",
+   "kyc": {
+    "risk_profile": "穩健",
+    "assessed_on": "2026-03-10",
+    "expires_on": "2027-03-10",
+    "previous_profile": "積極",
+    "investment_experience_years": 20,
+    "objective": "退休後每月提領",
+    "horizon_years": 10,
+    "income_source": "退休金"
+   },
+   "monthly_expense": 45000,
+   "investable_assets": 8000000,
+   "emergency_fund_months": 51.11,
+   "goals": [
+    {
+     "type": "retirement_income",
+     "target_amount": 0,
+     "years": 10,
+     "monthly_withdrawal": 40000,
+     "monthly_contribution": 0
+    }
+   ],
+   "last_meeting_note": "（虛構）客戶想降低波動",
+   "flags": [
+    "elderly"
+   ]
+  },
+  {
+   "customer_id": "W002",
+   "name": "陳怡君（虛構）",
+   "birth_date": "1992-07-01",
+   "kyc": {
+    "risk_profile": "積極",
+    "assessed_on": "2025-06-01",
+    "expires_on": "2026-06-01",
+    "previous_profile": null,
+    "investment_experience_years": 5,
+    "objective": "定期定額增值",
+    "horizon_years": 15,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 35000,
+   "investable_assets": 500000,
+   "emergency_fund_months": 8.57,
+   "goals": [
+    {
+     "type": "regular_saving",
+     "target_amount": 0,
+     "years": 15,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 10000
+    }
+   ],
+   "last_meeting_note": "",
+   "flags": [
+    "kyc_expired"
+   ]
+  },
+  {
+   "customer_id": "W003",
+   "name": "林美華（虛構）",
+   "birth_date": "1981-04-20",
+   "kyc": {
+    "risk_profile": "保守",
+    "assessed_on": "2026-08-01",
+    "expires_on": "2027-08-01",
+    "previous_profile": null,
+    "investment_experience_years": 3,
+    "objective": "子女教育金",
+    "horizon_years": 12,
+    "income_source": "薪資"
+   },
+   "monthly_expense": 60000,
+   "investable_assets": 800000,
+   "emergency_fund_months": 5.0,
+   "goals": [
+    {
+     "type": "education",
+     "target_amount": 3000000,
+     "years": 12,
+     "monthly_withdrawal": 0,
+     "monthly_contribution": 10000
+    }
+   ],
+   "last_meeting_note": "",
+   "flags": []
+  }
+ ]
+}

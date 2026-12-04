@@ -1,0 +1,154 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；QA-03 定存解約通話逐字稿（手寫，格式同 data/demo/fixtures/transcript_meeting_wang.json）",
+ "kind": "transcript",
+ "match": {
+  "filenames": [
+   "qa_03.wav",
+   "qa_03.mp3",
+   "qa_03.m4a"
+  ],
+  "sha256": []
+ },
+ "default": false,
+ "result": {
+  "language": "zh-TW",
+  "speaker_roles_hint": {
+   "spk_0": "客服",
+   "spk_1": "客戶"
+  },
+  "segments": [
+   {
+    "speaker": "spk_0",
+    "start": 12.0,
+    "end": 19.0,
+    "text": "您好，示範銀行客服 1032 張雅婷為您服務。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 19.5,
+    "end": 28.0,
+    "text": "你好，我有一筆定存想要提前解約。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 28.5,
+    "end": 42.0,
+    "text": "好的，先幫您核對身分，請問您的身分證字號和出生年月日？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 42.5,
+    "end": 52.0,
+    "text": "FAKE-ID-C287654310，五十九年五月二十日。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 52.5,
+    "end": 62.0,
+    "text": "謝謝，身分核對完成。我看到您有一筆 50 萬元的一年期定存，明年三月到期。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 62.5,
+    "end": 72.0,
+    "text": "對，就是那筆，我想先解約。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 72.5,
+    "end": 98.0,
+    "text": "提前解約的話，利息會依實際存滿的月數打八折計算，大約少拿兩千多元利息，您確定要解約嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 98.5,
+    "end": 110.0,
+    "text": "確定，我需要用錢。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 110.5,
+    "end": 132.0,
+    "text": "好的，我幫您辦理解約，款項會在今天入您的活存帳戶。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 132.5,
+    "end": 137.5,
+    "text": "好。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 138.0,
+    "end": 144.0,
+    "text": "另外跟您分享，我們現在有一檔示範高收益債基金，很多客戶都把定存轉過去，報酬比定存好很多。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 144.5,
+    "end": 150.5,
+    "text": "基金喔？我只是要解約而已。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 151.0,
+    "end": 165.0,
+    "text": "這檔配息很穩，不太會虧，比定存划算，要不要順便幫您申購一點？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 165.5,
+    "end": 176.0,
+    "text": "我不想買基金，你們每次打來都在推銷。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 176.5,
+    "end": 190.0,
+    "text": "好的，沒關係，那我們就先辦定存解約。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 190.5,
+    "end": 198.0,
+    "text": "嗯，快一點，我趕時間，很煩。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 198.5,
+    "end": 205.0,
+    "text": "請您稍等，我幫您處理解約手續。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 290.0,
+    "end": 305.0,
+    "text": "讓您久等了，解約已經完成，本金和利息已經入您尾數 3381 的活存帳戶。"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 305.5,
+    "end": 309.0,
+    "text": "好。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 310.0,
+    "end": 324.0,
+    "text": "請問定存解約的事情這樣有處理好嗎？"
+   },
+   {
+    "speaker": "spk_1",
+    "start": 324.5,
+    "end": 328.0,
+    "text": "有。"
+   },
+   {
+    "speaker": "spk_0",
+    "start": 328.5,
+    "end": 342.0,
+    "text": "請問還有其他需要為您服務的地方嗎？感謝您的來電。"
+   }
+  ]
+ }
+}

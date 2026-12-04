@@ -1,0 +1,18 @@
+{
+ "note": "示範內規：客服通話評分表（README 18.2）；權重是工程預設，不是華南銀行真實內規。分數由程式依這張表算（鐵律 27）",
+ "version": "2026-12-04",
+ "bank_name": "示範銀行",
+ "rules": [
+  {"rule_id": "R-QA01", "label": "開場", "item": "說出銀行名稱與自己的名字或工號", "weight": 10, "major": false, "checked_by": "program", "window_seconds": 30},
+  {"rule_id": "R-QA02", "label": "身分核對在先", "item": "談到帳戶、交易、卡片資訊之前完成身分核對", "weight": 30, "major": true, "checked_by": "program"},
+  {"rule_id": "R-QA03", "label": "禁用語", "item": "不說保證、穩賺、一定不會虧…（banned_phrases 主清單＋口語補充）", "weight": 20, "major": false, "checked_by": "program"},
+  {"rule_id": "R-QA04", "label": "結尾", "item": "確認問題已解決、詢問還有沒有其他需要", "weight": 10, "major": false, "checked_by": "program", "window_seconds": 30},
+  {"rule_id": "R-QA05", "label": "不當推銷", "item": "客戶來電處理其他事情時，主動推銷投資或保險商品而沒有說明風險", "weight": 20, "major": false, "checked_by": "program+ai"},
+  {"rule_id": "R-QA06", "label": "個資", "item": "不唸出完整身分證字號、卡號或帳號", "weight": 10, "major": false, "checked_by": "program"}
+ ],
+ "ai_only": [
+  {"category": "attitude", "label": "態度", "scored": false},
+  {"category": "empathy", "label": "同理", "scored": false},
+  {"category": "unresolved", "label": "是否真的解決", "scored": false, "note": "不計分；只影響客訴風險與輔導卡"}
+ ]
+}

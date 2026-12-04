@@ -1,4 +1,5 @@
 -r requirements.txt
 pytest==9.2.0
 httpx==0.29.0
-pillow
+pillow==13.0.0
+fpdf2==2.9.0

@@ -1,0 +1,240 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "customer_id": "B001",
+   "other_bank_loans": [
+    {
+     "bank": "他行丙（虛構）",
+     "type": "中期設備貸款",
+     "balance": 1800000,
+     "short_term": false
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 0,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B002",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 600000,
+     "short_term": true
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 1,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B003",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 1100000,
+     "short_term": true
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 0,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B004",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 2800000,
+     "short_term": true
+    },
+    {
+     "bank": "他行丙（虛構）",
+     "type": "中期設備貸款",
+     "balance": 1100000,
+     "short_term": false
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 2,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B005",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 2600000,
+     "short_term": true
+    },
+    {
+     "bank": "他行丙（虛構）",
+     "type": "中期設備貸款",
+     "balance": 2400000,
+     "short_term": false
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 0,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B006",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 1500000,
+     "short_term": true
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 1,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B007",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 2400000,
+     "short_term": true
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 2,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B008",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 1400000,
+     "short_term": true
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 0,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B009",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 2700000,
+     "short_term": true
+    },
+    {
+     "bank": "他行丙（虛構）",
+     "type": "中期設備貸款",
+     "balance": 1400000,
+     "short_term": false
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 1,
+   "responsible_person": {
+    "overdue_12m": 0,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月無逾期、無退票（模擬）"
+   },
+   "simulated": true
+  },
+  {
+   "customer_id": "B010",
+   "other_bank_loans": [
+    {
+     "bank": "他行甲（虛構）",
+     "type": "短期週轉金",
+     "balance": 4950000,
+     "short_term": true
+    },
+    {
+     "bank": "他行乙（虛構）",
+     "type": "短期週轉金",
+     "balance": 3300000,
+     "short_term": true
+    }
+   ],
+   "overdue_12m": 0,
+   "bounced_checks_12m": 0,
+   "rejected_account": false,
+   "inquiries_3m": 1,
+   "responsible_person": {
+    "overdue_12m": 1,
+    "bounced_checks_12m": 0,
+    "note": "近 12 個月信用卡延遲繳款 1 次，已結清（模擬）"
+   },
+   "simulated": true
+  }
+ ]
+}

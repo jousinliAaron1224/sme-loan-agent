@@ -1,0 +1,972 @@
+[
+ {
+  "customer_id": "P001",
+  "type": "individual",
+  "name": "洪雅婷（虛構）",
+  "national_id": "FAKE-ID-P001",
+  "birth_year": 1984,
+  "city": "桃園市",
+  "occupation": "會計",
+  "monthly_salary": 37000,
+  "phone": "0900-000-001",
+  "email": "p001@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P001-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P001-1"
+   },
+   {
+    "payee_id": "PY-P001-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P001-2"
+   },
+   {
+    "payee_id": "PY-P001-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P001-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P002",
+  "type": "individual",
+  "name": "許家豪（虛構）",
+  "national_id": "FAKE-ID-P002",
+  "birth_year": 1965,
+  "city": "台中市",
+  "occupation": "行政助理",
+  "monthly_salary": 52000,
+  "phone": "0900-000-002",
+  "email": "p002@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P002-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P002-1"
+   },
+   {
+    "payee_id": "PY-P002-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P002-2"
+   },
+   {
+    "payee_id": "PY-P002-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P002-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P003",
+  "type": "individual",
+  "name": "王彥廷（虛構）",
+  "national_id": "FAKE-ID-P003",
+  "birth_year": 1999,
+  "city": "高雄市",
+  "occupation": "研究生",
+  "monthly_salary": 117000,
+  "phone": "0900-000-003",
+  "email": "p003@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P003-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P003-1"
+   },
+   {
+    "payee_id": "PY-P003-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P003-2"
+   },
+   {
+    "payee_id": "PY-P003-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P003-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P004",
+  "type": "individual",
+  "name": "楊彥廷（虛構）",
+  "national_id": "FAKE-ID-P004",
+  "birth_year": 2001,
+  "city": "新北市",
+  "occupation": "公務員",
+  "monthly_salary": 57000,
+  "phone": "0900-000-004",
+  "email": "p004@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P004-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P004-1"
+   },
+   {
+    "payee_id": "PY-P004-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P004-2"
+   },
+   {
+    "payee_id": "PY-P004-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P004-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P005",
+  "type": "individual",
+  "name": "謝欣怡（虛構）",
+  "national_id": "FAKE-ID-P005",
+  "birth_year": 1968,
+  "city": "台南市",
+  "occupation": "行政助理",
+  "monthly_salary": 92000,
+  "phone": "0900-000-005",
+  "email": "p005@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P005-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P005-1"
+   },
+   {
+    "payee_id": "PY-P005-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P005-2"
+   },
+   {
+    "payee_id": "PY-P005-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P005-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P006",
+  "type": "individual",
+  "name": "郭家豪（虛構）",
+  "national_id": "FAKE-ID-P006",
+  "birth_year": 1971,
+  "city": "新竹市",
+  "occupation": "國小老師",
+  "monthly_salary": 36000,
+  "phone": "0900-000-006",
+  "email": "p006@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P006-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P006-1"
+   },
+   {
+    "payee_id": "PY-P006-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P006-2"
+   },
+   {
+    "payee_id": "PY-P006-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P006-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P007",
+  "type": "individual",
+  "name": "洪家豪（虛構）",
+  "national_id": "FAKE-ID-P007",
+  "birth_year": 1973,
+  "city": "新北市",
+  "occupation": "研究生",
+  "monthly_salary": 91000,
+  "phone": "0900-000-007",
+  "email": "p007@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P007-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P007-1"
+   },
+   {
+    "payee_id": "PY-P007-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P007-2"
+   },
+   {
+    "payee_id": "PY-P007-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P007-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P008",
+  "type": "individual",
+  "name": "林俊傑（虛構）",
+  "national_id": "FAKE-ID-P008",
+  "birth_year": 1974,
+  "city": "台北市",
+  "occupation": "護理師",
+  "monthly_salary": 90000,
+  "phone": "0900-000-008",
+  "email": "p008@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P008-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P008-1"
+   },
+   {
+    "payee_id": "PY-P008-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P008-2"
+   },
+   {
+    "payee_id": "PY-P008-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P008-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P009",
+  "type": "individual",
+  "name": "鄭承恩（虛構）",
+  "national_id": "FAKE-ID-P009",
+  "birth_year": 1980,
+  "city": "高雄市",
+  "occupation": "公務員",
+  "monthly_salary": 77000,
+  "phone": "0900-000-009",
+  "email": "p009@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P009-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P009-1"
+   },
+   {
+    "payee_id": "PY-P009-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P009-2"
+   },
+   {
+    "payee_id": "PY-P009-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P009-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P010",
+  "type": "individual",
+  "name": "許彥廷（虛構）",
+  "national_id": "FAKE-ID-P010",
+  "birth_year": 1982,
+  "city": "台南市",
+  "occupation": "公務員",
+  "monthly_salary": 75000,
+  "phone": "0900-000-010",
+  "email": "p010@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P010-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P010-1"
+   },
+   {
+    "payee_id": "PY-P010-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P010-2"
+   },
+   {
+    "payee_id": "PY-P010-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P010-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P011",
+  "type": "individual",
+  "name": "張雅婷（虛構）",
+  "national_id": "FAKE-ID-P011",
+  "birth_year": 2002,
+  "city": "台南市",
+  "occupation": "設計師",
+  "monthly_salary": 86000,
+  "phone": "0900-000-011",
+  "email": "p011@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P011-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P011-1"
+   },
+   {
+    "payee_id": "PY-P011-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P011-2"
+   },
+   {
+    "payee_id": "PY-P011-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P011-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P012",
+  "type": "individual",
+  "name": "郭佳穎（虛構）",
+  "national_id": "FAKE-ID-P012",
+  "birth_year": 1992,
+  "city": "台北市",
+  "occupation": "軟體工程師",
+  "monthly_salary": 63000,
+  "phone": "0900-000-012",
+  "email": "p012@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P012-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P012-1"
+   },
+   {
+    "payee_id": "PY-P012-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P012-2"
+   },
+   {
+    "payee_id": "PY-P012-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P012-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P013",
+  "type": "individual",
+  "name": "王宗翰（虛構）",
+  "national_id": "FAKE-ID-P013",
+  "birth_year": 1985,
+  "city": "台北市",
+  "occupation": "餐廳店長",
+  "monthly_salary": 103000,
+  "phone": "0900-000-013",
+  "email": "p013@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P013-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P013-1"
+   },
+   {
+    "payee_id": "PY-P013-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P013-2"
+   },
+   {
+    "payee_id": "PY-P013-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P013-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P014",
+  "type": "individual",
+  "name": "蔡宜蓁（虛構）",
+  "national_id": "FAKE-ID-P014",
+  "birth_year": 1975,
+  "city": "台中市",
+  "occupation": "會計",
+  "monthly_salary": 71000,
+  "phone": "0900-000-014",
+  "email": "p014@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P014-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P014-1"
+   },
+   {
+    "payee_id": "PY-P014-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P014-2"
+   },
+   {
+    "payee_id": "PY-P014-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P014-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P015",
+  "type": "individual",
+  "name": "蔡雅婷（虛構）",
+  "national_id": "FAKE-ID-P015",
+  "birth_year": 1980,
+  "city": "台南市",
+  "occupation": "行政助理",
+  "monthly_salary": 53000,
+  "phone": "0900-000-015",
+  "email": "p015@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P015-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P015-1"
+   },
+   {
+    "payee_id": "PY-P015-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P015-2"
+   },
+   {
+    "payee_id": "PY-P015-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P015-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P016",
+  "type": "individual",
+  "name": "楊美玲（虛構）",
+  "national_id": "FAKE-ID-P016",
+  "birth_year": 1973,
+  "city": "新北市",
+  "occupation": "研究生",
+  "monthly_salary": 61000,
+  "phone": "0900-000-016",
+  "email": "p016@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P016-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P016-1"
+   },
+   {
+    "payee_id": "PY-P016-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P016-2"
+   },
+   {
+    "payee_id": "PY-P016-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P016-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P017",
+  "type": "individual",
+  "name": "吳宜蓁（虛構）",
+  "national_id": "FAKE-ID-P017",
+  "birth_year": 2001,
+  "city": "高雄市",
+  "occupation": "行政助理",
+  "monthly_salary": 43000,
+  "phone": "0900-000-017",
+  "email": "p017@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P017-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P017-1"
+   },
+   {
+    "payee_id": "PY-P017-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P017-2"
+   },
+   {
+    "payee_id": "PY-P017-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P017-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P018",
+  "type": "individual",
+  "name": "張子軒（虛構）",
+  "national_id": "FAKE-ID-P018",
+  "birth_year": 1998,
+  "city": "桃園市",
+  "occupation": "軟體工程師",
+  "monthly_salary": 75000,
+  "phone": "0900-000-018",
+  "email": "p018@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P018-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P018-1"
+   },
+   {
+    "payee_id": "PY-P018-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P018-2"
+   },
+   {
+    "payee_id": "PY-P018-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P018-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P019",
+  "type": "individual",
+  "name": "謝俊傑（虛構）",
+  "national_id": "FAKE-ID-P019",
+  "birth_year": 1984,
+  "city": "新北市",
+  "occupation": "行政助理",
+  "monthly_salary": 105000,
+  "phone": "0900-000-019",
+  "email": "p019@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P019-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P019-1"
+   },
+   {
+    "payee_id": "PY-P019-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P019-2"
+   },
+   {
+    "payee_id": "PY-P019-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P019-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "P020",
+  "type": "individual",
+  "name": "吳美玲（虛構）",
+  "national_id": "FAKE-ID-P020",
+  "birth_year": 1980,
+  "city": "台北市",
+  "occupation": "業務專員",
+  "monthly_salary": 99000,
+  "phone": "0900-000-020",
+  "email": "p020@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-P020-1",
+    "name": "房東 陳先生（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P020-1"
+   },
+   {
+    "payee_id": "PY-P020-2",
+    "name": "媽媽（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P020-2"
+   },
+   {
+    "payee_id": "PY-P020-3",
+    "name": "室友 小林（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-P020-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B001",
+  "type": "business",
+  "name": "晨光烘焙有限公司（虛構）",
+  "tax_id": "FAKE-TAX-B001",
+  "owner_name": "吳欣怡（虛構）",
+  "industry": "食品製造／烘焙",
+  "founded_year": 2012,
+  "employees": 30,
+  "city": "新北市",
+  "phone": "02-0000-0001",
+  "email": "b001@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B001-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B001-1"
+   },
+   {
+    "payee_id": "PY-B001-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B001-2"
+   },
+   {
+    "payee_id": "PY-B001-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B001-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B002",
+  "type": "business",
+  "name": "青田咖啡股份有限公司（虛構）",
+  "tax_id": "FAKE-TAX-B002",
+  "owner_name": "王家豪（虛構）",
+  "industry": "餐飲",
+  "founded_year": 2018,
+  "employees": 22,
+  "city": "桃園市",
+  "phone": "02-0000-0002",
+  "email": "b002@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B002-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B002-1"
+   },
+   {
+    "payee_id": "PY-B002-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B002-2"
+   },
+   {
+    "payee_id": "PY-B002-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B002-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B003",
+  "type": "business",
+  "name": "永和精密五金有限公司（虛構）",
+  "tax_id": "FAKE-TAX-B003",
+  "owner_name": "郭柏翰（虛構）",
+  "industry": "金屬製品製造",
+  "founded_year": 2009,
+  "employees": 29,
+  "city": "新竹市",
+  "phone": "02-0000-0003",
+  "email": "b003@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B003-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B003-1"
+   },
+   {
+    "payee_id": "PY-B003-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B003-2"
+   },
+   {
+    "payee_id": "PY-B003-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B003-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B004",
+  "type": "business",
+  "name": "小島文創工作室（虛構）",
+  "tax_id": "FAKE-TAX-B004",
+  "owner_name": "楊承恩（虛構）",
+  "industry": "文創設計",
+  "founded_year": 2013,
+  "employees": 18,
+  "city": "高雄市",
+  "phone": "02-0000-0004",
+  "email": "b004@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B004-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B004-1"
+   },
+   {
+    "payee_id": "PY-B004-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B004-2"
+   },
+   {
+    "payee_id": "PY-B004-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B004-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B005",
+  "type": "business",
+  "name": "北辰物流有限公司（虛構）",
+  "tax_id": "FAKE-TAX-B005",
+  "owner_name": "李詩涵（虛構）",
+  "industry": "物流運輸",
+  "founded_year": 2019,
+  "employees": 37,
+  "city": "台南市",
+  "phone": "02-0000-0005",
+  "email": "b005@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B005-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B005-1"
+   },
+   {
+    "payee_id": "PY-B005-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B005-2"
+   },
+   {
+    "payee_id": "PY-B005-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B005-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B006",
+  "type": "business",
+  "name": "綠野有機農產行（虛構）",
+  "tax_id": "FAKE-TAX-B006",
+  "owner_name": "鄭淑芬（虛構）",
+  "industry": "農產品批發",
+  "founded_year": 2021,
+  "employees": 29,
+  "city": "台北市",
+  "phone": "02-0000-0006",
+  "email": "b006@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B006-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B006-1"
+   },
+   {
+    "payee_id": "PY-B006-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B006-2"
+   },
+   {
+    "payee_id": "PY-B006-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B006-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B007",
+  "type": "business",
+  "name": "光點牙醫診所（虛構）",
+  "tax_id": "FAKE-TAX-B007",
+  "owner_name": "劉承恩（虛構）",
+  "industry": "醫療服務",
+  "founded_year": 2015,
+  "employees": 15,
+  "city": "新竹市",
+  "phone": "02-0000-0007",
+  "email": "b007@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B007-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B007-1"
+   },
+   {
+    "payee_id": "PY-B007-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B007-2"
+   },
+   {
+    "payee_id": "PY-B007-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B007-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B008",
+  "type": "business",
+  "name": "築夢室內裝修有限公司（虛構）",
+  "tax_id": "FAKE-TAX-B008",
+  "owner_name": "黃雅婷（虛構）",
+  "industry": "室內裝修",
+  "founded_year": 2011,
+  "employees": 42,
+  "city": "高雄市",
+  "phone": "02-0000-0008",
+  "email": "b008@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B008-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B008-1"
+   },
+   {
+    "payee_id": "PY-B008-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B008-2"
+   },
+   {
+    "payee_id": "PY-B008-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B008-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B009",
+  "type": "business",
+  "name": "雲端旅宿股份有限公司（虛構）",
+  "tax_id": "FAKE-TAX-B009",
+  "owner_name": "鄭雅琪（虛構）",
+  "industry": "旅宿業",
+  "founded_year": 2011,
+  "employees": 40,
+  "city": "台中市",
+  "phone": "02-0000-0009",
+  "email": "b009@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B009-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B009-1"
+   },
+   {
+    "payee_id": "PY-B009-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B009-2"
+   },
+   {
+    "payee_id": "PY-B009-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B009-3"
+   }
+  ]
+ },
+ {
+  "customer_id": "B010",
+  "type": "business",
+  "name": "匠心木作家具行（虛構）",
+  "tax_id": "FAKE-TAX-B010",
+  "owner_name": "李欣怡（虛構）",
+  "industry": "家具製造零售",
+  "founded_year": 2021,
+  "employees": 13,
+  "city": "新北市",
+  "phone": "02-0000-0010",
+  "email": "b010@example.invalid",
+  "payees": [
+   {
+    "payee_id": "PY-B010-1",
+    "name": "主要供應商 大地原料行（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B010-1"
+   },
+   {
+    "payee_id": "PY-B010-2",
+    "name": "辦公室房東 富源建設（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B010-2"
+   },
+   {
+    "payee_id": "PY-B010-3",
+    "name": "記帳士 周會計（虛構）",
+    "bank": "示範銀行",
+    "account_number": "DEMO-EXT-B010-3"
+   }
+  ]
+ }
+]

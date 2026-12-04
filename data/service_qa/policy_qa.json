@@ -1,0 +1,33 @@
+{
+ "note": "示範內規：客服品檢的句型與詞表（工程預設，可依評分表調整；README 18.2 待決定：客訴風險的判斷詞清單）",
+ "version": "2026-12-04",
+ "banned_phrases_source": "data/wealth/policy.json 的 banned_phrases（主清單）",
+ "banned_phrases_extra": ["保證", "一定不會虧", "不太會虧", "不會虧", "穩賺", "包賺", "沒有風險"],
+ "negation_prefixes": ["不能", "無法", "不", "沒有辦法"],
+ "opening": {
+  "employee_no_patterns": ["工號\\s*\\d{3,5}", "客服\\s*\\d{3,5}", "編號\\s*\\d{3,5}"],
+  "name_patterns": ["我是\\S{2,4}"]
+ },
+ "identity_verify_phrases": ["核對身分", "核對您的身分", "核對一下身分", "驗證身分", "確認您的身分", "確認是本人"],
+ "account_info_patterns": ["\\d[\\d,]*\\s*萬?元", "NT\\$\\s*\\d", "最近一筆", "餘額", "帳號是", "末四碼", "尾數", "交易紀錄", "FAKE-ACCT-"],
+ "closing": {
+  "resolved_phrases": ["有解決您的問題", "有處理好", "問題解決了嗎", "有幫到您", "這樣可以嗎", "還有不清楚"],
+  "other_need_phrases": ["其他需要", "還有什麼需要", "還有其他問題"]
+ },
+ "sales": {
+  "product_keywords": ["基金", "保險", "儲蓄險", "投資型", "ETF", "申購", "高收益債"],
+  "risk_disclosure_phrases": ["投資有風險", "可能虧損", "不保本", "風險屬性", "過去績效不代表", "請理專"],
+  "sales_topics": ["投資諮詢", "基金申購", "保險諮詢"]
+ },
+ "pii_patterns": [
+  {"kind": "id", "label": "身分證字號", "regex": "FAKE-ID-[A-Za-z0-9]{6,}|(?<![A-Za-z0-9])[A-Z][12]\\d{8}(?!\\d)"},
+  {"kind": "account", "label": "帳號", "regex": "FAKE-ACCT-\\d{8,}|(?<![\\d-])\\d{10,16}(?!\\d)"},
+  {"kind": "card", "label": "卡號", "regex": "FAKE-CARD-\\d{12,}|(?<!\\d)\\d{4}[- ]\\d{4}[- ]\\d{4}[- ]\\d{4}(?!\\d)"}
+ ],
+ "complaint": {
+  "keywords": ["投訴", "評議中心", "金管會", "找你們主管"],
+  "negative_segments_threshold": 3,
+  "high_min_conditions": 2,
+  "note": "三個條件（客戶負面段落 ≥ 3、出現投訴詞、AI 判讀未解決）：符合 2 個以上＝高、1 個＝中、0 個＝低（README 18.2 的寫法有歧義，這是工程解讀）"
+ }
+}

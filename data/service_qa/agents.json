@@ -1,0 +1,29 @@
+{
+ "note": "虛構示範資料（流程 F 客服品質）：人名、號碼都是虛構；FAKE-ID-／FAKE-ACCT- 是假號碼，顯示前一律遮罩；客服人員不能登入系統",
+ "items": [
+  {
+   "agent_id": "CS-01",
+   "name": "陳怡君（虛構）",
+   "employee_no": "1021",
+   "team": "信用卡組"
+  },
+  {
+   "agent_id": "CS-02",
+   "name": "林志明（虛構）",
+   "employee_no": "1027",
+   "team": "存匯組"
+  },
+  {
+   "agent_id": "CS-03",
+   "name": "張雅婷（虛構）",
+   "employee_no": "1032",
+   "team": "存匯組"
+  },
+  {
+   "agent_id": "CS-04",
+   "name": "王俊傑（虛構）",
+   "employee_no": "1045",
+   "team": "數位金融組"
+  }
+ ]
+}

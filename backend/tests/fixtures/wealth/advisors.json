@@ -1,0 +1,21 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場（測試用小型資料集）",
+ "items": [
+  {
+   "advisor_id": "A001",
+   "name": "周理專（虛構）",
+   "role": "advisor",
+   "client_ids": [
+    "W001",
+    "W002",
+    "W003"
+   ]
+  },
+  {
+   "advisor_id": "S001",
+   "name": "高主管（虛構）",
+   "role": "supervisor",
+   "client_ids": []
+  }
+ ]
+}

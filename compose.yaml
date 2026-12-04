@@ -1,12 +1,15 @@
-name: ai-banking-partner
+# docker compose 設定（筆電與伺服器共用）
+# 專案名固定 banking-agent-hackathon，避免跟伺服器上的 ballast / product-intel-radar 混在一起
+name: banking-agent-hackathon
 
 services:
   app:
     build: .
-    image: ai-banking-partner:latest
+    image: banking-agent-hackathon:latest
     env_file:
       - path: .env
-        required: false
+        required: false   # 沒有 .env 也能啟動（LLM_PROVIDER 沒填 = mock）
     ports:
-      - "127.0.0.1:${HOST_PORT:-3400}:3400"
+      # 只綁 127.0.0.1（架構鐵律 5）；port 可用 .env 的 HOST_PORT 改
+      - "127.0.0.1:${HOST_PORT:-3300}:3300"
     restart: unless-stopped

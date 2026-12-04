@@ -45,6 +45,11 @@ class LLMError(RuntimeError):
     """模型呼叫失敗（金鑰錯、憑證過期、網路斷）。訊息會顯示在畫面上，不能含金鑰。"""
 
 
+class EmbeddingUnsupported(LLMError):
+    """目前的 provider 沒有 embedding（anthropic、mock，或 bedrock 沒設 BEDROCK_EMBED_MODEL_ID）。
+    知識庫收到這個錯誤就只用 BM25＋代碼兩路召回（F-16）。"""
+
+
 class Provider(Protocol):
     name: str
     model: str

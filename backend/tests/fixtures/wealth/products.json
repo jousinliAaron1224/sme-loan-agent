@@ -1,0 +1,275 @@
+{
+ "note": "虛構示範資料，模擬資料不代表真實市場（測試用小型資料集）",
+ "items": [
+  {
+   "product_id": "WP-001",
+   "name": "示範台幣貨幣市場基金",
+   "type": "money_market",
+   "asset_class": "cash",
+   "region": "台灣",
+   "currency": "TWD",
+   "rr": 1,
+   "index_id": "TWD_MM",
+   "fees": {
+    "subscription_pct": 0,
+    "management_pct": 0.15,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 1,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP001"
+  },
+  {
+   "product_id": "WP-004",
+   "name": "示範全球投資等級債券基金",
+   "type": "bond_fund",
+   "asset_class": "bond",
+   "region": "全球",
+   "currency": "USD",
+   "rr": 2,
+   "index_id": "GL_IG",
+   "fees": {
+    "subscription_pct": 1.5,
+    "management_pct": 1.0,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "monthly",
+    "may_pay_from_capital": true
+   },
+   "liquidity": {
+    "redemption_days": 5,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP004"
+  },
+  {
+   "product_id": "WP-006",
+   "name": "示範台灣投資等級債券基金",
+   "type": "bond_fund",
+   "asset_class": "bond",
+   "region": "台灣",
+   "currency": "TWD",
+   "rr": 2,
+   "index_id": "GL_IG",
+   "fees": {
+    "subscription_pct": 1.0,
+    "management_pct": 0.6,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 4,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP006"
+  },
+  {
+   "product_id": "WP-009",
+   "name": "示範新興市場高收益債券基金（後收型）",
+   "type": "bond_fund",
+   "asset_class": "bond",
+   "region": "新興市場",
+   "currency": "USD",
+   "rr": 4,
+   "index_id": "EM_BOND",
+   "fees": {
+    "subscription_pct": 0,
+    "management_pct": 1.8,
+    "deferred_pct": 3.0
+   },
+   "distribution": {
+    "frequency": "monthly",
+    "may_pay_from_capital": true
+   },
+   "liquidity": {
+    "redemption_days": 5,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP009"
+  },
+  {
+   "product_id": "WP-010",
+   "name": "示範全球平衡基金",
+   "type": "balanced_fund",
+   "asset_class": "multi_asset",
+   "region": "全球",
+   "currency": "TWD",
+   "rr": 3,
+   "index_id": "GL_EQ",
+   "fees": {
+    "subscription_pct": 2.0,
+    "management_pct": 1.5,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 5,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP010"
+  },
+  {
+   "product_id": "WP-013",
+   "name": "示範全球股票基金",
+   "type": "equity_fund",
+   "asset_class": "equity",
+   "region": "全球",
+   "currency": "USD",
+   "rr": 4,
+   "index_id": "GL_EQ",
+   "fees": {
+    "subscription_pct": 3.0,
+    "management_pct": 1.5,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 5,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP013"
+  },
+  {
+   "product_id": "WP-014",
+   "name": "示範全球股票指數 ETF",
+   "type": "etf",
+   "asset_class": "equity",
+   "region": "全球",
+   "currency": "USD",
+   "rr": 4,
+   "index_id": "GL_EQ",
+   "fees": {
+    "subscription_pct": 0.1,
+    "management_pct": 0.2,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 3,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP014"
+  },
+  {
+   "product_id": "WP-019",
+   "name": "示範單一國家新興股票基金",
+   "type": "equity_fund",
+   "asset_class": "equity",
+   "region": "新興單一國家",
+   "currency": "USD",
+   "rr": 5,
+   "index_id": "EM_SINGLE",
+   "fees": {
+    "subscription_pct": 3.0,
+    "management_pct": 2.0,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 7,
+    "lockup_months": 0,
+    "maturity_months": 0,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP019"
+  },
+  {
+   "product_id": "WP-023",
+   "name": "示範五年期保本結構型商品",
+   "type": "structured_note",
+   "asset_class": "structured",
+   "region": "台灣",
+   "currency": "TWD",
+   "rr": 2,
+   "index_id": "TWD_MM",
+   "fees": {
+    "subscription_pct": 1.0,
+    "management_pct": 0,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 10,
+    "lockup_months": 60,
+    "maturity_months": 60,
+    "early_redemption_penalty_pct": 3.0
+   },
+   "principal_protected": true,
+   "doc_id": "KB-PROD-WP023"
+  },
+  {
+   "product_id": "WP-024",
+   "name": "示範美元定存（參考用）",
+   "type": "deposit_usd",
+   "asset_class": "deposit",
+   "region": "全球",
+   "currency": "USD",
+   "rr": null,
+   "index_id": "USD_MM",
+   "fees": {
+    "subscription_pct": 0,
+    "management_pct": 0,
+    "deferred_pct": 0
+   },
+   "distribution": {
+    "frequency": "none",
+    "may_pay_from_capital": false
+   },
+   "liquidity": {
+    "redemption_days": 0,
+    "lockup_months": 0,
+    "maturity_months": 12,
+    "early_redemption_penalty_pct": 0
+   },
+   "principal_protected": false,
+   "doc_id": "KB-PROD-WP024"
+  }
+ ]
+}

@@ -1,0 +1,321 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "case_id": "CR-001",
+   "customer_id": "B010",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 5000000,
+   "facility_type": "working_capital",
+   "purpose_code": "inventory_purchase",
+   "purpose_text": "購置原木與板材備料，因應年底與農曆年前訂單旺季（虛構）",
+   "tenor_months": 12,
+   "repayment": "按月付息、到期還本",
+   "secured": false,
+   "collateral_ids": [],
+   "guarantors": [
+    {
+     "name": "李欣怡（虛構）",
+     "relation": "負責人",
+     "id_no": "FAKE-ID-V0512432"
+    }
+   ],
+   "sme_guarantee_requested": true,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D07",
+    "D09",
+    "D10"
+   ],
+   "applied_on": "2026-11-20",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-002",
+   "customer_id": "B006",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 8000000,
+   "facility_type": "working_capital",
+   "purpose_code": "inventory_purchase",
+   "purpose_text": "支付契作農戶收購貨款與冷藏倉儲費用（虛構）",
+   "tenor_months": 12,
+   "repayment": "按月付息、到期還本",
+   "secured": false,
+   "collateral_ids": [],
+   "guarantors": [],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07"
+   ],
+   "applied_on": "2026-11-22",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-003",
+   "customer_id": "B002",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 3000000,
+   "facility_type": "working_capital",
+   "purpose_code": "payroll_and_operations",
+   "purpose_text": "支付門市人事與營運費用（虛構）",
+   "tenor_months": 12,
+   "repayment": "按月付息、到期還本",
+   "secured": false,
+   "collateral_ids": [],
+   "guarantors": [],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04"
+   ],
+   "applied_on": "2026-11-25",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-004",
+   "customer_id": "B001",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 13300000,
+   "facility_type": "capex",
+   "purpose_code": "equipment",
+   "purpose_text": "購置營業用設備（虛構）",
+   "tenor_months": 60,
+   "repayment": "按月本息平均攤還",
+   "secured": true,
+   "collateral_ids": [
+    "CL-B001-RE"
+   ],
+   "guarantors": [
+    {
+     "name": "吳欣怡（虛構）",
+     "relation": "負責人",
+     "id_no": "FAKE-ID-C3218835"
+    }
+   ],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D10"
+   ],
+   "applied_on": "2026-11-10",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-005",
+   "customer_id": "B003",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 1500000,
+   "facility_type": "working_capital",
+   "purpose_code": "payroll_and_operations",
+   "purpose_text": "支付人事與營運費用（虛構）",
+   "tenor_months": 12,
+   "repayment": "按月付息、到期還本",
+   "secured": true,
+   "collateral_ids": [
+    "CL-B003-EQ"
+   ],
+   "guarantors": [
+    {
+     "name": "郭柏翰（虛構）",
+     "relation": "負責人",
+     "id_no": "FAKE-ID-J2709310"
+    }
+   ],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D10"
+   ],
+   "applied_on": "2026-11-16",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-006",
+   "customer_id": "B004",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 2700000,
+   "facility_type": "capex",
+   "purpose_code": "equipment",
+   "purpose_text": "購置營業用設備（虛構）",
+   "tenor_months": 60,
+   "repayment": "按月本息平均攤還",
+   "secured": false,
+   "collateral_ids": [],
+   "guarantors": [],
+   "sme_guarantee_requested": true,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D07",
+    "D09"
+   ],
+   "applied_on": "2026-11-08",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-007",
+   "customer_id": "B005",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 14400000,
+   "facility_type": "capex",
+   "purpose_code": "equipment",
+   "purpose_text": "購置營業用設備（虛構）",
+   "tenor_months": 60,
+   "repayment": "按月本息平均攤還",
+   "secured": true,
+   "collateral_ids": [
+    "CL-B005-EQ"
+   ],
+   "guarantors": [],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07"
+   ],
+   "applied_on": "2026-11-23",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-008",
+   "customer_id": "B007",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 5000000,
+   "facility_type": "capex",
+   "purpose_code": "equipment",
+   "purpose_text": "購置營業用設備（虛構）",
+   "tenor_months": 60,
+   "repayment": "按月本息平均攤還",
+   "secured": false,
+   "collateral_ids": [],
+   "guarantors": [
+    {
+     "name": "劉承恩（虛構）",
+     "relation": "負責人",
+     "id_no": "FAKE-ID-G6489364"
+    }
+   ],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D07",
+    "D10"
+   ],
+   "applied_on": "2026-11-09",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-009",
+   "customer_id": "B008",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 6600000,
+   "facility_type": "capex",
+   "purpose_code": "equipment",
+   "purpose_text": "購置營業用設備（虛構）",
+   "tenor_months": 60,
+   "repayment": "按月本息平均攤還",
+   "secured": false,
+   "collateral_ids": [],
+   "guarantors": [
+    {
+     "name": "黃雅婷（虛構）",
+     "relation": "負責人",
+     "id_no": "FAKE-ID-N5447911"
+    }
+   ],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D07",
+    "D10"
+   ],
+   "applied_on": "2026-11-15",
+   "status": "draft"
+  },
+  {
+   "case_id": "CR-010",
+   "customer_id": "B009",
+   "rm_id": "RM01",
+   "rm_name": "陳經理（虛構）",
+   "requested_amount": 12100000,
+   "facility_type": "capex",
+   "purpose_code": "equipment",
+   "purpose_text": "購置營業用設備（虛構）",
+   "tenor_months": 60,
+   "repayment": "按月本息平均攤還",
+   "secured": true,
+   "collateral_ids": [
+    "CL-B009-RE"
+   ],
+   "guarantors": [
+    {
+     "name": "鄭雅琪（虛構）",
+     "relation": "負責人",
+     "id_no": "FAKE-ID-P4676517"
+    }
+   ],
+   "sme_guarantee_requested": false,
+   "documents_received": [
+    "D01",
+    "D02",
+    "D03",
+    "D04",
+    "D05",
+    "D06",
+    "D07",
+    "D10"
+   ],
+   "applied_on": "2026-11-18",
+   "status": "draft"
+  }
+ ]
+}
