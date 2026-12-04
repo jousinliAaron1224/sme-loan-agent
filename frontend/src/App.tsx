@@ -22,6 +22,7 @@ import CreditGuided from "./credit/guided";
 import ResearchGuided from "./research/guided";
 import ServiceQaGuided from "./service_qa/guided";
 import MarketingGuided from "./marketing/guided";
+import IntakePage from "./intake/IntakePage";
 import ComplianceGuided from "./compliance/guided";
 
 type WbRoute = "wealth" | "credit" | "retail";
@@ -119,6 +120,7 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
       {page === "kb" && <KbPage params={route.params} />}
       {page === "account" && <AccountPage />}
       {page === "admin_users" && <AdminUsersPage />}
+      {page === "intake" && <IntakePage />}
       {/* 後台引導式工作頁（README 第 23 節）：預設用引導式；網址加 ?classic=1 回到舊畫面；主管／審查部的覆核畫面照舊 */}
       {MOD_PAGES.map((m) => {
         if (!visited[m] && page !== m) return null;

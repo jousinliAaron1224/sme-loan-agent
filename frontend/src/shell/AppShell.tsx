@@ -7,7 +7,7 @@ import { UserMenu } from "../auth/UserMenu";
 import { href, ROUTES, type Route, type RouteName } from "../router";
 
 /** 導覽列的項目（沒權限的模組不顯示；首頁卡片才顯示灰色） */
-const NAV: RouteName[] = ["home", "wealth", "credit", "marketing", "compliance", "research", "service_qa", "kb", "admin_users"];
+const NAV: RouteName[] = ["home", "wealth", "credit", "intake", "marketing", "compliance", "research", "service_qa", "kb", "admin_users"];
 
 export function AppShell({ route, fill, flash, onCloseFlash, children }: {
   route: Route;
