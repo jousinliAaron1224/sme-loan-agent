@@ -12,8 +12,11 @@ from .const import CASE_ID, CID
 BANK, BRANCH = "華南銀行（示範）", "信義分行"
 
 
-def _form(title: str, blocks: list[dict], sign: list[str]) -> dict:
-    return clean({"bank": BANK, "branch": BRANCH, "title": title, "case_no": CASE_ID, "date": roc(DEMO_DATE), "blocks": blocks, "sign": sign})
+def _form(title: str, blocks: list[dict], sign: list[str], office: list[str] | None = None) -> dict:
+    out = {"bank": BANK, "branch": BRANCH, "title": title, "case_no": CASE_ID, "date": roc(DEMO_DATE), "blocks": blocks, "sign": sign}
+    if office:
+        out["office"] = office
+    return clean(out)
 
 
 def _f(rows, heading=""):
@@ -25,19 +28,47 @@ def _base(f: Facts, b: dict) -> list:
             ("設立年", f.m("co.founded")), ("資本額", f.m("co.capital")), ("行業", b["industry_label"]), ("員工", f.m("co.employees"))]
 
 
+FACILITY = {"working_capital": "週轉金貸款", "capex": "資本性支出貸款", "startup": "創業貸款", "green": "資本性支出貸款"}
+# 申請人聲明事項：格式參考國內銀行企業戶授信申請書常見的聲明條款（示範文字）
+DECLARE = [
+    "本申請書及檢附文件所載內容均屬真實，如有不實，願負法律責任。",
+    "同意貴行向財團法人金融聯合徵信中心查詢本公司、負責人及保證人之信用資料，並同意貴行將往來資料提供予該中心。",
+    "已收受並瞭解貴行依個人資料保護法所為之告知事項，同意貴行於授信業務之特定目的範圍內蒐集、處理及利用相關個人資料。",
+    "本公司負責人、主要股東與貴行無銀行法第 32 條、第 33 條所稱之利害關係；如有變更，將立即通知貴行。",
+    "本申請不代表貴行同意授信；授信額度、期間、利率及擔保條件，以貴行核定並簽訂契約者為準。",
+]
+
+
 def application(f: Facts) -> dict:
+    """授信申請書（企業戶）：申請人基本資料、申請授信內容、保證及擔保、財務概況、借款往來、聲明事項、簽章、本行填寫欄。"""
     eff, b = fx.effective(), store.borrower(CID)
     p = store.product(eff["product_code"])
+    c, months = p["code"], state.get()["tenor_months"] or eff["tenor_months"]
     use = f"{eff['purpose_text']}，申請 {f.m('in.amount')}，期間 {f.m('in.months')}。"
     pay = f"以{b['industry_label']}本業收入償還。"
     if "fin.2025.revenue" in f.d:
         y = store.financials(CID)[-1]["year"]
         pay += f"{y} 年營收 {f.m(f'fin.{y}.revenue')}（401 銷售額 {f.m(f'vat.{y}')}），淨利 {f.m(f'fin.{y}.net_income')}，利息保障倍數 {f.m('r.icr')}。"
-    return _form("授信申請書", [
-        _f(_base(f, b), "一、申請人"),
-        _f([("申請方案", f"{p['code']} {p['name']}"), ("申請金額", f.m("in.amount")), ("期間", f.m("in.months")), ("還款方式", "按月本息平均攤還"), ("資金用途", use), ("還款來源", pay)], "二、申請內容"),
-        _f([("保證人", "、".join(g["name"] for g in eff["guarantors"]) or "無"), ("信用保證", "申請送保" if eff.get("sme_guarantee_requested") else "無")], "三、保證"),
-    ], ["申請人（公司章）", "負責人", "日期"])
+    kind = ("短期" if months <= 12 else "中期" if months <= 84 else "長期") + FACILITY.get(p["purpose"][0], "週轉金貸款")
+    rate = f"機動計息，依本行核定（本方案年利率 {f.m(f'prd.{c}.rate_lo')}～{f.m(f'prd.{c}.rate_hi')}）" if f"prd.{c}.rate_lo" in f.d else "機動計息，依本行核定"
+    sme = f"申請移送信保基金保證，保證成數 {f.m(f'prd.{c}.ratio')}" if eff.get("sme_guarantee_requested") and p["sme_guarantee"]["ratio"] else "無"
+    cols = [x for x in store.collateral_of(CID) if x.get("collateral_id") in eff.get("collateral_ids", [])]
+    gs = eff["guarantors"]
+    blocks = [
+        _f([("公司名稱", b["name"]), ("統一編號", b["tax_id"]), ("負責人", b["responsible_person"]["name"]), ("身分證字號", b["responsible_person"]["id_no"]),
+            ("設立年", f.m("co.founded")), ("實收資本額", f.m("co.capital")), ("行業別", b["industry_label"]), ("員工人數", f.m("co.employees")),
+            ("主要股東", "、".join(s["name"] for s in b.get("shareholders", [])) or "—"), ("營業概況", b.get("history", "—"))], "一、申請人基本資料"),
+        _f([("授信種類", kind), ("申請方案", f"{c} {p['name']}"), ("申請金額", f.m("in.amount")), ("借款期間", f.m("in.months")),
+            ("動用方式", "一次撥貸"), ("還款方式", eff.get("repayment") or "按月本息平均攤還"), ("利率", rate), ("資金用途", use), ("還款來源", pay)], "二、申請授信內容"),
+        _f([("連帶保證人", "、".join(g["name"] for g in gs) or "無"), ("與申請人關係", "、".join(g["relation"] for g in gs) or "—"),
+            ("擔保品", "、".join(x.get("type", "擔保品") for x in cols) or "無（信用授信）"), ("信用保證", sme)], "三、保證及擔保"),
+    ]
+    yrs = [x["year"] for x in store.financials(CID) if f"fin.{x['year']}.revenue" in f.d]
+    if yrs:
+        blocks.append({"type": "table", "heading": "四、最近三年財務概況", "head": ["年度", "營業收入", "稅後淨利", "短期借款"],
+                       "rows": [[f"{y} 年", f.m(f"fin.{y}.revenue"), f.m(f"fin.{y}.net_income"), f.m(f"fin.{y}.short_term_debt")] for y in yrs]})
+    blocks.append({"type": "notes", "heading": f"{'五' if yrs else '四'}、申請人聲明事項", "items": DECLARE})
+    return _form("授信申請書", blocks, ["申請人（公司大小章）", "負責人", "連帶保證人", "日期"], ["收件日期", "經辦", "覆核", "主管"])
 
 
 def guarantee_form(f: Facts) -> dict:

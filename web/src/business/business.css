@@ -224,3 +224,7 @@
 .business-root .lc-docs { display: flex; flex-direction: column; gap: 6px; }
 .business-root .lc-doc { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
 .business-root .lc-doc.on { border-color: #a9c6e8; background: var(--pre); }
+
+/* 正式表單：申請人聲明事項（條列）、以下由本行填寫（虛線框開） */
+.business-root .sheet-notes { margin: 0; padding-left: 1.6em; line-height: 1.7; } .business-root .sheet-notes li { padding-left: 2px; }
+.business-root .sheet-office { margin-top: 18px; padding-top: 10px; border-top: 1px dashed #888; } .business-root .sheet-office h2 { font-size: 13px; color: #555; } .business-root .sheet-office .sign { margin-top: 4px; } .business-root .sheet-office td { height: 48px; }

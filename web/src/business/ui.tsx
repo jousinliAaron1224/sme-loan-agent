@@ -174,10 +174,12 @@ export function Sheet({ f }: { f: Form }) {
           {b.heading && <h2>{b.heading}</h2>}
           {b.type === "fields" ? <table className="ff"><tbody>{pairs(b.rows).map((r, j) => (
             <tr key={j}>{r.map(([k, v]) => <Fragment key={k}><th>{k}</th><td className="pre" colSpan={r.length === 1 ? 3 : 1}><Txt t={v} /></td></Fragment>)}</tr>))}</tbody></table>
+            : b.type === "notes" ? <ol className="sheet-notes">{b.items.map((x, j) => <li key={j}><Txt t={x} /></li>)}</ol>
             : <table className="ff grid"><thead><tr>{b.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{b.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k}><Txt t={c} /></td>)}</tr>)}</tbody></table>}
         </section>
       ))}
       <table className="ff sign"><tbody><tr>{f.sign.map((s) => <th key={s}>{s}</th>)}</tr><tr>{f.sign.map((s) => <td key={s} />)}</tr></tbody></table>
+      {f.office && <section className="sheet-office"><h2>以下由本行填寫</h2><table className="ff sign"><tbody><tr>{f.office.map((s) => <th key={s}>{s}</th>)}</tr><tr>{f.office.map((s) => <td key={s} />)}</tr></tbody></table></section>}
       <footer><span>{f.title}　{f.case_no}</span><span>AI 協助產生・行員覆核</span></footer>
     </article>
   );

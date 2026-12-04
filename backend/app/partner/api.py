@@ -227,7 +227,10 @@ def document(code: str):
 def sources():
     """憑證頁與欄位位置（不含欄位值），前端載一次。圖片在 /api/partner/source-images/{image}。"""
     from .evidence import manifest
-    return {k: {"title": d["title"], "code": d["doc_code"], "image": d["pages"][0]["image"], "ratio": round(d["pages"][0]["height"] / d["pages"][0]["width"], 4),
+    def ver(name: str) -> str:  # 圖片重新產生後網址跟著變，瀏覽器不會沿用舊圖（框的位置與圖對不上）
+        f = SOURCES_DIR / name
+        return f"{name}?v={int(f.stat().st_mtime)}" if f.is_file() else name
+    return {k: {"title": d["title"], "code": d["doc_code"], "image": ver(d["pages"][0]["image"]), "ratio": round(d["pages"][0]["height"] / d["pages"][0]["width"], 4),
                 "fields": {x["field"]: {"label": x["label"], "bbox": x["bbox"]} for x in d["pages"][0]["fields"]}} for k, d in manifest().items()}
 
 
@@ -237,7 +240,7 @@ def source_image(name: str):
     path = (SOURCES_DIR / name).resolve()
     if not re.fullmatch(r"[\w-][\w.-]*\.png", name) or path.parent != SOURCES_DIR.resolve() or not path.is_file():
         raise HTTPException(404, "查無此檔案")
-    return FileResponse(path, media_type="image/png")
+    return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-cache"})
 
 
 # ---------- 銀行端介面（之後和朋友的專案整合） ----------

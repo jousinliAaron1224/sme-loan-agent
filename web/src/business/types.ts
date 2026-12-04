@@ -29,5 +29,6 @@ export interface DocItem {
 }
 export type Block =
   | { type: "fields"; heading: string; rows: [string, string][] }
-  | { type: "table"; heading: string; head: string[]; rows: string[][] };
-export interface Form { bank: string; branch: string; title: string; case_no: string; date: string; blocks: Block[]; sign: string[] }
+  | { type: "table"; heading: string; head: string[]; rows: string[][] }
+  | { type: "notes"; heading: string; items: string[] };
+export interface Form { bank: string; branch: string; title: string; case_no: string; date: string; blocks: Block[]; sign: string[]; office?: string[] }
