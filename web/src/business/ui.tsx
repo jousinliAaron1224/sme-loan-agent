@@ -132,7 +132,20 @@ function ProductView({ code, close }: { code: string; close: () => void }) {
 }
 
 const STATUS = { received: "已備妥", missing: "待補", expired: "需更新" } as const;
-export const Status = ({ s }: { s: DocItem["status"] }) => <span className={`st ${s}`}>{STATUS[s]}</span>;
+// 文件狀態圖示：已備妥＝綠色打勾、待補＝白色空心圓、需更新＝紅色叉叉；文字放 aria-label／title（withText 時圖示旁加文字）
+const STATUS_ICON = {
+  received: <path d="M4.5 10.5l3.5 3.5 7.5-8" />,
+  missing: null,
+  expired: <path d="M6 6l8 8M14 6l-8 8" />,
+} as const;
+export const Status = ({ s, withText = false }: { s: DocItem["status"]; withText?: boolean }) => (
+  <span className="st-wrap">
+    <span className={`st ${s}`} role="img" aria-label={STATUS[s]} title={STATUS[s]}>
+      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{STATUS_ICON[s]}</svg>
+    </span>
+    {withText && <span className="st-text">{STATUS[s]}</span>}
+  </span>
+);
 
 function DocView({ code, close }: { code: string; close: () => void }) {
   const ui = useUi();
@@ -146,7 +159,7 @@ function DocView({ code, close }: { code: string; close: () => void }) {
       <h2>{displayName(d.plain_name)}</h2>
       <dl className="kv">
         <dt>說明</dt><dd>{displayText(d.desc)}</dd><dt>取得管道</dt><dd>{displayText(d.where)}</dd><dt>適用情形</dt><dd>{displayText(d.when)}</dd>
-        {d.item && <><dt>狀態</dt><dd><Status s={d.item.status} /></dd></>}
+        {d.item && <><dt>狀態</dt><dd><Status s={d.item.status} withText /></dd></>}
         
       </dl>
       <div className="row">
