@@ -303,6 +303,14 @@ def _span_of(code: str) -> str:
     return span(state.get()["docs"].get(code, {}).get("periods") or [])
 
 
+def pending_issues() -> list[str]:
+    """還沒處理（待補文件還沒上傳）的待確認項目 key；全部處理完才能進入送出申請。"""
+    s = state.get()
+    if not s["consent"]:
+        return []
+    return [i["key"] for i in present.issues(fx.build()) if i["key"] not in s["extra_docs"]]
+
+
 def load_extra(key: str) -> None:
     """初步徵信評估的待補文件。"""
     s = state.get()
