@@ -21,7 +21,9 @@ export function GoalStep({
 }) {
   const g = campaign.goal;
   const [form, setForm] = useState(g);
-  useEffect(() => setForm(campaign.goal), [campaign.campaign_id, campaign.goal]);
+  useEffect(() => {
+    setForm(campaign.goal);
+  }, [campaign.campaign_id, campaign.goal]);
   const opts = products.some((p) => p.product_id === g.product_id) || !g.product_id
     ? products
     : [{ product_id: g.product_id, name: g.product_name, rr: g.product_rr, type: "" }, ...products];

@@ -42,7 +42,9 @@ export function CopyStep({
 }) {
   const copy: MkCopy | undefined = campaign.copies.find((c) => c.channel === tab);
   const [text, setText] = useState(copy?.text ?? "");
-  useEffect(() => setText(copy?.text ?? ""), [copy?.text, copy?.version, tab, campaign.campaign_id]);
+  useEffect(() => {
+    setText(copy?.text ?? "");
+  }, [copy?.text, copy?.version, tab, campaign.campaign_id]);
   const dirty = text !== (copy?.text ?? "");
   const len = text.length;
 

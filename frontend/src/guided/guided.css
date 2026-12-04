@@ -19,7 +19,8 @@
 
 /* 清單（兩層目錄） */
 .g-list { background: #fff; border-right: 1px solid var(--line); padding: 10px 0; }
-.g-group-h { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; padding: 6px 14px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: left; }
+.g-group-h { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 44px; border: 0; background: none; padding: 6px 14px; font-weight: 600; color: var(--muted); cursor: pointer; text-align: left; }  /* F-323：整列可點、至少 44px */
+.g-group-h:hover { background: var(--brand-tint); }
 .g-group-h i { font-style: normal; width: 12px; } .g-group-h em { font-style: normal; font-weight: 400; margin-left: auto; font-size: 12px; }
 .g-item { display: flex; flex-direction: column; align-items: flex-start; width: 100%; border: 0; background: none; padding: 7px 14px 7px 32px; cursor: pointer; text-align: left; }
 .g-item span { font-size: 12px; color: var(--muted); } .g-item:hover { background: var(--brand-tint); }

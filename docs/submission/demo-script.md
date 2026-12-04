@@ -13,6 +13,11 @@
 
 **任一項不過**：把 `.env` 改成 `LLM_PROVIDER=mock`、`CLOUD_MODE=mock`，`docker compose up -d` 重啟後用 mock 錄（劇本固定、離線也跑得完），不要在錄影前排查 AWS。
 
+4. **現場 Demo 前先重拿一次 Workshop 憑證**：不管有沒有過期，都請 Brian 到 Workshop 頁面重拿三行覆蓋 `.env`，再 `docker compose up -d` 重啟（AWS 實機串接第二份）。
+5. **21:00 之後 AWS 不能用**（Workshop 環境關閉、資源全部清除）：`.env` 改 `LLM_PROVIDER=mock`、`CLOUD_MODE=mock` 再重啟。
+
+用 Bedrock（Opus 5.5）錄時：慢不算失敗，後台流程 B 王建民實測約 122 秒、流程 A CR-001 約 182 秒，影片剪掉等待即可；真模型的 CR-001 建議額度是 300 萬（mock 劇本是 350 萬），旁白照畫面上的數字講（README 12.9.4）。
+
 **畫面準備**
 
 1. `docker compose up --build -d` → 開 http://localhost:3300/staff/（後台；官網在 http://localhost:3300/），瀏覽器縮放 100%，關掉通知。

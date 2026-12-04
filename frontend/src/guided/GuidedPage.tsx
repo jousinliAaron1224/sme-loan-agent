@@ -2,6 +2,7 @@
 // 對話型（5.1）：清單 240px｜對話 360px｜工作頁；文件型（5.2）：清單｜文件本體（模組自己的元件）｜步驟 400px＋「問 AI」抽屜。
 // 版面與互動參考 web/src/business/CustomerApp.tsx（不 import web/，鐵律 31）。
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useAuth } from "../auth/AuthContext";
 import { navigate } from "../router";
 import { ChatColumn } from "./ChatColumn";
 import { getGuided, sendChat, sendEvent } from "./guidedApi";
@@ -31,7 +32,26 @@ export interface GuidedConfig {
 export function GuidedPage({ config, subjectId }: { config: GuidedConfig; subjectId?: string }) {
   const { module, layout } = config;
   const [groups, setGroups] = useState<ListGroup[]>([]);
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  // F-323：分組預設收起；只展開目前選的那一筆所在的組；手動展開／收起存 sessionStorage（key 帶模組與 user_id），登出清掉
+  const { me } = useAuth();
+  const openKey = `g-list-open:${module}:${me?.user_id ?? ""}`;
+  const [open, setOpen] = useState<Record<string, boolean>>(() => {
+    try {
+      return JSON.parse(window.sessionStorage.getItem(openKey) || "{}") as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  });
+  const toggleGroup = (label: string) =>
+    setOpen((o) => {
+      const next = { ...o, [label]: !o[label] };
+      try {
+        window.sessionStorage.setItem(openKey, JSON.stringify(next));
+      } catch {
+        /* 略過 */
+      }
+      return next;
+    });
   const [id, setId] = useState(subjectId || config.defaultId);
   const [state, setState] = useState<GuidedState | null>(null);
   const [progress, setProgress] = useState<ProgressNode[]>([]);
@@ -58,6 +78,12 @@ export function GuidedPage({ config, subjectId }: { config: GuidedConfig; subjec
   useEffect(() => {
     if (subjectId && subjectId !== idRef.current) setId(subjectId);
   }, [subjectId]);
+  // 網址帶了選取（#/wealth?customer=W004）→ 那一筆所在的分組自動展開（沒選時全部照預設收起）
+  useEffect(() => {
+    if (!subjectId) return;
+    const g = groups.find((x) => x.items.some((it) => it.id === subjectId));
+    if (g) setOpen((o) => (o[g.label] ? o : { ...o, [g.label]: true }));
+  }, [subjectId, groups]);
 
   const onStream = (e: GuidedStreamEvent) => {
     if (e.type === "progress") setProgress(e.progress.map((n) => ({ ...n })));
@@ -99,12 +125,12 @@ export function GuidedPage({ config, subjectId }: { config: GuidedConfig; subjec
     <nav className="g-list" aria-label="清單">
       {groups.filter((g) => g.items.length).map((g) => (
         <div key={g.label} className="g-group">
-          <button type="button" className="g-group-h" onClick={() => setClosed((c) => ({ ...c, [g.label]: !c[g.label] }))}>
-            <i>{closed[g.label] ? "▸" : "▾"}</i>
+          <button type="button" className="g-group-h" aria-expanded={!!open[g.label]} onClick={() => toggleGroup(g.label)}>
+            <i>{open[g.label] ? "▾" : "▸"}</i>
             {g.label}
             <em>{g.items.length}</em>
           </button>
-          {!closed[g.label] &&
+          {open[g.label] &&
             g.items.map((it) => (
               <button key={it.id} type="button" className={`g-item${it.id === id ? " on" : ""}`} disabled={busy} onClick={() => select(it.id)}>
                 <b>{it.title}</b>

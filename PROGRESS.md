@@ -40,6 +40,40 @@
 
 ## 紀錄（新到舊）
 
+### 2026-12-04 UI／UX 調整第四份（F-321～F-325）
+
+- 變更文件：[docs/changes/README變更_20261204_UIUX調整_第四份.md](docs/changes/README變更_20261204_UIUX調整_第四份.md)；計畫 [docs/plan-uiux.md](docs/plan-uiux.md)「第四份」；README 第 2 節 F-321～F-325、第 4 節編號總表、第 5 節 T-HN-203～207 與手動驗收、第 7、8 節、21.10～21.12（21.7 後台部分由 21.10 取代）、22.2.2（F-325）、23.1.1（清單預設收起）。
+- F-325 是 Brian 口頭交代、併入第四份：官網小幫手開場兩句合在同一個泡泡，下面先身分選項（個人／公司・商家／我也不確定）、再主題選項；點選後流程不變。F-325 在文件裡沒被用過（程式註解 `web/src/other/` 已用 F-325 指同一件事），所以就用 F-325；之後零星 UI 修正從 F-326、T-HN-216 起。
+- **完成**：F-324 白畫面真正原因是 `frontend/src/guided/ChatColumn.tsx` 的 `useEffect(() => end.current?.scrollIntoView(...))` 箭頭函式直接回傳值——新版 Chrome 的 `scrollIntoView` 回傳 Promise，React 卸載時把它當清除函式呼叫而丟 `TypeError`，後台沒有錯誤邊界就整個 App 卸載（後端沒動）；同寫法另 5 處一起改大括號，新增 `shell/ErrorBoundary.tsx`（main.tsx 最外層＋每頁一層，導覽列在邊界外），換檢視身分時工作台重建、選單會關。F-321 導覽列 80px、logo 中英文間 4px、項目間距 28px（1600／1440／1340px 以下逐級縮）。F-322 導覽項目左緣＝max(logo 右緣＋48px, 內容區左緣)，內容區 `--content-max:1360px`、`--content-pad:48px`；**1876px 以上才真正對齊卡片**，1440px 時卡片左緣 88px、導覽 306px（要對齊卡片得縮到 900px 寬、變兩排，取捨不硬改；T-HN-204 只在寬螢幕驗）。F-323 `GuidedPage` 清單分組預設收起、只展開網址選的那筆所在組，狀態存 sessionStorage（登出清掉）；企業端收件是單層清單、`?classic=1` 不改。F-325 在前端 `web/src/other/GuideChat.tsx` 合成一個泡泡（個人頁、企業頁抽屜同樣），後端不動。測試 T-HN-203～207（`backend/tests/test_uiux_fourth.py`）；T-HN-187 後台改 80px。
+- 編號總表（第四份第 1 點）已套用到 README、PROGRESS、ARCHITECTURE、`docs/plan-*.md`；對照見「整合時的判斷」。
+
+### 2026-12-04 AWS 實機串接第二份：us-west-2＋Opus 5.5、實機 A～G 結果
+
+- 變更文件：[docs/changes/README變更_20261204_AWS實機串接_第二份.md](docs/changes/README變更_20261204_AWS實機串接_第二份.md)；計畫 [docs/plan-aws-live.md](docs/plan-aws-live.md)「第二份」；README 12.9（改掉的規定表、12.9.1、12.9.2、12.9.3、12.9.4）、12.7、第 6～8 節；`docs/aws-setup.md` 第 2、3、8、9 節；`docs/submission/demo-script.md` 錄影前檢查加兩行。
+- 設定（Brian 14:50～15:05）：Workshop Accessible Regions 是 us-east-1、us-west-2，用 **us-west-2**；模型 **Claude Opus 5.5**，`BEDROCK_MODEL_ID=us.anthropic.claude-opus-5-5`（基礎 ID 加 `us.` 地理路由前綴的推論，冒煙測試已通過）；筆電 `.env` 有 `GUIDE_LLM_PROVIDER=mock`，還沒加 `CLOUD_MODE`、`S3_BUCKET`、Guardrail 兩項。伺服器維持 mock、不放憑證（鐵律 37）。
+- 改掉的規定：不選 Sonnet（Brian 決定品質優先、不要自己換）；慢不算失敗，只有出錯或步數用完才算；拿掉 15:30／16:00 時間盒，唯一硬限制是 Workshop 環境 21:00 關閉；`BEDROCK_MAX_TOKENS` 是全域的，設 1024 後要再跑流程 B 看有沒有被截斷；現場 Demo 前不管有沒有過期都重拿一次憑證。
+- 實機結果（本機 docker，`LLM_PROVIDER=bedrock`，us-west-2，`us.anthropic.claude-opus-5-5`）：
+
+| 實機 | 結果 | 耗時 | 呼叫次數 | 備註 |
+|---|---|---|---|---|
+| A 環境檢查（`aws_check.py`） | 通過 | — | — | 第一次：憑證、Bedrock、Transcribe、Comprehend 可用，S3、Guardrails 未設定；實機 D 後再跑：六項全部可用 |
+| F-41 冒煙測試（`llm_smoke.py`） | 通過 | 3.2 s／1.4 s／1.6 s | 3 次模型呼叫 | 模型 ID 推論成立 |
+| E 企業端：企業貸款 | 通過，一項待改進 | 三輪 6.1 s／5.1 s／6.0 s | — | 「擔保品是什麼？」回「查不到」並提供預約回電，沒有給定義（預期只回答＋高亮）；記為待改進，不改程式 |
+| E 企業端：企業開戶 | 通過 | 2.1 s／3.7 s | — | 正常 |
+| E 企業端：薪資轉帳 | 通過 | 4.3 s／7.5 s | — | 正常 |
+| E 後台：流程 B 王建民 | 通過（慢不算失敗） | 122 s | 工具呼叫 31 次 | 0 BLOCK、1 WARN（R-W09）；影片剪掉等待 |
+| E 後台：流程 A CR-001 | 通過（慢不算失敗） | 182 s | 工具呼叫 39 次 | 0 BLOCK；AI 審查員 4 題（2 題高）；建議額度 NT$3,000,000（mock 劇本 350 萬） |
+| E 官網小幫手（F-45） | 進行中 | | | `GUIDE_LLM_PROVIDER` 已清空，實測中 |
+| F 憑證失效退回 mock | 進行中 | | | |
+| D S3＋Guardrails | 通過 | `apply_guardrail` 每句 0.7～1.0 s | — | `aws_setup.py` 在 us-west-2 建好私有 bucket（`banking-agent-hackathon-<帳號後 6 碼>-<隨機 4 碼>`，封鎖公開存取、SSE-S3、1 天刪除）＋Guardrail（版本 1）；Brian 加了 `S3_BUCKET`、Guardrail 兩項、`CLOUD_MODE=aws`，並清空 `GUIDE_LLM_PROVIDER`；重啟後 `aws_check` 六項全部可用。拒絕主題「保證一定會回本」（OUTPUT）→ INTERVENED；注入（INPUT）→ PROMPT_ATTACK HIGH＋MISCONDUCT HIGH；假身分證／帳號 OUTPUT → `{TW_NATIONAL_ID}`／`{TW_BANK_ACCOUNT}`，INPUT 回 NONE 由本地 `mask_pii` 補；電話不在政策內。F-47 不用做 |
+| E 後台：流程 B 王建民第 2 次（Guardrails aws） | 通過 | 122 s | 工具呼叫 31 次 | 兩輪合規 0 BLOCK、Guardrails 兩輪 NONE；Opus 第一版沒寫「一定會回本」，所以沒觸發 GR-OUTPUT（照實記） |
+| B 看圖（對帳單） | 進行中 | 第一次 69 s | `extract_document` 1 次 | 有跳出核對卡；逐筆比對進行中 |
+| C Transcribe | 跳過 | | | `data/demo/meeting_wang.m4a` 不存在，維持 fixture |
+| G Comprehend 情緒 | 跳過 | | | 沒有錄音檔 → 沒有逐字稿；Comprehend 只確認 `aws_check` 可呼叫 |
+
+- ARCHITECTURE：`bedrock_provider.py` 改成已實測；第 5 節 Comprehend、Transcribe 寫「憑證可呼叫（aws_check）」，S3、Guardrails 寫實機 D 的結果。
+- 待決定：Guardrails 個資政策要不要加手機號碼 regex。
+
 ### 2026-12-04 README 整合：今天下午的變更文件（W3）
 
 - 把 UI／UX 調整一～三份、AI 小幫手、後台引導式工作頁、企業端收件（交接）、AWS 實機串接（第 1～4、7、8 節）整合進 README：第 0 節加「今天下午的改版」與 AWS 現況；第 2 節加 F-240～F-259、F-260～F-276、F-280～F-297、F-320、F-330～F-336（交接）、AWS F-41～F-47，並在 F-81、F-83、F-86～F-88、F-90、F-92、F-93、F-96、F-222、F-225、F-231 標 12/4 的改動；第 4 節加鐵律 32、34～38（33 空號）；第 5 節加 T-HN-140～236 與各份手動驗收；第 6～8 節加 M13～M18、明確不做、待決定（4 項舊待決定標「已決定」）；新增 12.9 實機串接（實測結果留給主代理補）、20.6 企業端標題列、20.7 企業端收件、第 21 節 UI／UX 規範、第 22 節 AI 小幫手、第 23 節引導式工作頁。
@@ -47,8 +81,9 @@
 
 ### 2026-12-04 AWS 實機串接（F-41～F-47、實機 A～F）
 
-- 變更文件：[docs/changes/README變更_20261204_AWS實機串接.md](docs/changes/README變更_20261204_AWS實機串接.md)；計畫 [docs/plan-aws-live.md](docs/plan-aws-live.md)；README 12.9、鐵律 38、T-HN-210～215。
-- 進行中：F-42／F-43（provider 穩定性、`BEDROCK_MAX_TOKENS`）、F-41／F-46（冒煙腳本、demo 前檢查）由子代理做；實機 A～F 由主代理在筆電跑，結果表（項目、結果、耗時、模型呼叫次數、備註）之後補在這裡與 README 12.9.4。伺服器維持 mock。
+- 變更文件：[docs/changes/README變更_20261204_AWS實機串接.md](docs/changes/README變更_20261204_AWS實機串接.md)；計畫 [docs/plan-aws-live.md](docs/plan-aws-live.md)；README 12.9、鐵律 37（先前寫 38，照 UI／UX 第四份總表改）、T-HN-210～215。
+- 完成：F-42／F-43（provider 合併同角色訊息、丟空 text、system 空時不送、暫時性錯誤重試 2 次、`BEDROCK_MAX_TOKENS`；T-HN-210～213）`d1ff5e6`（合併 `0d7b040`）；F-41／F-46（`scripts/llm_smoke.py`、`docs/submission/demo-script.md` 錄影前三項檢查）`7aadcf6`。
+- 實機 A～G 的結果見上面「AWS 實機串接第二份」與 README 12.9.4。伺服器維持 mock。
 
 ### 2026-12-04 交接：企業端送件進後台（F-330～F-336）
 
@@ -65,7 +100,7 @@
 
 ### 2026-12-04 官網「其他」與 AI 小幫手（F-260～F-276）
 
-- 變更文件：[docs/changes/README變更_20261204_其他與AI小幫手.md](docs/changes/README變更_20261204_其他與AI小幫手.md)；計畫 [docs/plan-guide-agent.md](docs/plan-guide-agent.md)；README 第 22 節、鐵律 36、37、T-HN-190～200。
+- 變更文件：[docs/changes/README變更_20261204_其他與AI小幫手.md](docs/changes/README變更_20261204_其他與AI小幫手.md)；計畫 [docs/plan-guide-agent.md](docs/plan-guide-agent.md)；README 第 22 節、鐵律 33、36（第四份總表；先前寫 36、37）、T-HN-190～200。
 - 結果：後端 `backend/app/guide/`（遮罩、緊急規則不經模型、FAQ、紅線、用量上限、留言單）、`/api/public/guide/*`、後台留言 API `/api/guide/handoffs`、mock 劇本 `mock_guide.py`、`data/public/` 三個資料檔；官網首頁三張卡、`#/other` 對話視窗、推薦卡、緊急卡、留言單、需求摘要條、個人／企業頁浮動按鈕（F-275）。Dockerfile 補 `COPY data/public`（伺服器上目錄 500 的原因）。
 - 沒做：F-274 後台留言頁 `#/guide-inbox` 只做了 API，畫面沒做；F-276（P2）。T-HN-190（首頁三張卡，Playwright）沒有自動化，測試是 T-HN-191～200。
 - 待協調：浮動按鈕會蓋住企業端工作頁右下角的「檢視表單」「下一步」（企業端紀錄已記）。
@@ -75,7 +110,7 @@
 - F-255 登入頁拿掉標語；F-256 首頁拿掉問候（F-96 停用）；F-257 後台與官網導覽列 72px、導覽字 17px、項目左右各多 4px（`--site-nav-h` 60→72，小幫手頁與企業端高度跟著變數走）；F-259 使用者選單〔個人帳戶、修改密碼〕〔帳號管理（管理員）、前往官方網站〕〔管理員工具〕〔登出〕，拿掉「其他示範 › 流程 R」（`#/retail` 保留）；F-320 企業端標題列拿掉「示範資料」。
 - F-258：token 一般 7 天、記住我 30 天；`scripts/deploy.sh` 在 `git pull` 後、重建前檢查 `.env`，沒有 `AUTH_SECRET` 就補一組（不輸出值）。前端 `authFetch` 本來就只有 401 才清 token（500／網路錯誤不清），不用改。
 - 4.6 小幫手重複提問：已修（原因見「整合時的判斷」）。
-- 測試：T-HN-185～189、202（`test_uiux_third.py`，原始碼靜態檢查＋T-HN-188 後端在 `test_auth_login.py`）、T-HN-201（`test_guide.py`）。小幫手測試 T-HN-161～170 → 191～200、程式註解鐵律 32／33／34 → 36、37（照第三份第 1 點總表）。
+- 測試：T-HN-185～189、202（`test_uiux_third.py`，原始碼靜態檢查＋T-HN-188 後端在 `test_auth_login.py`）、T-HN-201（`test_guide.py`）。小幫手測試 T-HN-161～170 → 191～200、程式註解鐵律 32／33／34 → 36、37（照第三份第 1 點總表；第四份總表再改成 33、36，見「整合時的判斷」）。
 - 待做（主代理）：README 整合、伺服器部署後確認 `AUTH_SECRET` 已填、手動驗收（1280／375px、部署前後同 token、小幫手三個分流選項）。
 
 - README 已整合（第 21.1、21.2 修訂、21.7～21.9、20.6、22.6；W3）。
@@ -340,16 +375,25 @@
 | 2026-12-04 | 第三份 F-258：伺服器「登入已過期」的原因 | 從 repo 查：`compose.yaml` 沒有 volume，`data/runtime/` 跟著容器走；伺服器 `.env` 沒填 `AUTH_SECRET` 時，每次 `deploy.sh`（`up --build`）重建容器就產生新的 `auth_secret`，所有舊 token 簽章對不上 → 401 → 前端顯示「登入已過期」。修正：`deploy.sh` 自動補 `AUTH_SECRET`＋期限拉長；`data/runtime/` 掛 volume 仍待決定 | 推論，沒有登入伺服器實測（子代理不 ssh） |
 | 2026-12-04 | 第三份 4.6：選「個人」後又問分流題 | 原因兩個：(1) 官網開場的分流題是前端靜態文字，不在後端對話紀錄裡，mock 劇本看不到「上一題」，把「個人」當成新需求又問一次分流題；(2) 後端 `ask_choice` 會先用 `text_delta` 串流題目、`choices` 事件也帶 `question`，前端兩個都畫，同一題出現兩次。修正：mock 把分流選項文字本身當作回答；前端題目已經串流出來就不再畫；後端 `Conversation.asked` 同一題第二次回錯誤給模型 | 程式檢查同一題只出現一次（T-HN-201） |
 | 2026-12-04 | 第三份第 1 點編號總表：小幫手實作用的 T-HN-161～170、程式註解混用鐵律 32／33／34 | 測試改 T-HN-191～200（161→191…170→200）；註解「只推薦目錄／只讀 data/public」→ 鐵律 36、「遮罩／log 不記原文」→ 鐵律 37；T-HN-199 題數上限測試改成每題文字不同（同一題會被 T-HN-201 擋） | 總表為準 |
-| 2026-12-04 | 今天幾份變更文件各自取號、撞號（鐵律 32～35、T-HN-144～170） | 一律照 UI／UX 第三份第 1 點的總表：UIUX 一 F-240～249／鐵律 32／T-HN-140～149；UIUX 二 F-250～254／T-HN-180～184；UIUX 三 F-255～259、F-320／T-HN-185～189、201、202；引導式工作頁 F-280～319／鐵律 34～35／T-HN-155～163；小幫手 F-260～279／鐵律 36、37／T-HN-190～200。鐵律 33 空號 | 總表為準；README 已照這張寫 |
+| 2026-12-04 | 今天幾份變更文件各自取號、撞號（鐵律 32～35、T-HN-144～170） | 一律照 UI／UX 第三份第 1 點的總表：UIUX 一 F-240～249／鐵律 32／T-HN-140～149；UIUX 二 F-250～254／T-HN-180～184；UIUX 三 F-255～259、F-320／T-HN-185～189、201、202；引導式工作頁 F-280～319／鐵律 34～35／T-HN-155～163；小幫手 F-260～279／鐵律 36、37／T-HN-190～200。鐵律 33 空號 | 總表為準；README 已照這張寫。**已被第四份總表取代**（見本表最後幾列） |
 | 2026-12-04 | 小幫手測試編號改過三次 | 變更文件 T-HN-144～154 → 第二份改 160～170（實作時用 161～170）→ 總表定為 **190～200**（144→190…154→200）；程式現在是 191～200（190 是 Playwright 首頁三張卡，沒自動化） | 144～149 跟 UIUX 一撞、160～163 跟引導式撞 |
 | 2026-12-04 | 引導式工作頁測試編號 | 變更文件寫 T-HN-155 起；plan-uiux 一度改成 190 起、行銷與客服子代理用過 210～214、220～224；最後照總表回到 **155～163**（每個模組各一組，檔名區分），210 起讓給 AWS、230 起給企業端收件 | 總表為準 |
-| 2026-12-04 | 鐵律對照 | 小幫手變更文件 32、33 → 第二份改 33、34 → 總表 **36、37**；引導式變更文件 34、35 → plan 一度順延成 35、36 → 總表 **34、35**；**AWS 變更文件寫 37，但 37 已是小幫手（程式註解已用），順延成 38** | 已用的編號不改（CLAUDE.md 第 4 條）。待辦：`backend/app/guided/*`、`frontend/src/guided/*` 等註解仍寫「鐵律 35（變更文件寫 34）／36（寫 35）」，應改成 34／35；`docs/plan-aws-live.md` 的鐵律 37 應為 38（程式與計畫本次沒改） |
+| 2026-12-04 | 鐵律對照 | 小幫手變更文件 32、33 → 第二份改 33、34 → 總表 **36、37**；引導式變更文件 34、35 → plan 一度順延成 35、36 → 總表 **34、35**；**AWS 變更文件寫 37，但 37 已是小幫手（程式註解已用），順延成 38** | 已用的編號不改（CLAUDE.md 第 4 條）。待辦：`backend/app/guided/*`、`frontend/src/guided/*` 等註解仍寫「鐵律 35（變更文件寫 34）／36（寫 35）」，應改成 34／35；`docs/plan-aws-live.md` 的鐵律 37 應為 38（程式與計畫本次沒改）。**已被第四份總表取代**：AWS 回到 37、小幫手改 33、36 |
 | 2026-12-04 | 企業端收件沒有功能編號 | 取新區段 F-330～F-339（用到 F-336），README 標「交接」；測試沿用實作的 T-HN-230～236 | F-320 起保留給零星 UI 修正 |
 | 2026-12-04 | 組員企業端指引也有 F-40～F-42（數字點回出處、進度軸、工作頁步驟） | 那是組員指引自己的編號，跟 README 第 2 節 AWS 的 F-40～F-47 不同；README 不收組員指引的 F 編號 | 避免混淆 |
 | 2026-12-04 | 引導式工作頁的 AI 文字 | 目前一律是固定劇本，經 `backend/app/guided/texts.py` 取用、不經模型（不論 `LLM_PROVIDER`）；README 第 23 節開頭寫明 | demo 穩定；AWS 變更文件也列為「明確不做」 |
 | 2026-12-04 | F-254 行員姓名拿掉「（虛構）」的範圍 | 除了 `data/auth/demo_accounts.json`、`data/credit/cases.json`、`scripts/generate_credit_data.py`，**也改了組員的 `data/partner/credit/cases.json`**（RM 姓名） | 首頁、報告、企業端顯示的經辦人姓名一致 |
 | 2026-12-04 | 伺服器 `AUTH_SECRET` | 已固定（`deploy.sh` 沒填時補一組、不輸出值）；**固定後大家要重新登入一次**，之後部署不再被登出 | 第三份 F-258 |
 | 2026-12-04 | CR-001「修正後只剩 WARN」但變更文件沒指定是哪條 WARN | 讓 CR-001 的負責人近 12 個月有 1 次延遲繳款（已結清）→ R-C10 WARN；額度 350 萬對上限約 320 萬是 109%，不觸發 R-C08 | 劇本要有「BLOCK → 修正 → 只剩 WARN → 寫說明」，跟流程 B 一致 |
+| 2026-12-04 | UI／UX 第四份第 1 點的編號總表（取代第二、三份） | 小幫手鐵律 36 → **33**（只導覽、不辦事）、37 → **36**（先遮罩再處理）；AWS 鐵律 38 → **37**；README 鐵律 38 改成空號。小幫手測試 T-HN-190～200、引導式鐵律 34～35／T-HN-155～163、AWS T-HN-210～215 不變；UIUX 四 F-321～F-324／T-HN-203～207。改過的地方：README 第 0 節摘要、F-262、F-269、F-273（原本誤寫「T-HN-190～154」）、T-HN-163（「T-HN-001～154」改成「T-HN-001～149、T-HN-190～200」）、第 4 節鐵律 33～38 與新增總表、第 7、8 節、12.9、22 節開頭、22.3、22.3.4；ARCHITECTURE `backend/app/guide/`（33～34 → 33、36）、`backend/app/guided/`（35～36 → 34～35）、`docs/changes/` 三列；`docs/plan-aws-live.md`（38 → 37）、`plan-uiux.md`、`plan-guide-agent.md`、`plan-guided-staff.md`（加註最後編號） | 第四份第 1 點：以總表為準。小幫手程式註解已由改程式的子代理改成 33、36；引導式少數註解還是舊號（見「程式待辦」） |
+| 2026-12-04 | AWS 第二份內文寫「鐵律 38」 | 照 UI／UX 第四份總表寫 **37** | 兩份同一天，總表明確說 AWS 是 37 |
+| 2026-12-04 | AWS 第二份的實機代號 vs. 實際回報 | 照變更文件：實機 A＝`aws_check.py` 環境檢查；後台流程 B 王建民、流程 A CR-001 是**實機 E** 第 3 點（Bedrock 主線），不是實機 A | 變更文件第 4.1、4.3 節 |
+| 2026-12-04 | 實機 D 流程 B 第 2 次沒觸發 `GR-OUTPUT` | 照實記「沒觸發」，不改劇本也不改驗收：Opus 第一版本來就沒寫「一定會回本」；Guardrails 的攔截能力由直接呼叫 `apply_guardrail` 的拒絕主題測試證明；mock 劇本照樣會觸發（demo 用 mock 錄這段可展示） | 變更文件 4.5 第 5 點預期會被標，但那句是 mock 劇本故意加的 |
+| 2026-12-04 | 流程 B 122 秒、流程 A 182 秒 | 記「通過，慢不算失敗」，照常記耗時、影片剪掉等待；不改成 mock 錄 | AWS 第二份第 3 節改掉了「超過 90 秒就用 mock」 |
+| 2026-12-04 | Opus 5.5 跑 CR-001 的建議額度是 NT$3,000,000，mock 劇本（與 demo 腳本旁白）是 350 萬 | 不改劇本；README 12.9.4 與 demo 腳本註明用 Bedrock 錄時旁白照畫面數字講 | 真模型自己決定額度；數字仍由程式試算、規則檢查通過 |
+| 2026-12-04 | 實機 C 的錄音檔：README 第 8 節舊的預設是「音檔也 commit」 | 照 AWS 第二份改成**待決定、決定前不 commit**；ARCHITECTURE 暫存表列一行 `data/demo/meeting_wang.m4a`（目前不存在） | 第二份第 4.7 節 |
+| 2026-12-04 | UI／UX 第四份的 README 位置寫「21.10～21.12（21.7 導覽列改寫）」 | 21.7 保留（官網 72px 照舊），加註後台由 21.10 取代；21.10＝導覽列再調整（F-321、F-322）、21.11＝清單收合（F-323）、21.12＝白畫面（F-324）；第四份寫的「引導式工作頁 5.1」是 README 23.1.1 | 第四份只改後台 `frontend/`，官網導覽列不動 |
+| 2026-12-04 | F-325 編號 | 文件沒用過；程式註解（`web/src/other/GuideChat.tsx`、`other.css`）已用 F-325 指同一件事，就用 F-325；之後從 F-326、T-HN-216 起（第四份原本寫「F-325 起」） | 不改已在用的編號 |
 
 ## 待辦
 
@@ -357,7 +401,7 @@
 
 1. ~~題目~~：已定為「理專 AI 工作台：財管建議書 Agent」（12/3）。
 2. **組員 GitHub 帳號與 email**：給我帳號就能加成 collaborator。
-3. **Bedrock 模型 ID 與 region**（AWS 信附的 PDF）：填進 `.env` 的 `BEDROCK_MODEL_ID`、`AWS_REGION`。
+3. ~~**Bedrock 模型 ID 與 region**~~：已定（12/4 AWS 第二份）us-west-2、`us.anthropic.claude-opus-5-5`，筆電 `.env` 已填。
 4. **伺服器版 LLM**：目前伺服器沒有 `.env` → mock。要用 anthropic 就在伺服器 `~/banking-agent-hackathon/.env` 放 `LLM_PROVIDER=anthropic` 與金鑰後跑 `bash scripts/deploy.sh`。
 5. **repo 公開**：已照預設設為公開（T-HN-006 通過，資料全虛構）；若要改私人請告知。
 6. `LLM_PROVIDER` 沒填 = mock、Anthropic 預設 `claude-opus-5-5`／effort `low`：見上表，可討論。
@@ -373,7 +417,9 @@
 
 ### 程式待辦
 
-- 用真的 Bedrock／Anthropic 跑一輪（provider 程式已寫好但還沒用真憑證測過）。
+- ~~用真的 Bedrock 跑一輪~~：12/4 已用 Opus 5.5 跑過冒煙測試、企業端、流程 B、流程 A（AWS 實機串接第二份）；剩實機 B、D、F、G 與小幫手 F-45。
+- 企業貸款問「擔保品是什麼？」用 Opus 5.5 回「查不到」並提供預約回電、沒有給定義（待改進；今天不改 prompt）。
+- 程式註解的鐵律編號照第四份總表改：`backend/app/guide/*`、`web/src/other/GuideChat.tsx`、`backend/tests/test_guide.py` 已由改程式的子代理改成 33、36（尚未 commit）；還沒改的：`backend/tests/test_guided_engine.py`、`docs/guided-module-howto.md` 寫「鐵律 35」指畫面不顯示程式碼的，應為 34；`backend/app/credit/guided.py` 兩處寫「鐵律 34」指不呼叫模型／步驟由人推進的，應為 35。
 - 資料檢索 P1：F-16 向量召回還沒接上檢索；P2 的 F-18 不做。
 - 題目確定後：結合「客戶資料工具＋文件檢索」的 demo 題（例如企業客戶問「我符不符合週轉金貸款資格」→ 讀財報＋查 KB-05）。
 

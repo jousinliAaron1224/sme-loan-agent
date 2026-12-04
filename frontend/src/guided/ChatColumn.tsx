@@ -13,7 +13,11 @@ export function ChatColumn({ chat, send, onAsk, busy, currentStep }: {
 }) {
   const [text, setText] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [chat.length, busy]);
+  // F-324：一定要用大括號。新版 Chrome 的 scrollIntoView 會回傳 Promise，箭頭函式直接回傳它會被 React 當成清除函式，
+  // 卸載時（切換檢視身分、登出）呼叫 Promise 丟出「is not a function」，整個 App 變白畫面。
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [chat.length, busy]);
   const lastAgent = [...chat].reverse().find((m) => m.who === "agent")?.id;
   return (
     <section className="g-chat">

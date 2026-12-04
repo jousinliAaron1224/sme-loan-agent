@@ -20,7 +20,9 @@ export function CoachingCard({ call, busy, canAct, onJump, onSave, onSend, onEsc
   useEffect(() => {
     if (!editing) setItems(c.items);
   }, [c.items, editing]);
-  useEffect(() => setEditing(false), [call.call_id]);
+  useEffect(() => {
+    setEditing(false);
+  }, [call.call_id]);
 
   const sent = c.status === "sent";
   const canEscalate = call.has_misselling || call.failed_rules.includes("R-QA05");

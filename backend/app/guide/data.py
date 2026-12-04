@@ -1,4 +1,4 @@
-"""讀 data/public/ 的三個檔（7.1～7.3）。官網小幫手只能讀這個資料夾（鐵律 36）。"""
+"""讀 data/public/ 的三個檔（7.1～7.3）。官網小幫手只能讀這個資料夾（鐵律 33）。"""
 from __future__ import annotations
 
 import json

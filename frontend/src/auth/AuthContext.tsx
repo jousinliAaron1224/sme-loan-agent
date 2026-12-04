@@ -57,6 +57,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(() => {
     setToken("");
     setMe(null);
+    // F-323／F-324：清單收合狀態只在同一次登入內記住；登出就清掉，下一個人不會拿到上一個人的狀態
+    try {
+      Object.keys(window.sessionStorage)
+        .filter((k) => k.startsWith("g-list-open:"))
+        .forEach((k) => window.sessionStorage.removeItem(k));
+    } catch {
+      /* sessionStorage 不能用時略過 */
+    }
   }, []);
 
   const value = useMemo<AuthValue>(

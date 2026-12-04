@@ -51,6 +51,8 @@
 .guide-notice { background: var(--ok-soft); border-color: transparent; color: var(--ok); font-weight: 600; }
 
 .guide-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* F-325：開場兩排選項（身分、主題）之間多留一點間距 */
+.guide-chips + .guide-chips { margin-top: 8px; }
 .guide-chip {
   padding: 7px 14px; border: 1px solid var(--brand); border-radius: 999px;
   background: var(--panel); color: var(--brand); font-size: 15px;

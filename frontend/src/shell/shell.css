@@ -9,25 +9,45 @@
 .shell-page[hidden] { display: none; }
 .shell-loading { display: grid; place-items: center; height: 100vh; color: var(--muted); }
 
+/* F-321／F-322（README 21.7、21.10，工程預設）：導覽列 80px；logo 固定在最左、使用者按鈕固定在最右（絕對定位）；
+   導覽項目整組的左緣＝首頁內容區（功能卡片那一排）的左緣：跟 .home-wrap 共用 --content-max／--content-pad。
+   放不下時（logo 右緣＋48px 比內容區左緣還右邊）就取消對齊、緊接在 logo 後面 48px（max() 自動切換）。 */
+.shell {
+  --content-max: 1360px; --content-pad: 48px;
+  --shell-brand-end: 258px;   /* logo 區塊右緣（左邊距 24px＋logo 寬 234px，Playwright 量過） */
+  --shell-user-w: 180px;      /* 使用者按鈕預留寬度（含右邊距 24px） */
+}
 .shell-nav {
-  flex: none; height: 72px; display: flex; align-items: center; gap: 32px;  /* F-257：64→72px（工程預設） */
-  padding: 0 24px;
+  flex: none; height: 80px; display: flex; align-items: stretch; padding: 0;
   background: var(--panel); border-bottom: 1px solid var(--line); position: relative; z-index: 5;
 }
-.shell-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
+.shell-brand { position: absolute; left: 24px; top: 0; bottom: 0; display: inline-flex; align-items: center; text-decoration: none; }
+.shell-brand .auth-lockup-text { gap: 4px; line-height: 1.1; }   /* 中英文之間 4px */
+.shell-brand .auth-lockup-text b { font-size: 22px; }
 .shell-logo { width: 36px; height: 36px; display: block; }
 .shell-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .shell-brand-text b { font-size: 20px; font-weight: 700; color: var(--brand); }
 .shell-brand-text small { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
-.shell-links { display: flex; align-items: stretch; gap: 4px; height: 100%; flex: 1; min-width: 0; overflow-x: auto; }
+.shell-links {
+  display: flex; align-items: stretch; gap: 28px; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none;
+  margin-left: max(calc(var(--shell-brand-end) + 48px), calc((100% - var(--content-max)) / 2 + var(--content-pad)));
+  margin-right: var(--shell-user-w);
+}
 .shell-links a {
-  display: inline-flex; align-items: center; padding: 0 18px; font-size: 17px;  /* F-257 */
+  display: inline-flex; align-items: center; padding: 0; font-size: 17px;
   color: #444; text-decoration: none;
   border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap;
 }
 .shell-links a:hover { color: var(--brand); }
 .shell-links a.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
-.shell-user { flex: none; display: flex; align-items: center; }
+.shell-user { position: absolute; right: 24px; top: 0; bottom: 0; display: flex; align-items: center; }
+
+/* F-324 錯誤邊界的畫面（導覽列照常顯示） */
+.shell-error { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 64px 24px; color: var(--muted); min-height: 50vh; }
+.shell-error p { margin: 0; font-size: 18px; color: var(--ink); }
+.shell-error-btns { display: flex; gap: 12px; }
+.shell-error-btns a, .shell-error-btns button { border: 1px solid var(--brand); border-radius: 999px; padding: 8px 22px; font-size: 15px; text-decoration: none; background: #fff; color: var(--brand); cursor: pointer; }
+.shell-error-btns a.shell-error-home { background: var(--brand); color: #fff; }
 
 .shell-flash {
   flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px;
@@ -81,10 +101,14 @@
 }
 
 @media (max-width: 900px) {
-  .shell-nav { gap: 12px; padding: 0 12px; }
-  .shell-brand-text small { display: none; }
-  .shell-brand-text b { font-size: 16px; }
-  .shell-links a { padding: 0 8px; font-size: 14px; }
+  .shell { --shell-brand-end: 180px; --shell-user-w: 64px; }
+  .shell-brand { left: 12px; }
+  .shell-brand .auth-lockup-text small { display: none; }
+  .shell-brand .auth-lockup-text b { font-size: 16px; }
+  .shell-user { right: 12px; }
+  .shell-user .um-name { display: none; }
+  .shell-links { gap: 12px; }
+  .shell-links a { font-size: 14px; }
 }
 @media print { .shell-nav, .shell-flash { display: none !important; } .shell.shell-fill { height: auto; overflow: visible; } .shell-main { padding-bottom: 0; } }
 
@@ -129,7 +153,7 @@
 .home-dots button { width: 10px; height: 10px; border-radius: 5px; border: 0; padding: 0; background: rgba(255, 255, 255, .45); transition: width .2s; }
 .home-dots button[aria-current="true"] { width: 28px; background: #fff; }
 
-.home-wrap { width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 48px; }
+.home-wrap { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: 0 var(--content-pad); }  /* F-322：跟導覽列共用 */
 
 /* 功能入口（像華南官網「數位金融／線上申請專區…」那排） */
 .home-features {
@@ -213,8 +237,14 @@
 .home-search-t code { margin-left: 8px; font-size: 0.75rem; color: var(--brand); }
 .home-search-s { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
 
-/* 管理員導覽最多 10 項：1440px 以下縮小間距與字級，1280px 也排得下（F-257 的工程預設調整） */
+/* 管理員導覽最多 10 項：放不下時先縮間距到 20px、再縮字到 16px（README 21.7，不換行、不重疊；切換寬度記在 PROGRESS） */
+@media (max-width: 1600px) {
+  .shell-links { gap: 20px; }
+}
 @media (max-width: 1440px) {
-  .shell-links { gap: 0; }
-  .shell-links a { padding: 0 9px; font-size: 15px; }
+  .shell-links a { font-size: 16px; }
+}
+@media (max-width: 1340px) {
+  .shell-links { gap: 16px; }
+  .shell-links a { font-size: 15px; }
 }

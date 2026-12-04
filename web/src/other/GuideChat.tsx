@@ -41,17 +41,17 @@ const OPENING: [string, string][] = [
 
 const PAGE_NAME: Partial<Record<Page, string>> = { personal: "個人服務", business: "企業服務" };
 
+/** F-325：開場合併成一個泡泡（兩行），下面先放身分選項、再放主題選項；點了之後的流程不變 */
 function opening(page: Page): Item {
-  const blocks: Block[] = [
-    { k: "text", text: "嗨，我是 AI 小幫手。告訴我你想處理什麼，我幫你找到對的服務。" },
-    { k: "choices", options: OPENING.map((o) => o[0]), send: OPENING.map((o) => o[1]) },
-  ];
-  if (PAGE_NAME[page]) {
-    blocks.push({ k: "text", text: `你正在看${PAGE_NAME[page]}，直接說說你想做什麼就好。` });
-  } else {
-    blocks.push({ k: "text", text: "你是以個人身分，還是公司／商家？" });
-    blocks.push({ k: "choices", options: ["個人", "公司／商家", "我也不確定"] });
-  }
+  const hello = "嗨，我是 AI 小幫手。告訴我你想處理什麼，我幫你找到對的服務。";
+  const topics: Block = { k: "choices", options: OPENING.map((o) => o[0]), send: OPENING.map((o) => o[1]) };
+  const blocks: Block[] = PAGE_NAME[page]
+    ? [{ k: "text", text: `${hello}\n你正在看${PAGE_NAME[page]}，直接說說你想做什麼就好。` }, topics]
+    : [
+        { k: "text", text: `${hello}\n你是以個人身分，還是公司／商家？` },
+        { k: "choices", options: ["個人", "公司／商家", "我也不確定"] },
+        topics,
+      ];
   return { id: 1, who: "agent", blocks };
 }
 
@@ -246,7 +246,7 @@ export function GuideChat({
   const renderCard = (raw: FeatureCard, summary: string) => {
     const base = catalog.find((f) => f.id === raw.id);
     const c = { ...base, ...raw } as FeatureEntry & FeatureCard;
-    if (!c.name) return null; // 目錄裡沒有的 id 不畫（鐵律 36，後端也會擋）
+    if (!c.name) return null; // 目錄裡沒有的 id 不畫（鐵律 33，後端也會擋）
     const soon = c.status === "coming_soon";
     return (
       <div key={c.id} className={soon ? "guide-card soon" : "guide-card"}>

@@ -26,9 +26,10 @@ def test_T_HN_186_home_has_no_greeting():
 
 
 def test_T_HN_187_nav_height_72():
+    # 後台導覽列在 UIUX 第四份 F-321 改成 80px（T-HN-203）；官網維持 72px
     shell = _src("frontend/src/shell/shell.css")
     m = re.search(r"\.shell-nav \{[^}]*height: (\d+)px", shell)
-    assert m and int(m.group(1)) == 72
+    assert m and int(m.group(1)) == 80
     brand = _src("web/src/brand/brand.css")
     assert re.search(r"--site-nav-h: 72px", brand)
     # 官網小幫手頁高度跟著導覽列變數走（輸入框不被擠出畫面）

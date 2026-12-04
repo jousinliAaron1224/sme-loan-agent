@@ -70,7 +70,9 @@ function Section({ s, report, editable, busy, focused, onSaveView, onRewrite }: 
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, [focused]);
-  useEffect(() => setDraft(s.view), [s.view]);
+  useEffect(() => {
+    setDraft(s.view);
+  }, [s.view]);
   const blocks = s.problems.filter((p) => p.severity === "BLOCK");
   const charts = s.chart_ids.map((id) => report.charts.find((c) => c.chart_id === id)).filter((c) => !!c);
   const quotes = s.problems.map((p) => p.quote ?? "");

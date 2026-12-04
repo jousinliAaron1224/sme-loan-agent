@@ -8,6 +8,7 @@ import { LoginPage } from "./auth/LoginPage";
 import type { Me } from "./auth/types";
 import { href, isLegacyCustomer, navigate, ROUTES, useRoute, type Route, type RouteName } from "./router";
 import { AppShell } from "./shell/AppShell";
+import { CrashTest, crashTestOn, ErrorBoundary } from "./shell/ErrorBoundary";
 import { CompliancePage } from "./compliance/CompliancePage";
 import { MarketingPage } from "./marketing/MarketingPage";
 import { ResearchPage } from "./research/ResearchPage";
@@ -116,6 +117,9 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
 
   return (
     <AppShell route={{ ...route, name: page }} fill={FILL.includes(page)} flash={flash} onCloseFlash={() => setFlash("")}>
+      {/* F-324：每一頁包錯誤邊界；換頁、換檢視身分就重設（導覽列在邊界外，照常顯示） */}
+      <ErrorBoundary resetKey={`${route.raw}|${adminView.wealth}|${adminView.credit}`}>
+      {crashTestOn(route.params) && <CrashTest />}
       {page === "home" && <HomePage />}
       {page === "kb" && <KbPage params={route.params} />}
       {page === "account" && <AccountPage />}
@@ -136,7 +140,7 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
       })}
       {WORKBENCHES.map((w) =>
         visited[w.route] || page === w.route ? (
-          <div key={w.route} className="shell-page" hidden={page !== w.route}>
+          <div key={`${w.route}-${viewFor(w.route)}`} className="shell-page" hidden={page !== w.route}>
             {!classic && w.route === "wealth" && viewFor(w.route) === "advisor" ? (
               <WealthGuided subjectId={page === w.route ? route.params[w.param] : undefined} />
             ) : !classic && w.route === "credit" && viewFor(w.route) === "advisor" ? (
@@ -153,6 +157,7 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
           </div>
         ) : null,
       )}
+      </ErrorBoundary>
     </AppShell>
   );
 }

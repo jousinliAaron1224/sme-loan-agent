@@ -17,7 +17,9 @@ export function KbDocView({ docId, highlight, nonce = 0 }: { docId: string; high
   const [tick, setTick] = useState(0);
   const box = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setActive(highlight), [highlight, nonce]);
+  useEffect(() => {
+    setActive(highlight);
+  }, [highlight, nonce]);
 
   useEffect(() => {
     if (!docId) return;

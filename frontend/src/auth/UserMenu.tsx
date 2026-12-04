@@ -95,6 +95,7 @@ export function UserMenu() {
           </div>
           {isAdmin && (
             <AdminMenuItems
+              onClose={close}
               onPick={(w) => {
                 close();
                 setAdminDlg(w);

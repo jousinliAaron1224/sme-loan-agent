@@ -1,5 +1,6 @@
 // F-81 網站外框：白色導覽列（logo、首頁／財管建議書／授信報告／知識庫／帳號管理〔管理員〕、使用者按鈕）。
 // F-242：頁尾拿掉（「前往官方網站」移到使用者選單），底部留白改由 .shell-main 的 padding-bottom 留
+// F-321／F-322（第四份）：導覽列 80px；logo 絕對定位在最左、使用者按鈕在最右，導覽項目左緣對齊內容區（shell.css 的 --content-max）。
 import type { ReactNode } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { LogoLockup } from "../auth/Logo";

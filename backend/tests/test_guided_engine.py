@@ -117,7 +117,7 @@ def test_t_hn_158_field_does_not_call_model(flow):
     assert len(s["chat"]) == chat + 1  # 只新增一則 Agent 訊息
     assert any(e["type"] == "progress" for e in events)
     assert s["steps"][1]["ai_did"] == ["查詢內規：完成"]
-    # 英文工具名不進狀態（鐵律 35）
+    # 英文工具名不進狀態（鐵律 34）
     assert "search_bank_docs" not in str(s)
 
 

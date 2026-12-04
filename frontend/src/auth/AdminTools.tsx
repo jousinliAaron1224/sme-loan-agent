@@ -13,14 +13,14 @@ const VIEW_LABEL: Record<string, [string, string]> = {
 };
 
 /** 選單裡的項目；對話框由 AdminDialogs 畫（放在選單外，關掉選單後還在） */
-export function AdminMenuItems({ onPick }: { onPick: (what: "reset" | "status") => void }) {
+export function AdminMenuItems({ onPick, onClose }: { onPick: (what: "reset" | "status") => void; onClose?: () => void }) {
   const route = useRoute();
   const views = VIEW_LABEL[route.name];
   const cur = route.params.view === "supervisor" ? 1 : 0;
   return (
     <div className="um-menu">
       {views && (
-        <a role="menuitem" href={href(route.name, { ...route.params, view: cur ? "advisor" : "supervisor" })}>
+        <a role="menuitem" href={href(route.name, { ...route.params, view: cur ? "advisor" : "supervisor" })} onClick={onClose}>
           檢視身分：切換為{views[cur ? 0 : 1]}
         </a>
       )}

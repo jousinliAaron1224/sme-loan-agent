@@ -12,14 +12,15 @@
 
 ## 2. 開主控台
 
-按「Open AWS Console」，右上角確認區域（region）。PDF 有指定就照 PDF，沒有就用 `us-east-1`。
+按「Open AWS Console」，看 Workshop 活動頁的 **Accessible Regions**（我們這場是 us-east-1、us-west-2）；**用 us-west-2**，也就是 Console 預設開的那個。`.env` 填 `AWS_REGION=us-west-2`。
 
 ## 3. 確認 Claude 能用
 
-主控台搜尋「Bedrock」→ 左邊「Model catalog」→ **優先選 Sonnet 等級的 Claude 模型**（Agent 要多輪呼叫工具、照護欄寫繁中報告，Sonnet 在工具使用品質與單輪速度之間最平衡；Opus 太慢、Haiku 較常漏步驟）→「Open in playground」→ 打「你好」。
+主控台搜尋「Bedrock」→ 左邊「Model catalog」→ 選 **Claude Opus 5.5** →「Open in playground」→ 打「你好」。Brian 決定品質優先，Demo 影片可以剪掉等待的部分；**不要自己換成 Sonnet**，要換由 Brian 決定。今天只用 Opus 5.5（主辦規定「只啟用專案需要的模型」）。
 
 - 如果跳出 Anthropic 的「use case」表單：用途寫「NTU × Hua Nan fintech hackathon prototype, mock data only」，網址填 GitHub repo，送出後馬上就能用。
 - 能回答後，在模型頁面找 **Inference profile ID**（通常是 `us.anthropic.` 開頭），這就是 `.env` 的 `BEDROCK_MODEL_ID`。不要自己猜 ID。
+- 12/4 實際用的是 `BEDROCK_MODEL_ID=us.anthropic.claude-opus-5-5`（Console 上的基礎模型 ID `anthropic.claude-opus-5-5`，推論路由選「地理」，加上 `us.` 前綴；`scripts/llm_smoke.py` 已實測通過）。出現 `ValidationException` 或 `AccessDenied` 時，到 Cross-region inference 頁照抄 ID。
 
 ## 4. 看其他服務有沒有被擋
 
@@ -60,11 +61,15 @@ backend/.venv/bin/python scripts/aws_check.py
 
 畫面或 `aws_check.py` 顯示「憑證過期」，只要重做第 5 步（換掉 `.env` 的三行），再 `docker compose up -d`。bucket 和 Guardrail 不用重建。
 
+**現場 Demo（17:30）前**，不管有沒有過期，都先重拿一次三行，覆蓋 `.env` 再重啟（臨時憑證效期只有幾小時，避免 demo 中途過期）。
+
 過期期間程式不會默默換成假結果：有示範結果的檔案（例如 `meeting_wang.m4a`）會標「示範結果（AWS 呼叫失敗）」與錯誤原因；沒有的就把錯誤回給 Agent。
 
 ## 9. demo 當天
 
-16:30 錄影前先跑一次 `aws_check.py`；如果 AWS 出狀況，把 `.env` 改成 `CLOUD_MODE=mock`、`LLM_PROVIDER=anthropic`（或 `mock`）再錄。
+錄影前先跑一次 `aws_check.py`；如果 AWS 出狀況，把 `.env` 改成 `CLOUD_MODE=mock`、`LLM_PROVIDER=anthropic`（或 `mock`）再錄。用 Opus 5.5 慢不算失敗（後台流程 B 約 2 分鐘、流程 A 約 3 分鐘），影片剪掉等待即可。
+
+**唯一的硬限制：Workshop 環境 12/4 21:00 關閉**，帳號內資源全部清除；21:00 之後筆電 `.env` 改 `LLM_PROVIDER=mock`、`CLOUD_MODE=mock`（或改用 Anthropic 備用，待決定）。
 
 ## 附：程式怎麼用這些設定
 

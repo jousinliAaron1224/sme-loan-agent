@@ -4,7 +4,7 @@
 
 一句話：FastAPI 後端（LLM 閘道＋Agent 迴圈＋三個流程（R 零售示範、B 理專財管建議書、A 授信報告）＋工具註冊表＋記憶體中的假銀行／財管資料＋財管與授信的計算與合規引擎＋文件知識庫檢索）同時提供 React 前端，用 docker compose 在 `127.0.0.1:3300` 單一 port 執行。
 
-- 最後更新：2026-12-04
+- 最後更新：2026-12-04（整合 AWS 實機串接第二份、UI／UX 調整第四份的文件；基準 commit `59847a3`）
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
 - 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`3bcf885`
 
@@ -297,7 +297,7 @@ FastAPI  backend/app/main.py ─────────────────
 
 ### backend/app/guide/
 
-這個資料夾做什麼：官網 AI 小幫手（導覽客服 Agent，README 第 22 節，F-260～F-274；鐵律 33～34）。
+這個資料夾做什麼：官網 AI 小幫手（導覽客服 Agent，README 第 22 節，F-260～F-274；鐵律 33、36，照 UI／UX 第四份的編號總表）。
 
 | 路徑 | 用途 | 重點 |
 |---|---|---|
@@ -307,7 +307,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guide/data.py` | 讀 `data/public/` | |
 | `backend/app/guide/emergency.py` | 緊急規則（EM-01～04，正規表示式，不經模型） | |
 | `backend/app/guide/faq.py` | 常見問題 | |
-| `backend/app/guide/masking.py` | 個資遮罩（先遮罩再給模型，鐵律 34） | |
+| `backend/app/guide/masking.py` | 個資遮罩（先遮罩再給模型，鐵律 36） | |
 | `backend/app/guide/redline.py` | 紅線：讀 `data/wealth/policy.json` 禁用語＋核貸類說法 | |
 | `backend/app/guide/limits.py` | 輪數與 IP 用量上限（時鐘可替換） | |
 | `backend/app/guide/state.py` | 對話狀態（記憶體） | `asked`：問過的題目文字，`agent._ask` 同一題第二次回錯誤給模型（第三份 4.6） |
@@ -332,7 +332,7 @@ FastAPI  backend/app/main.py ─────────────────
 
 ### backend/app/guided/
 
-這個資料夾做什麼：後台引導式工作頁共用層（F-282～F-284，README 第 23 節、鐵律 35～36）。各模組只寫自己的 `<module>/guided.py`（`FLOW`），說明見 `docs/guided-module-howto.md`。
+這個資料夾做什麼：後台引導式工作頁共用層（F-282～F-284，README 第 23 節、鐵律 34～35）。各模組只寫自己的 `<module>/guided.py`（`FLOW`），說明見 `docs/guided-module-howto.md`。
 
 | 路徑 | 用途 | 重點 |
 |---|---|---|
@@ -403,7 +403,7 @@ FastAPI  backend/app/main.py ─────────────────
 |---|---|---|
 | `backend/app/llm/providers/` | provider | |
 | `backend/app/llm/providers/__init__.py` | package 標記 | 空檔 |
-| `backend/app/llm/providers/bedrock_provider.py` | AWS Bedrock | `BedrockProvider.complete()`：`boto3.client("bedrock-runtime").converse()`＋`toolConfig`；`_to_converse_messages()` 把內部格式轉成 Converse 格式（丟掉 thinking；F-31 的 image／document block 轉成 Converse 的 `image`／`document` bytes）；`embed()` 用 `invoke_model`（Cohere Embed 一次 96 段、Titan 一次一段；模型 ID 來自 `BEDROCK_EMBED_MODEL_ID`）；憑證過期回清楚的錯誤訊息；F-42：送出前合併相鄰同角色訊息（Converse 要求交替）、丟掉空字串 text block、system 空時不送 `system`、`ThrottlingException`／`ServiceUnavailableException`／`ModelNotReadyException` 最多重試 2 次（`RETRY_WAITS` 等 1、3 秒，`sleep` 可替換），其他錯誤不重試；F-43：`maxTokens` 讀 `BEDROCK_MAX_TOKENS`（建構子可傳 `max_tokens`、`client`）；狀態：完成，**尚未用真的 Workshop 憑證測過**（模型 ID 待確認） |
+| `backend/app/llm/providers/bedrock_provider.py` | AWS Bedrock | `BedrockProvider.complete()`：`boto3.client("bedrock-runtime").converse()`＋`toolConfig`；`_to_converse_messages()` 把內部格式轉成 Converse 格式（丟掉 thinking；F-31 的 image／document block 轉成 Converse 的 `image`／`document` bytes）；`embed()` 用 `invoke_model`（Cohere Embed 一次 96 段、Titan 一次一段；模型 ID 來自 `BEDROCK_EMBED_MODEL_ID`）；憑證過期回清楚的錯誤訊息；F-42：送出前合併相鄰同角色訊息（Converse 要求交替）、丟掉空字串 text block、system 空時不送 `system`、`ThrottlingException`／`ServiceUnavailableException`／`ModelNotReadyException` 最多重試 2 次（`RETRY_WAITS` 等 1、3 秒，`sleep` 可替換），其他錯誤不重試；F-43：`maxTokens` 讀 `BEDROCK_MAX_TOKENS`（建構子可傳 `max_tokens`、`client`）；狀態：完成，**已實測（2026-12-04，us-west-2，`us.anthropic.claude-opus-5-5`）**：`llm_smoke.py` 通過、企業端三個模組、流程 B、流程 A 用 Opus 5.5 跑完（README 12.9.4） |
 | `backend/app/llm/providers/anthropic_provider.py` | Anthropic API（備用） | `AnthropicProvider.complete()`：`client.beta.messages.create`，adaptive thinking（摘要顯示在步驟面板）、`output_config.effort`、server-side fallback（`fallbacks="default"`）；回傳的 content blocks 原樣存回對話；狀態：完成，**尚未用真金鑰測過** |
 | `backend/app/llm/providers/mock_provider.py` | 離線劇本（鐵律 2） | `MockProvider.complete()`：`_plan()` 依關鍵字決定工具順序——有轉帳動作（`_TRANSFER_ACTION`：轉/匯＋金額、轉給…）：餘額→收款人→轉帳；問規定（`KB_KEYWORDS`）：把問題拆成子問題（`_sub_questions()`），每個子問題呼叫一次 `search_bank_docs`；支出：交易→統計；交易；餘額。一次回一個工具呼叫，全部完成後 `_compose_reply()` 整理回覆；知識庫回覆由 `_kb_reply()` 取第一段的摘要（`_snippet()`）並標 `[段落 id]`，找不到就回 `NOT_FOUND_REPLY`；使用者取消就停；沒有工具且訊息有圖片／PDF 時 `_vision_reply()` 依 sha256 或檔名回 `kind=statement` fixture 的 JSON（F-31 看圖）；工具清單有 `check_compliance`（流程 B）時改走 `mock_wealth.py`；狀態：**假模型**，完成 |
 | `backend/app/llm/providers/mock_wealth.py` | 流程 B 離線劇本（F-27） | `WealthScript.next()`：「送出」→ `submit_for_review`；「建議書／規劃／面談／健檢／準備／部位」→ 依客戶跑劇本；F-29：「蒙地卡羅／成功機率」→ `get_proposal` → `plan_goal(method=monte_carlo)`；王建民第一版方案（名稱「方案一」）的第 4 段故意多一句過度承諾「一定會回本」，讓 Guardrails 第二層攔下（demo 第 3 步，T-HN-024 驗證），第二版改寫時拿掉；「不想碰海外」→ 用 `DOMESTIC_PLANS`（只投資台灣）重新配置 → 壓力測試 → 重寫 4～6 段 → 檢查（WARN 寫第 7 段再檢查）；「客戶版／面談重點」→ `get_proposal` → 寫 `client_summary`、`talking_points`；問題含 `up_…` 檔案 ID 且提到判讀／對帳單／文件／存摺 → `extract_document`（核對卡；確認後回覆寫入的部位，取消就說沒寫入）；含檔案 ID 且提到錄音／面談 → `transcribe_meeting` → `summarize_meeting` → 回覆重點與 KYC 落差（不改 KYC）（KYC 過期就停；教育金目標走林美華的選項劇本；其他：持有 → 健檢 → 試算 → 查文件 ×2 → 篩選 → 配置 → 壓力測試 → 寫 6 段 → 合規檢查 → 有 BLOCK 就改第二版 `WANG_PLAN_2` → 重寫 → 第 7 段說明 WARN → 再檢查）；規定類關鍵字 → `search_bank_docs` 摘錄。段落文字是模板，數字一律從工具結果取（`_dig()`），所以會通過 R-W14；狀態：**假模型**，完成 |
@@ -673,6 +673,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-191～201 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端；T-HN-201 不重複提問（編號照 UI／UX 第三份第 1 點總表：原 161～170 → 191～200） |
 | `backend/tests/test_uiux_third.py` | T-HN-185～189、202 | UI／UX 第三份：登入頁沒標語、首頁沒問候、導覽列 72px、前端只有 401 才清 token、使用者選單分組沒有流程 R、企業端沒有「示範資料」（原始碼靜態檢查；token 期限在 `test_auth_login.py` T-HN-188） |
+| `backend/tests/test_uiux_fourth.py` | T-HN-203～207 | UI／UX 第四份：導覽列 80px 與對齊內容區、清單分組預設收起（sessionStorage 記住、登出清掉）、`useEffect` 不回傳值（白畫面原因）、錯誤邊界（原始碼靜態檢查；畫面由 Playwright 驗收） |
 | `backend/tests/test_uiux_second.py` | T-HN-180～184 | UI／UX 第二份：官網首頁導覽／精簡／頁尾、帳號管理精簡（原始碼靜態檢查；畫面由瀏覽器驗收）、行員姓名沒有「（虛構）」＋舊帳號檔一次性轉換 |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
 | `backend/tests/test_auth_login.py` | T-HN-058～061、068 | 從路由表自動列出所有 `/api/*`，沒 token 都 401；5 個示範帳號登入與 `/api/me`；鎖定（可替換時鐘）；token 竄改、過期、別的 secret；登入紀錄 10 筆 |
@@ -762,10 +763,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-service-qa.md` | 流程 F 計畫 | 判斷、2 個子代理分工（後端、前端） |
 | `docs/plan-customer-sync.md` | 客戶端對接計畫 | Brian 的決定（照抄進 `partner/`、`/api/partner`、`#/customer`、入口頁）、子代理分工 |
 | `docs/plan-two-sites.md` | 官網與後台分站計畫 | 實際路徑、3 個子代理分工 |
-| `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、2 個子代理分工 |
+| `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、子代理分工；第二～四份各一節（第四份：編號總表、F-321～F-325 做法，先做白畫面） |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
-| `docs/plan-aws-live.md` | AWS 實機串接計畫 | 時間盒、3 個子代理分工、實機步驟由主代理做 |
+| `docs/plan-aws-live.md` | AWS 實機串接計畫 | 第一份：3 個子代理分工、實機步驟由主代理做；「第二份」：us-west-2＋Opus 5.5、照第 4 節順序的步驟與狀態表（時間盒已拿掉） |
 | `docs/guided-module-howto.md` | 模組接引導式工作頁的做法 | `guided.py` 要實作的方法、元件 data 格式、前端 `guided.tsx` 設定、測試 |
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
@@ -825,8 +826,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/README變更_20261204_UIUX調整_第二份.md` | 第十七份變更：UI／UX 調整第二份 | 官網首頁精簡、後台帳號管理精簡、姓名拿掉「（虛構）」；F-250～F-254、T-HN-180 起；編號對照（小幫手測試 160～170） |
 | `docs/changes/README變更_20261204_UIUX調整_第三份.md` | 第十八份變更：UI／UX 調整第三份 | 登入頁、首頁問候、導覽列加高、登入期限、使用者選單、小幫手重複提問、企業端標籤；F-255～F-259、F-320；**編號總表**（統一今天撞號的鐵律與測試） |
 | `docs/changes/README變更_20261204_AWS實機串接.md` | 第十九份變更：AWS 實機串接 | F-41～F-47、實機 A～F、鐵律 37、T-HN-210 起；計畫 `docs/plan-aws-live.md` |
-| `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律順延 33～34；計畫 `docs/plan-guide-agent.md`；實作中 |
-| `docs/changes/README變更_20261204_後台改成引導式工作頁.md` | 第十六份變更：後台六個模組改成引導式工作頁 | F-280～F-319、T-HN-155 起、鐵律順延 35～36；計畫 `docs/plan-guided-staff.md`；實作中 |
+| `docs/changes/README變更_20261204_AWS實機串接_第二份.md` | 第二十份變更：AWS 實機串接第二份 | us-west-2＋Claude Opus 5.5（`us.anthropic.claude-opus-5-5`）、改掉的規定（不選 Sonnet、慢不算失敗、拿掉時間盒）、剩下的實機步驟（新增實機 G）；內文寫鐵律 38，照第四份總表為 37；計畫 `docs/plan-aws-live.md`「第二份」 |
+| `docs/changes/README變更_20261204_UIUX調整_第四份.md` | 第二十一份變更：UI／UX 調整第四份 | 後台導覽列 80px 對齊內容、清單分組預設收起、切換角色白畫面；F-321～F-324（＋口頭交代的 F-325）、T-HN-203～207；**編號總表**（取代第二、三份：小幫手鐵律 33、36，AWS 37）；計畫 `docs/plan-uiux.md`「第四份」 |
+| `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律最後照第四份總表是 33、36（文件原寫 32、33）、T-HN-190～200；計畫 `docs/plan-guide-agent.md` |
+| `docs/changes/README變更_20261204_後台改成引導式工作頁.md` | 第十六份變更：後台六個模組改成引導式工作頁 | F-280～F-319、T-HN-155～163、鐵律 34～35（總表）；計畫 `docs/plan-guided-staff.md` |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
 | `docs/changes/變更_20261204_企業開戶與企業主理財.md` | 企業端的變更文件（Chris 範圍） |  |
 | `docs/changes/變更_20261204_個人理財模組.md` | 企業端的變更文件（組員） |  |
@@ -960,6 +963,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/shell/HomePage.tsx` | 首頁（F-89、F-92、F-93、F-96） | F-92 預設密碼提醒（`pw_changed_at` 是 null 時，這次登入關掉不再顯示）；F-93 搜尋框（`api.homeSearch()`、常用關鍵字膠囊，點結果到 `#/kb?doc=&hl=`）；`api.home()`：輪播海報（紅色漸層、依時段問候、8 秒換頁、滑鼠停住暫停、箭頭、圓點、鍵盤、觸控；橫條圖，文字型的列只顯示文字）、功能入口（沒權限灰色＋鎖＋「需要〇〇角色」）、最新公告、我的待辦 |
 | `frontend/src/shell/KbPage.tsx` | 知識庫頁（`#/kb`） | 沿用 `KnowledgePanel`，讀 `?doc=&hl=`；從工作台或流程 C～F 模組頁來的（`from=`）有「← 回到…」 |
 | `frontend/src/shell/Icons.tsx` | 線條圖示 | 自己畫的 SVG（2px 紅線），不加圖示套件 |
+| `frontend/src/shell/ErrorBoundary.tsx` | 錯誤邊界（F-324） | `ErrorBoundary`：包在 `main.tsx` 最外層與 `App.tsx` 每一頁外面（導覽列在邊界外）；出錯顯示「這個頁面暫時無法顯示」＋「回首頁」「重新載入」，技術訊息只寫 console；`resetKey`（網址＋檢視身分）變了就重試。`CrashTest`／`crashTestOn()`：T-HN-207 用，開發建置或 sessionStorage `wb_crash_test=1` 再加 `?crash_test=1` 才掛載 |
 | `frontend/src/shell/nav.ts` | 外框共用 | `MODULE_NEED`、`needRoleText()`、`goLink()`（後端給的連結 → hash） |
 | `frontend/src/shell/shell.css` | 外框與首頁樣式 | class 前綴 `shell-`、`home-` |
 
@@ -1218,6 +1222,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/cache/transcribe/<sha256>.json` | aws 模式的 Transcribe 結果 `{sha256, language, segments, created_at}` | `cloud/transcribe.py` 寫與讀；不會自動刪（`.gitignore`） |
 | S3 `uploads/<session>/<file_id>.<ext>`、`transcripts/<session>/<job>.json` | Transcribe 的輸入與輸出 | `AwsTranscribe` 用完立刻刪；bucket 生命週期 1 天兜底 |
 | `data/demo/fixtures/*.json` | 示範結果 | 手寫，只讀 |
+| `data/demo/meeting_wang.m4a` | 實機 C 的示範面談錄音（Brian 照 `docs/submission/meeting-script.md` 錄，全部虛構內容） | **目前不存在**；錄了之後進不進 git 待決定（AWS 實機串接第二份），決定前不 commit |
 
 **帳號與登入**（F-82～F-88；`data/runtime/` 不進 git，伺服器沒掛 volume，重建容器帳號回預設）：
 
@@ -1330,8 +1335,8 @@ FastAPI  backend/app/main.py ─────────────────
 |---|---|---|
 | `LLM_PROVIDER` | `bedrock` / `anthropic` / `mock`；沒填 = `mock` | `config.py` → `gateway.build_provider()` |
 | `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` | Workshop 臨時憑證 | boto3 自動讀取（`bedrock_provider.py`） |
-| `AWS_REGION`（或 `AWS_DEFAULT_REGION`） | Bedrock region；沒填 = us-east-1 | `config.py` |
-| `BEDROCK_MODEL_ID` | 必填；Bedrock Claude 的 inference profile ID（`us.` 開頭） | `config.py` |
+| `AWS_REGION`（或 `AWS_DEFAULT_REGION`） | Bedrock region；沒填 = us-east-1；12/4 Workshop 實際用 us-west-2 | `config.py` |
+| `BEDROCK_MODEL_ID` | 必填；Bedrock Claude 的 inference profile ID（`us.` 開頭）；12/4 實測用 `us.anthropic.claude-opus-5-5`（Opus 5.5） | `config.py` |
 | `BEDROCK_MAX_TOKENS` | 每次回覆的 token 上限（F-43）；沒填或不是正整數 = 4096（後者記 log）；太慢時設 1024 | `config.py` → `bedrock_provider.py` |
 | `ANTHROPIC_API_KEY` | Anthropic 金鑰 | anthropic SDK 自動讀取 |
 | `ANTHROPIC_MODEL` | Anthropic 模型；沒填 = `claude-opus-5-5` | `config.py` |
@@ -1359,11 +1364,11 @@ FastAPI  backend/app/main.py ─────────────────
 
 | 服務 | 用途 | 備註 |
 |---|---|---|
-| AWS Bedrock（bedrock-runtime Converse API） | `LLM_PROVIDER=bedrock` 的模型 | Workshop 帳號到 12/4 21:00；只呼叫 API，不建立任何公開資源 |
-| Amazon S3（私有 bucket） | Transcribe 暫存 | `CLOUD_MODE=aws`；`cloud/storage.py`；bucket 由 `aws_setup.py` 建（封鎖公開、1 天刪除）；**尚未實測** |
-| Amazon Transcribe（批次） | 面談逐字稿 | `cloud/transcribe.py`；zh-TW、講者分離；**尚未實測**（實機 C） |
-| Bedrock Guardrails（`ApplyGuardrail`） | 合規第二層、注入偵測 | `cloud/guardrails.py`；Guardrail 由 `aws_setup.py` 建；**尚未實測**（實機 D） |
-| Amazon Comprehend | 面談情緒（P1） | `cloud/sentiment.py`；**尚未實測** |
+| AWS Bedrock（bedrock-runtime Converse API） | `LLM_PROVIDER=bedrock` 的模型 | Workshop 帳號到 12/4 21:00；只呼叫 API，不建立任何公開資源；**已實測（2026-12-04，us-west-2，`us.anthropic.claude-opus-5-5`）**，只在筆電開，伺服器維持 mock（鐵律 37） |
+| Amazon S3（私有 bucket） | Transcribe 暫存 | `CLOUD_MODE=aws`；`cloud/storage.py`；bucket 由 `aws_setup.py` 建（封鎖公開、1 天刪除；非 us-east-1 時帶 `LocationConstraint`）；**已實測（2026-12-04，us-west-2）**：`aws_setup.py` 建好 `banking-agent-hackathon-<帳號後 6 碼>-<隨機 4 碼>`（封鎖公開存取、SSE-S3、1 天刪除），`aws_check` 可用 |
+| Amazon Transcribe（批次） | 面談逐字稿 | `cloud/transcribe.py`；zh-TW、講者分離；**憑證可呼叫（aws_check，2026-12-04，us-west-2）**；實機 C 沒跑（`data/demo/meeting_wang.m4a` 不存在） |
+| Bedrock Guardrails（`ApplyGuardrail`） | 合規第二層、注入偵測 | `cloud/guardrails.py`；Guardrail 由 `aws_setup.py` 建（跨區 profile 用 `us.`）；**已實測（2026-12-04，us-west-2，版本 1）**：繁中拒絕主題（OUTPUT）攔下、注入（INPUT）PROMPT_ATTACK HIGH 攔下、身分證與帳號 OUTPUT 方向 ANONYMIZED；INPUT 方向個資 AWS 回 NONE，由本地 `mask_pii` 補；電話號碼不在政策內 |
+| Amazon Comprehend | 面談情緒（P1） | `cloud/sentiment.py`；**憑證可呼叫（aws_check，2026-12-04，us-west-2）**；實機 G 跳過（沒有錄音檔 → 沒有逐字稿） |
 | Anthropic API | `LLM_PROVIDER=anthropic` 的備用模型 | 使用 beta `server-side-fallback-2026-07-01` |
 | GitHub | `brianlin142/banking-agent-hackathon`（公開） | 伺服器用 https clone |
 | Cloudflare Tunnel＋Access | `https://banking-agent.brianbrooks.dev` → `http://127.0.0.1:3300`，Access policy `banking-agent-team` | 由林峻丞在 Cloudflare 設定，程式不碰 |

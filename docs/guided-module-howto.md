@@ -66,7 +66,7 @@ FLOW = WealthFlow()   # 名稱固定 FLOW，共用 router 會自動找到
 | `finding` | `{key, index, total, light?, title, quote?, suggestion?, actions?, decision?}` | 第一個動作 `accept`，其餘 `reject`；`{component_id, key, value: 動作文字}` |
 | `doc_preview` | `{title?, editable?, sections: [{key, heading, body}]}` | 可改時 `field {component_id, field: key, value}` |
 
-文字照文字撰寫規範：不用「你」「喔」「吧」「！」；畫面不放工具英文名、JSON、`mock`、`LLM`、`CLOUD_MODE`（鐵律 35）。
+文字照文字撰寫規範：不用「你」「喔」「吧」「！」；畫面不放工具英文名、JSON、`mock`、`LLM`、`CLOUD_MODE`（鐵律 34）。
 
 ## 前端：`frontend/src/<module>/guided.tsx`
 
