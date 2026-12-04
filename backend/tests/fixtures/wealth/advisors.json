@@ -3,7 +3,7 @@
  "items": [
   {
    "advisor_id": "A001",
-   "name": "周理專（虛構）",
+   "name": "周理專",
    "role": "advisor",
    "client_ids": [
     "W001",
@@ -13,7 +13,7 @@
   },
   {
    "advisor_id": "S001",
-   "name": "高主管（虛構）",
+   "name": "高主管",
    "role": "supervisor",
    "client_ids": []
   }

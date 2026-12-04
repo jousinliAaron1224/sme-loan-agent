@@ -329,15 +329,15 @@ def build_reports(market: dict) -> list[dict]:
     ]
     return [
         {"report_id": "RS-2026-10", "kind": "monthly", "title": "2026 年 10 月市場月報", "period": "2026-10",
-         "as_of": PREV_AS_OF, "status": "published", "author": "江研究（虛構）", "author_id": "RS01",
+         "as_of": PREV_AS_OF, "status": "published", "author": "江研究", "author_id": "RS01",
          "created_at": "2026-11-02T09:00:00+08:00", "updated_at": "2026-11-06T10:00:00+08:00",
-         "published_by": "孫主管（虛構）", "published_at": "2026-11-06T10:00:00+08:00", "locked": True,
+         "published_by": "孫主管", "published_at": "2026-11-06T10:00:00+08:00", "locked": True,
          "sections": prev_sections,
          "house_view": {"as_of": PREV_AS_OF, "prev_report_id": "RS-2026-09",
                         "items": [{"asset_class": a, "label": names[a], "prev_view": v, "view": v, "reason": r,
                                    "evidence": []} for a, v, r in HOUSE_VIEW_PREV]}},
         {"report_id": "RS-2026-11", "kind": "monthly", "title": "2026 年 11 月市場月報", "period": PERIOD,
-         "as_of": AS_OF, "status": "drafting", "author": "江研究（虛構）", "author_id": "RS01",
+         "as_of": AS_OF, "status": "drafting", "author": "江研究", "author_id": "RS01",
          "created_at": "2026-12-01T09:00:00+08:00", "updated_at": "2026-12-01T09:00:00+08:00",
          "published_by": "", "published_at": "", "locked": False, "sections": [], "house_view": None},
     ]

@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`f260a0b`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`606a76f`
 
 ## 1. 鳥瞰
 
@@ -145,7 +145,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/auth/tokens.py` | token | HMAC-SHA256，`v1.<payload>.<簽章>`；payload 只有 user_id 與到期；一般 12 小時、記住我 7 天；`AUTH_SECRET` 沒填 → 隨機產生存 `AUTH_SECRET_FILE`（預設 `data/runtime/auth_secret`） |
 | `backend/app/auth/clock.py` | 可替換時鐘 | `set_clock`、`reset_clock`、`now_iso`（台灣時間）；鎖定與過期測試用 |
 | `backend/app/auth/lockout.py` | 登入鎖定 | 同一 Email 錯 5 次鎖 30 秒，記憶體（重啟就解鎖） |
-| `backend/app/auth/store.py` | 帳號檔 | `ACCOUNTS_FILE`（預設 `data/runtime/accounts.json`，不進 git）；沒檔案時依 `data/auth/demo_accounts.json` 建 5 個示範帳號（預設密碼）；寫檔「暫存檔＋`os.replace`」；登入紀錄最近 10 筆；`list_accounts()`、`get()`、`all_users()`、`pub()`（去掉 pw） |
+| `backend/app/auth/store.py` | 帳號檔 | `ACCOUNTS_FILE`（預設 `data/runtime/accounts.json`，不進 git）；沒檔案時依 `data/auth/demo_accounts.json` 建 5 個示範帳號（預設密碼）；載入既有帳號檔時把姓名結尾的「（虛構）」／「(虛構)」去掉並寫回（F-254 一次性轉換，log「已轉換 N 個帳號姓名」）；寫檔「暫存檔＋`os.replace`」；登入紀錄最近 10 筆；`list_accounts()`、`get()`、`all_users()`、`pub()`（去掉 pw） |
 | `backend/app/auth/audit.py` | 帳號稽核（只增不改） | `AUTH_AUDIT_LOG`（預設 `data/runtime/auth_audit.jsonl`）；改角色、改權限、改姓名（管理員）、重設密碼；沒有修改或刪除函式 |
 | `backend/app/auth/deps.py` | 驗證依賴 | `require_login`（全站；`is_public(method, path)`：`PUBLIC_PREFIXES`＝`/api/health`、`/api/auth/login`〔這兩個完全比對且方法要對〕、`/api/partner/`、`/api/public/`，鐵律 30）、`require_roles(*roles)`、`require_admin`、`current_user(request)`、`ensure_workflow(request, wf)`、`api_error(status, code, msg)`、`actor_of(user, fallback)`／`request_actor(request, fallback)`（F-94 稽核的操作者姓名與 user_id） |
 
@@ -618,6 +618,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
+| `backend/tests/test_uiux_second.py` | T-HN-180～184 | UI／UX 第二份：官網首頁導覽／精簡／頁尾、帳號管理精簡（原始碼靜態檢查；畫面由瀏覽器驗收）、行員姓名沒有「（虛構）」＋舊帳號檔一次性轉換 |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
 | `backend/tests/test_auth_login.py` | T-HN-058～061、068 | 從路由表自動列出所有 `/api/*`，沒 token 都 401；5 個示範帳號登入與 `/api/me`；鎖定（可替換時鐘）；token 竄改、過期、別的 secret；登入紀錄 10 筆 |
 | `backend/tests/test_auth_account.py` | T-HN-062～064、067 | 改密碼各種錯誤碼；個人資料；帳號管理（403、改角色、重設密碼、最後一位管理員 409、稽核只增不改）；帳號持久與重置 Demo 不影響帳號 |
@@ -855,7 +856,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/auth/device.ts` | 裝置字串（F-86） | `device()` →「Chrome・macOS」格式（照法巴 auth.js 逐行改寫） |
 | `frontend/src/auth/LoginPage.tsx` | 登入頁（F-86） | 左紅色品牌區（反白 logo、pitch 一句）、右登入卡：Email、密碼顯示／隱藏、記住我（預設勾）、錯誤在按鈕上方、「登入中…」、429 鎖定倒數（存 localStorage，重新整理接著倒數）、`expiredMessage`；5 個示範帳號膠囊帶入 Email＋預設密碼不自動送出；成功後導到 `?next=`、或原本的 hash、或首頁 |
 | `frontend/src/auth/AccountPage.tsx` | 個人帳戶（F-87，`#/account`） | 個人資料（姓名、職稱、聯絡 Email、分機、頭像色 6 選 1；角色、部門、權限唯讀；存檔 `setMe()`）、修改密碼（`PasswordForm`；預設密碼提示）、登入紀錄 10 筆；`?section=password` 捲到修改密碼 |
-| `frontend/src/auth/AdminUsersPage.tsx` | 帳號管理（F-88，`#/admin/users`） | 帳號列表（頭像、姓名、Email、角色下拉、權限下拉、上次登入、預設密碼／已自訂、重設〔確認對話框〕）；後端錯誤（409 最後一位管理員）直接顯示；分頁「操作紀錄」（F-95，`api.adminAudit()`） |
+| `frontend/src/auth/AdminUsersPage.tsx` | 帳號管理（F-88，`#/admin/users`） | 帳號列表（F-253：頭像＋姓名、Email、角色下拉〔只顯示角色名〕、權限下拉、「重設密碼」〔確認對話框〕；上次登入與預設密碼標籤不顯示，API 照回；無副標與說明小字）；後端錯誤（409 最後一位管理員）直接顯示；分頁「操作紀錄」（F-95，`api.adminAudit()`） |
 | `frontend/src/auth/UserMenu.tsx` | 使用者按鈕與選單（F-87） | 紅色膠囊（頭像＋姓名＋▾）；選單：姓名、角色、部門、個人帳戶、修改密碼（對話框）、登出；管理員多帳號管理、其他示範 › 流程 R；點外面或 Esc 關閉 |
 
 ### frontend/src/shell/
@@ -959,11 +960,11 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/brand/brand.css` | 色票 | 同 F-80，另有 `--site-nav-h` |
 | `web/src/brand/Logo.tsx` | Logo | 複製自 `frontend/src/auth/Logo.tsx` |
 | `web/src/site/` | 外框（F-225） | |
-| `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業分頁、回首頁、窄螢幕漢堡選單；頁尾「示範系統…」＋「行員後台 →」（`/staff/`） |
+| `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業／其他分頁、回首頁、窄螢幕漢堡選單（F-250：首頁 `#/` 不顯示分頁、回首頁、漢堡）；頁尾只有「行員後台 →」（`/staff/`，F-252） |
 | `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |
 | `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
 | `web/src/pages/` | 頁面 | |
-| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260） | 大標、副標、個人／企業／其他三張一樣大的卡片、三個特色 |
+| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | 大標（64px／手機 34px）＋個人／企業／其他三張一樣大的卡片，垂直置中；副標與三個特色已刪 |
 | `web/src/pages/PersonalPage.tsx` | 個人端骨架（F-224） | 三張灰色「即將推出」卡片 |
 | `web/src/other/` | 官網「其他」：AI 小幫手（F-260～F-275） | 呼叫 `/api/public/guide/*`（不帶 token） |
 | `web/src/other/OtherPage.tsx` | `#/other` 頁 | |

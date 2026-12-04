@@ -313,7 +313,7 @@ def patch_section(proposal_id: str, section_id: str, body: SectionIn, request: R
         session.lock.release()
 
 
-REVIEWER_NAME = "林主管（虛構）"
+REVIEWER_NAME = "林主管"
 
 
 class ReviewIn(BaseModel):

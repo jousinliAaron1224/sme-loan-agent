@@ -1,5 +1,6 @@
 // F-88 帳號管理頁（#/admin/users，只給管理員）。介面約定：沒有 props。
-// 照法巴版 views-system.js「使用者與權限」分頁：每列頭像＋姓名（你）＋職稱、角色下拉、權限下拉、上次登入、密碼（預設／已自訂＋重設）。
+// F-253（UIUX 第二份 21.6）：畫面欄位只留頭像＋姓名（你）、Email、角色下拉（只顯示角色名）、權限下拉、「重設密碼」按鈕；
+// 「上次登入」與「預設密碼」標籤不顯示（API 欄位照樣回）；不放副標與說明小字。
 // 改了就存、錯誤（例如 409「至少要保留一位管理員。」）直接顯示並重新載入；重設密碼加確認對話框（README 14.3）。
 // P1（F-95）：分頁「操作紀錄」列出帳號稽核。
 import { useCallback, useEffect, useState } from "react";
@@ -109,8 +110,7 @@ function UsersTab() {
               <th>Email</th>
               <th>角色</th>
               <th>權限</th>
-              <th>上次登入</th>
-              <th>密碼</th>
+              <th aria-label="操作" />
             </tr>
           </thead>
           <tbody>
@@ -130,7 +130,9 @@ function UsersTab() {
                       </div>
                     </div>
                   </td>
-                  <td className="auth-small">{r.email}</td>
+                  <td className="auth-small adm-email" title={r.email}>
+                    {r.email}
+                  </td>
                   <td>
                     <select
                       className="adm-select"
@@ -144,7 +146,7 @@ function UsersTab() {
                     >
                       {ROLE_ORDER.map((k) => (
                         <option key={k} value={k}>
-                          {ROLES[k].name}（{ROLES[k].dept}）
+                          {ROLES[k].name}
                         </option>
                       ))}
                     </select>
@@ -167,11 +169,9 @@ function UsersTab() {
                       ))}
                     </select>
                   </td>
-                  <td className="auth-small auth-tnum">{r.last_login ? fmtDateTime(r.last_login) : <span className="auth-muted">尚未登入</span>}</td>
                   <td className="adm-pw">
-                    <span className={r.default_password ? "adm-pill adm-pill-warn" : "adm-pill"}>{r.default_password ? "預設密碼" : "已自訂"}</span>
                     <button type="button" className="auth-btn auth-btn-secondary auth-btn-sm" disabled={busy} onClick={() => setResetTarget(r)}>
-                      重設
+                      重設密碼
                     </button>
                   </td>
                 </tr>
@@ -180,9 +180,6 @@ function UsersTab() {
           </tbody>
         </table>
       </div>
-      <p className="auth-note">
-        角色決定登入後能用哪些模組與首頁內容。忘記密碼時可在這裡重設為預設密碼，本人登入後可從右上角自行修改。至少要保留一位管理員。
-      </p>
 
       {resetTarget && (
         <Modal title="重設密碼" onClose={() => setResetTarget(null)}>
@@ -269,7 +266,6 @@ export function AdminUsersPage() {
     <div className="adm-page">
       <header className="adm-head">
         <h1>帳號管理</h1>
-        <p className="auth-muted">管理行員帳號的角色、權限與密碼。</p>
       </header>
       <div className="adm-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={tab === "users"} className={tab === "users" ? "on" : ""} onClick={() => setTab("users")}>

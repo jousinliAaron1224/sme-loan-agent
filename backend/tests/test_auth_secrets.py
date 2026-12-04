@@ -30,7 +30,7 @@ def test_T_HN_066_no_password_or_secret_leaks(client, anon_client, caplog, capfd
     responses.append(json.dumps(login_as(anon_client, "A001"), ensure_ascii=False))
     for path in ("/api/me", "/api/me/logins", "/api/users"):
         keep(anon_client.get(path))
-    keep(anon_client.patch("/api/me", json={"name": "周理專（虛構）", "title": "理專"}))
+    keep(anon_client.patch("/api/me", json={"name": "周理專", "title": "理專"}))
     keep(anon_client.post("/api/me/password", json={"current_password": WRONG_PW, "new_password": NEW_PW}))
     keep(anon_client.post("/api/me/password", json={"current_password": DEFAULT_PASSWORD, "new_password": "short1"}))
     keep(anon_client.post("/api/me/password", json={"current_password": DEFAULT_PASSWORD, "new_password": NEW_PW}))

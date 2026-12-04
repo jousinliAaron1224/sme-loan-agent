@@ -68,7 +68,7 @@ def sign_case(case_id, conclusion="conditional"):
     st = get_store()
     case = st.case(case_id)
     st.add_version(case_id, [case.current().pages[0] + "\n（法遵修訂）非針對個別客戶之投資建議。"], "revise")
-    case.opinion.chosen, case.opinion.signed_by, case.status = conclusion, "法遵主管（虛構）", "signed"
+    case.opinion.chosen, case.opinion.signed_by, case.status = conclusion, "法遵主管", "signed"
 
 
 # ---- T-HN-106 ----

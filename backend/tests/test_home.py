@@ -21,11 +21,11 @@ from app.llm.gateway import LLMGateway
 
 DATA = Path(__file__).resolve().parents[2] / "data"
 USERS = {
-    "advisor": {"user_id": "A001", "name": "周理專（虛構）", "role": "advisor", "perm": "member"},
-    "wealth_supervisor": {"user_id": "S001", "name": "高主管（虛構）", "role": "wealth_supervisor", "perm": "member"},
-    "rm": {"user_id": "RM01", "name": "陳經理（虛構）", "role": "rm", "perm": "member"},
-    "credit_reviewer": {"user_id": "CR01", "name": "林審查（虛構）", "role": "credit_reviewer", "perm": "member"},
-    "admin": {"user_id": "ADM01", "name": "系統管理員（虛構）", "role": "admin", "perm": "admin"},
+    "advisor": {"user_id": "A001", "name": "周理專", "role": "advisor", "perm": "member"},
+    "wealth_supervisor": {"user_id": "S001", "name": "高主管", "role": "wealth_supervisor", "perm": "member"},
+    "rm": {"user_id": "RM01", "name": "陳經理", "role": "rm", "perm": "member"},
+    "credit_reviewer": {"user_id": "CR01", "name": "林審查", "role": "credit_reviewer", "perm": "member"},
+    "admin": {"user_id": "ADM01", "name": "系統管理員", "role": "admin", "perm": "admin"},
 }
 POSTER_FIELDS = {"key", "kind", "title", "desc", "date", "num", "unit", "cap", "bars", "link"}
 
@@ -145,7 +145,7 @@ def test_T_HN_069_counts_follow_session_reports(gateway_spy):
     approved = SimpleNamespace(kind="credit", case_id="CR-004", status="approved", results={}, review={},
                                latest_check={}, unanswered_high=lambda: [])
     proposal = SimpleNamespace(kind="wealth", proposal_id="WP-1", customer_id="W001", client_name="王建民（虛構）",
-                               advisor_name="周理專（虛構）", status="pending_review",
+                               advisor_name="周理專", status="pending_review",
                                review={"submitted_at": "2026-12-04 09:00"}, latest_check={"warn_count": 2})
     props = [*reports, approved, proposal]
 
@@ -167,9 +167,9 @@ def test_T_HN_069_counts_follow_session_reports(gateway_spy):
     assert _poster(sup, "proposals")["num"] == 1
 
     admin = build_home(USERS["admin"], proposals=props, accounts=[
-        {"user_id": "A001", "name": "周理專（虛構）", "pw_changed_at": None,
+        {"user_id": "A001", "name": "周理專", "pw_changed_at": None,
          "logins": [{"ts": "2026-12-04T09:00:00", "device": "Mac"}]},
-        {"user_id": "ADM01", "name": "系統管理員（虛構）", "pw_changed_at": "2026-12-04T08:00:00", "logins": []},
+        {"user_id": "ADM01", "name": "系統管理員", "pw_changed_at": "2026-12-04T08:00:00", "logins": []},
     ], today="2026-12-04")
     system = _poster(admin, "system")
     assert system["num"] == 1 and system["title"] == "2 個帳號，今天 1 人登入"

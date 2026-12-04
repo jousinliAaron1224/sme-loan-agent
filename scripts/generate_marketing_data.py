@@ -50,12 +50,12 @@ GIVEN = ["志明", "淑芬", "雅婷", "家豪", "怡君", "俊宏", "美玲", "
          "佳蓉", "啟明", "雅惠", "博文"]
 
 ADVISORS = [
-    {"advisor_id": "A001", "name": "周理專（虛構）", "branch": "示範分行（虛構）", "is_demo_user": True},
-    {"advisor_id": "A002", "name": "吳理專（虛構）", "branch": "示範東區分行（虛構）", "is_demo_user": False},
-    {"advisor_id": "A003", "name": "孫理專（虛構）", "branch": "示範西區分行（虛構）", "is_demo_user": False},
-    {"advisor_id": "A004", "name": "馬理專（虛構）", "branch": "示範南區分行（虛構）", "is_demo_user": False},
-    {"advisor_id": "A005", "name": "朱理專（虛構）", "branch": "示範北區分行（虛構）", "is_demo_user": False},
-    {"advisor_id": "A006", "name": "胡理專（虛構）", "branch": "示範中區分行（虛構）", "is_demo_user": False},
+    {"advisor_id": "A001", "name": "周理專", "branch": "示範分行（虛構）", "is_demo_user": True},
+    {"advisor_id": "A002", "name": "吳理專", "branch": "示範東區分行（虛構）", "is_demo_user": False},
+    {"advisor_id": "A003", "name": "孫理專", "branch": "示範西區分行（虛構）", "is_demo_user": False},
+    {"advisor_id": "A004", "name": "馬理專", "branch": "示範南區分行（虛構）", "is_demo_user": False},
+    {"advisor_id": "A005", "name": "朱理專", "branch": "示範北區分行（虛構）", "is_demo_user": False},
+    {"advisor_id": "A006", "name": "胡理專", "branch": "示範中區分行（虛構）", "is_demo_user": False},
 ]
 
 # 示範客群（虛構分類）：priority 小的先比對，第一個符合的就是客戶的客群；SG05 沒有條件＝其他都不符合時的歸屬。

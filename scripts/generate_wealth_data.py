@@ -169,8 +169,8 @@ SCENARIOS = {
 # ---------------------------------------------------------------------------
 # 客戶
 # ---------------------------------------------------------------------------
-ADVISOR = {"advisor_id": "A001", "name": "周理專（虛構）", "role": "advisor"}
-SUPERVISOR = {"advisor_id": "S001", "name": "高主管（虛構）", "role": "supervisor", "client_ids": []}
+ADVISOR = {"advisor_id": "A001", "name": "周理專", "role": "advisor"}
+SUPERVISOR = {"advisor_id": "S001", "name": "高主管", "role": "supervisor", "client_ids": []}
 
 # 三位示範客戶（計畫 2.3，寫死）。holdings 欄位：(product_id 或 deposit, deposit_type, maturity_date,
 #   amount_twd, cost_twd, purchase_date, funding_source)；表上沒寫的成本、日期、資金來源是工程預設。

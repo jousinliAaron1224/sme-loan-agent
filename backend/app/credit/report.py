@@ -35,7 +35,7 @@ SECTIONS: list[tuple[str, str, bool]] = [
 ]
 WRITABLE = tuple(sid for sid, _, w in SECTIONS if w)
 DEFAULT_DISCLAIMER = "本授信報告由 AI 輔助產生，經 RM 審閱；內容為建議，不代表核貸決定"
-RM_NAME = "陳經理（虛構）"
+RM_NAME = "陳經理"
 # 工具結果 → 審查員快照的欄位名（credit/reviewer.py 的 view）
 VIEW_KEYS = {"analyze_financials": "financials", "analyze_bank_relationship": "relationship", "cross_validate": "crossval",
              "estimate_credit_need": "need", "evaluate_collateral": "collateral", "score_credit": "score",

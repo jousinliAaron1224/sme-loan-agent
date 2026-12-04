@@ -12,7 +12,7 @@ from .auth.deps import request_actor, require_roles
 from .auth.roles import CREDIT_DECISION_ROLES
 
 router = APIRouter(prefix="/api/credit")
-REVIEW_DEPT = "審查部 林襄理（虛構）"
+REVIEW_DEPT = "審查部 林襄理"
 
 
 def _sessions():

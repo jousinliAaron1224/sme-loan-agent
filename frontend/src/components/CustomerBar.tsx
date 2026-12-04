@@ -67,8 +67,8 @@ export function CustomerBar({ customers, customerId, detail, health, busy, onSwi
         <label className="picker shell-view-picker">
           檢視身分
           <select value={role} disabled={busy} onChange={(e) => onRole(e.target.value as "advisor" | "supervisor")}>
-            <option value="advisor">{credit ? "RM：陳經理（虛構）" : "理專：周理專（虛構）"}</option>
-            <option value="supervisor">{credit ? "審查部：林襄理（虛構）" : "主管：林主管（虛構）"}</option>
+            <option value="advisor">{credit ? "RM：陳經理" : "理專：周理專"}</option>
+            <option value="supervisor">{credit ? "審查部：林襄理" : "主管：林主管"}</option>
           </select>
         </label>
       )}

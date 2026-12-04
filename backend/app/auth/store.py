@@ -4,6 +4,7 @@
 - 沒有帳號檔時，依 `data/auth/demo_accounts.json`（進 git、不含密碼）建立示範帳號，密碼都是預設密碼（F-82）。
 - 欄位名照法巴版（README 14.3.3）：user_id、name、email、contact_email、ext、title、avatar_color、role、perm、
   pw、pw_changed_at、logins、updated_at。`pw` 只在這個模組與 api_auth 內部用，**對外一律用 pub()／list_accounts()**。
+- 載入既有帳號檔時，姓名結尾的「（虛構）」去掉並寫回（F-254 一次性轉換）。
 - 「重置 Demo」（POST /api/reset）不會碰這裡（README 14.3.2）。
 """
 from __future__ import annotations
@@ -56,12 +57,36 @@ def _write(accounts: dict[str, dict]) -> None:
     os.replace(tmp, path)
 
 
+FAKE_SUFFIXES = ("（虛構）", "(虛構)")
+
+
+def _strip_fake_suffix(accounts: dict[str, dict]) -> int:
+    """F-254 一次性轉換：舊帳號檔的姓名結尾「（虛構）」／「(虛構)」去掉（只動 name）。回傳轉換幾個。"""
+    n = 0
+    for u in accounts.values():
+        name = str(u.get("name") or "")
+        for suf in FAKE_SUFFIXES:
+            if name.endswith(suf) and name[: -len(suf)].strip():
+                u["name"] = name[: -len(suf)].rstrip()
+                n += 1
+                break
+    if n:
+        print(f"[auth] 已轉換 {n} 個帳號姓名", flush=True)
+    return n
+
+
 def _load() -> dict[str, dict]:
     path = accounts_path()
     if path.is_file():
         raw = json.loads(path.read_text(encoding="utf-8"))
         items = raw["items"] if isinstance(raw, dict) else raw
-        return {u["user_id"]: u for u in items}
+        accounts = {u["user_id"]: u for u in items}
+        if _strip_fake_suffix(accounts):
+            try:
+                _write(accounts)
+            except OSError as exc:
+                print(f"[auth] 帳號檔寫入失敗：{type(exc).__name__}", flush=True)
+        return accounts
     accounts = _seed()
     try:
         _write(accounts)

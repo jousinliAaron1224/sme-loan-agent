@@ -1,17 +1,17 @@
 {
  "note": "示範帳號（README 14.3.2，工程預設；姓名皆為虛構）。這個檔不含密碼：第一次啟動時依這裡建立 data/runtime/accounts.json，密碼都是 backend/app/auth/passwords.py 的預設密碼。",
  "items": [
-  {"user_id": "A001", "name": "周理專（虛構）", "role": "advisor", "perm": "member", "email": "advisor@workbench.demo", "avatar_color": "#C8161D"},
-  {"user_id": "S001", "name": "高主管（虛構）", "role": "wealth_supervisor", "perm": "member", "email": "supervisor@workbench.demo", "avatar_color": "#8A1C1C"},
-  {"user_id": "RM01", "name": "陳經理（虛構）", "role": "rm", "perm": "member", "email": "rm@workbench.demo", "avatar_color": "#2F5D8A"},
-  {"user_id": "CR01", "name": "林審查（虛構）", "role": "credit_reviewer", "perm": "member", "email": "reviewer@workbench.demo", "avatar_color": "#3F6B4E"},
-  {"user_id": "CP01", "name": "吳法遵（虛構）", "role": "compliance_officer", "perm": "member", "email": "compliance@workbench.demo", "avatar_color": "#6B4E9B"},
-  {"user_id": "CP02", "name": "許主管（虛構）", "role": "compliance_head", "perm": "member", "email": "compliance-head@workbench.demo", "avatar_color": "#8A1C1C"},
-  {"user_id": "MK01", "name": "蔡企劃（虛構）", "role": "marketing_planner", "perm": "member", "email": "marketing@workbench.demo", "avatar_color": "#C8161D"},
-  {"user_id": "MK02", "name": "鄭主管（虛構）", "role": "marketing_head", "perm": "member", "email": "marketing-head@workbench.demo", "avatar_color": "#8A1C1C"},
-  {"user_id": "RS01", "name": "江研究（虛構）", "role": "researcher", "perm": "member", "email": "research@workbench.demo", "avatar_color": "#2F5D8A"},
-  {"user_id": "RS02", "name": "孫主管（虛構）", "role": "research_head", "perm": "member", "email": "research-head@workbench.demo", "avatar_color": "#3F6B4E"},
-  {"user_id": "SQ01", "name": "何主管（虛構）", "role": "service_supervisor", "perm": "member", "email": "service-qa@workbench.demo", "avatar_color": "#6B4E9B"},
-  {"user_id": "ADM01", "name": "系統管理員（虛構）", "role": "admin", "perm": "admin", "email": "admin@workbench.demo", "avatar_color": "#4A4A4A"}
+  {"user_id": "A001", "name": "周理專", "role": "advisor", "perm": "member", "email": "advisor@workbench.demo", "avatar_color": "#C8161D"},
+  {"user_id": "S001", "name": "高主管", "role": "wealth_supervisor", "perm": "member", "email": "supervisor@workbench.demo", "avatar_color": "#8A1C1C"},
+  {"user_id": "RM01", "name": "陳經理", "role": "rm", "perm": "member", "email": "rm@workbench.demo", "avatar_color": "#2F5D8A"},
+  {"user_id": "CR01", "name": "林審查", "role": "credit_reviewer", "perm": "member", "email": "reviewer@workbench.demo", "avatar_color": "#3F6B4E"},
+  {"user_id": "CP01", "name": "吳法遵", "role": "compliance_officer", "perm": "member", "email": "compliance@workbench.demo", "avatar_color": "#6B4E9B"},
+  {"user_id": "CP02", "name": "許主管", "role": "compliance_head", "perm": "member", "email": "compliance-head@workbench.demo", "avatar_color": "#8A1C1C"},
+  {"user_id": "MK01", "name": "蔡企劃", "role": "marketing_planner", "perm": "member", "email": "marketing@workbench.demo", "avatar_color": "#C8161D"},
+  {"user_id": "MK02", "name": "鄭主管", "role": "marketing_head", "perm": "member", "email": "marketing-head@workbench.demo", "avatar_color": "#8A1C1C"},
+  {"user_id": "RS01", "name": "江研究", "role": "researcher", "perm": "member", "email": "research@workbench.demo", "avatar_color": "#2F5D8A"},
+  {"user_id": "RS02", "name": "孫主管", "role": "research_head", "perm": "member", "email": "research-head@workbench.demo", "avatar_color": "#3F6B4E"},
+  {"user_id": "SQ01", "name": "何主管", "role": "service_supervisor", "perm": "member", "email": "service-qa@workbench.demo", "avatar_color": "#6B4E9B"},
+  {"user_id": "ADM01", "name": "系統管理員", "role": "admin", "perm": "admin", "email": "admin@workbench.demo", "avatar_color": "#4A4A4A"}
  ]
 }
