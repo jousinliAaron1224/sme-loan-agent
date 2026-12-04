@@ -1,4 +1,4 @@
-"""F-295 客服品質引導式工作頁：T-HN-220～T-HN-224（模組部分的 T-HN-157／158／160／161）。一律離線（mock）。"""
+"""F-295 客服品質引導式工作頁：T-HN-157／158／160／161 的客服品質部分（變更文件第 10 節）。一律離線（mock）。"""
 from __future__ import annotations
 
 import pytest
@@ -45,7 +45,7 @@ def handle_all(client, state):
     return state
 
 
-def test_t_hn_220_service_qa_walkthrough(sq):
+def test_T_HN_161_service_qa_walkthrough(sq):
     """T-HN-161：6 通走完；分數、送出的輔導卡、轉法遵和舊流程（T-HN-125）一致。"""
     s = sq.get(BASE).json()
     assert s["at"] == "batch" and s["title"].startswith("今日通話品檢")
@@ -83,7 +83,7 @@ def test_t_hn_220_service_qa_walkthrough(sq):
     assert s["steps"][0]["summary"].startswith("6 通完成")
 
 
-def test_t_hn_221_back_keeps_values_and_stale(sq):
+def test_T_HN_157_service_qa_back_keeps_values_and_stale(sq):
     """T-HN-157：回上一步保留值；改了處理方式 → 輔導卡確認變 stale。"""
     sq.get(BASE)
     ev(sq, "next")
@@ -101,7 +101,7 @@ def test_t_hn_221_back_keeps_values_and_stale(sq):
     assert s["steps"][2]["status"] == "current" and s["steps"][3]["status"] == "stale"
 
 
-def test_t_hn_222_events_do_not_call_model(sq, monkeypatch):
+def test_T_HN_158_service_qa_events_do_not_call_model(sq, monkeypatch):
     """T-HN-158：field／select／goto／back 不呼叫模型、不加對話；next 只加一則。"""
     from app.llm.providers import mock_provider
     calls = []
@@ -120,7 +120,7 @@ def test_t_hn_222_events_do_not_call_model(sq, monkeypatch):
     assert len(s["chat"]) == n_chat + 1
 
 
-def test_t_hn_223_agent_text_rules(sq):
+def test_T_HN_160_service_qa_agent_text_rules(sq):
     """T-HN-160：每則 Agent 訊息 ≤ 60 字、最多一個問號、選項 0 或 2～4 個；不出現英文工具名。"""
     sq.get(BASE)
     ev(sq, "next")
@@ -140,6 +140,6 @@ def test_t_hn_223_agent_text_rules(sq):
         assert bad not in text
 
 
-def test_t_hn_224_permissions_and_unknown(client):
+def test_T_HN_157_service_qa_unknown_subject(client):
     login_as(client, "SQ01")
     assert client.get("/api/service_qa/guided/QA-99").status_code == 404

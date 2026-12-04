@@ -92,18 +92,31 @@ def compliance_answer(text: str, ctx: dict) -> str:
 
 # ── 投研報告（F-294）──
 ASK["research"] = {
-    "highlights": ("本月要重點談哪些？", []),
-    "views": ("請逐類選擇觀點。", []),
-    "draft": ("草稿是否進入審稿？", ["進入審稿"]),
-    "review": ("請逐則處理審稿意見。", []),
-    "client": ("", []),
-    "publish": ("是否送研究主管發布？", ["送出"]),
+    "highlights": ("本月有 {moves} 則顯著變動，要重點談哪些？", []),
+    "views": ("請逐類選擇本月觀點，這是研究員的判斷。", []),
+    "draft": ("草稿已完成 {sections} 段，是否進入審稿？", ["進入審稿", "先修改段落"]),
+    "review": ("審稿員提出 {questions} 則意見，請逐則處理。", []),
+    "client": ("客戶版已產生並送法遵檢核。", []),
+    "publish": ("是否送研究主管發布？", ["送出", "再檢查一次"]),
 }
-RECAP["research"] = {}
+RECAP["research"] = {
+    "highlights": "已選 {picked} 則重點。",
+    "views": "觀點已記錄，開始起草。",
+    "draft": "草稿進入審稿。",
+    "review": "{handled} 則審稿意見已處理。",
+    "client": "客戶版與法遵已確認。",
+}
 
 
 def research_answer(text: str, ctx: dict) -> str:
-    return ""
+    t = text or ""
+    if "觀點" in t:
+        return "觀點由研究員逐類決定；變更觀點需附理由與至少 2 個資料依據。"
+    if "法遵" in t or "客戶版" in t:
+        return "客戶版會拿掉理專面談重點，送法遵核決後才能發布。"
+    if "審稿" in t:
+        return "審稿員只提問不改稿；高嚴重度意見處理完才能發布。"
+    return "已收到問題，請參考目前步驟的內容。"
 
 
 # ── 客服品質（F-295）──
