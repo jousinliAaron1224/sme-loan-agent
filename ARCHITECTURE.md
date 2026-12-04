@@ -228,6 +228,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/config.py` | 設定：`PARTNER_DATA_DIR`（預設 `data/partner`）、`PARTNER_RUNTIME_DIR`（預設 `data/partner/runtime`，不進 git） | 整合時改過 |
 | `backend/app/partner/evidence.py` | 憑證（每個數字附來源文件與位置） | 照抄 |
 | `backend/app/partner/panels.py` | 工作面板資料 | 照抄 |
+| `backend/app/partner/steps.py` | F-42 步驟清單（共用）：done／需重新確認／未開始、回上一步、下一步、步驟畫面資料；各模組只提供步驟內容 | 12/4 從 `sme_loan/flow.py` 抽出（Chris 範圍掛勾） |
 | `backend/app/partner/progress.py` | 送件後的進度軸 | 照抄 |
 | `backend/app/partner/state.py` | 示範客戶狀態（存 `runtime/state.json`，所有訪客共用一位 demo 客戶） | 照抄 |
 | `backend/app/partner/agent/__init__.py` | package 標記 | 照抄 |
@@ -250,10 +251,12 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/llm/types.py` | 沿用 `app.llm.types` | 照抄 |
 | `backend/app/partner/modules/__init__.py` | package 標記 | 照抄 |
 | `backend/app/partner/modules/registry.py` | 模組註冊 | 照抄 |
+| `backend/app/partner/modules/handlers.py` | 模組對照表：`api.py` 與 Agent 迴圈依 `state["module"]` 找模組；新模組加一行 | 12/4 掛勾 |
 | `backend/app/partner/modules/sme_loan/__init__.py` | 企業貸款模組 | 照抄 |
 | `backend/app/partner/modules/sme_loan/const.py` | 常數 | 照抄 |
 | `backend/app/partner/modules/sme_loan/facts.py` | 事實整理 | 照抄 |
 | `backend/app/partner/modules/sme_loan/flow.py` | 諮詢 → 送件 → 進度流程 | 照抄 |
+| `backend/app/partner/modules/sme_loan/handler.py` | 企業貸款接到模組對照表的介面 | 12/4 掛勾 |
 | `backend/app/partner/modules/sme_loan/forms.py` | 申請表單 | 照抄 |
 | `backend/app/partner/modules/sme_loan/present.py` | 畫面資料 | 照抄 |
 | `backend/app/partner/modules/sme_loan/service.py` | 服務邏輯 | 照抄 |

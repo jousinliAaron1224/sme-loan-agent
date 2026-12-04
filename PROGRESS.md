@@ -312,3 +312,8 @@
 - 用真的 Bedrock／Anthropic 跑一輪（provider 程式已寫好但還沒用真憑證測過）。
 - 資料檢索 P1：F-16 向量召回還沒接上檢索；P2 的 F-18 不做。
 - 題目確定後：結合「客戶資料工具＋文件檢索」的 demo 題（例如企業客戶問「我符不符合週轉金貸款資格」→ 讀財報＋查 KB-05）。
+
+## 2026-12-04 企業客戶模組（Chris 範圍）
+
+- 14:10 模組掛勾：步驟清單抽成共用 `backend/app/partner/steps.py`（使用者決定，企業貸款行為不變）；模組對照表 `partner/modules/handlers.py`（`api.py` 的畫面資料、對話、事件、預約回電與 Agent 迴圈依 `state["module"]` 查表）；registry 尾端登記 `biz-account`、`trade-lc`、`payroll`（`planned`，尚不分派）；`OTHER` 移除「開戶」。計畫見 `docs/plans/README_企業客戶模組計畫.md`。
+- 待協調：多個模組上線後首頁開場改中性問句與模組選項（會改到企業貸款開場）。

@@ -2,7 +2,10 @@
 在工作頁上改內容只更新工作頁，不產生對話；按「下一步」才新增一則訊息（F-42 互動節奏）。"""
 from __future__ import annotations
 
+import sys
+
 from ... import panels, state
+from ... import steps as steps_
 from ...engine import guarantee, store
 from ...engine.products import conditions
 from ...evidence import Facts
@@ -38,9 +41,7 @@ def validate(spec) -> dict:
 
 
 def drafting() -> bool:
-    """送出前：畫面是步驟清單；送出後：畫面是進度軸。"""
-    s = state.get()
-    return bool(s["module"]) and s["stage"] != "submitted"
+    return steps_.drafting()
 
 
 # ---------- 步驟 ----------
@@ -62,30 +63,29 @@ def inputs(step: str) -> list:
     return term + [a.get("purpose"), s["consent"]] + file("D04", "D05")
 
 
+_M = sys.modules[__name__]
+FINAL = "submit"
+ACTOR = service.OWNER
+
+
 def status(step: str) -> str:
-    """done／stale（需重新確認）／todo。"""
-    signed = state.get()["signed"]
-    if step not in signed:
-        return "todo"
-    return "done" if signed[step] == inputs(step) else "stale"
+    return steps_.status(_M, step)
 
 
 def frontier() -> str:
-    return next((k for k in IDS if status(k) != "done"), IDS[-1])
+    return steps_.frontier(_M)
 
 
 def reachable(step: str) -> bool:
-    return step in IDS and (status(step) == "done" or step == frontier())
+    return steps_.reachable(_M, step)
 
 
 def sign(step: str) -> None:
-    state.get()["signed"][step] = inputs(step)
+    steps_.sign(_M, step)
 
 
 def goto(step: str) -> None:
-    if not drafting() or not reachable(step):
-        raise state.ActionError("此步驟尚未開放")
-    state.get()["at"] = step
+    steps_.goto(_M, step)
 
 
 def can_next(step: str) -> bool:
@@ -101,35 +101,35 @@ def can_next(step: str) -> bool:
     return True
 
 
-def next_step() -> None:
-    """確認目前步驟，對話新增一則總結並帶出下一步。"""
+def next_error(step: str) -> str:
+    return {"basic": "請完成申貸基本資料", "plans": "請選擇欲申請之方案", "docs": "應備文件尚未備妥", "health": "請先同意查詢聯徵並進行體檢"}[step]
+
+
+def before_next(step: str) -> bool:
     s = state.get()
-    if not drafting():
-        raise state.ActionError("申請已送出")
-    step = s["at"]
-    if step == "submit":
-        raise state.ActionError("請確認後送出申請")
-    if not can_next(step):
-        raise state.ActionError({"basic": "請完成申貸基本資料", "plans": "請選擇欲申請之方案", "docs": "應備文件尚未備妥", "health": "請先同意查詢聯徵並進行體檢"}[step])
     if step == "basic":
         if not service.recommend():
             service.say("目前條件查無符合之方案，請調整申貸基本資料或預約行員回電。")
-            return
+            return False
         if s["product_code"] and not any(r["code"] == s["product_code"] for r in service.recommend()):
             s["product_code"] = None
-    sign(step)
-    state.audit(service.OWNER, f"完成步驟：{TITLE[step]}")
-    s["at"] = frontier()
-    service.say(service.recap(step, s["at"]), step=step)
+    return True
+
+
+def recap(step: str, to: str) -> str:
+    return service.recap(step, to)
+
+
+def say(text: str, step: str) -> None:
+    service.say(text, step=step)
+
+
+def next_step() -> None:
+    steps_.next_step(_M)
 
 
 def back() -> None:
-    s = state.get()
-    i = IDS.index(s["at"]) if drafting() else 0
-    if i == 0:
-        raise state.ActionError("目前為第一步")
-    s["at"] = IDS[i - 1]
-    state.audit(service.OWNER, f"回上一步：{TITLE[s['at']]}")
+    steps_.back(_M)
 
 
 def summary(step: str, f: Facts) -> str:
@@ -150,22 +150,7 @@ def summary(step: str, f: Facts) -> str:
 
 
 def steps(f: Facts) -> list[dict]:
-    if not drafting():
-        return []
-    s, fr = state.get(), frontier()
-    if not reachable(s["at"]):  # 前面的步驟變了，先回到要重新確認的那一步
-        s["at"] = fr
-    out = []
-    for i, (k, title) in enumerate(STEPS):
-        st = status(k)
-        view = "current" if k == s["at"] else st if st != "todo" else "ready" if k == fr else "locked"
-        item = {"panel_id": k, "no": i + 1, "title": title, "status": view, "open": k == s["at"], "can_open": reachable(k),
-                "summary": summary(k, f) if st != "todo" and k != s["at"] else "", "can_back": i > 0, "can_next": False, "components": []}
-        if k == s["at"]:
-            item["can_next"] = can_next(k)
-            item["components"] = [{**c, "data": hydrate(c, f)} for c in validate(SPECS[k])["components"]]
-        out.append(item)
-    return out
+    return steps_.view(_M, f)
 
 
 # ---------- 步驟外的面板（送出後補件、調整、照會；或對話中要看的表單） ----------

@@ -8,12 +8,10 @@ from ..evidence import Facts, plain, plain_obj, used
 from ..llm import guard
 from ..llm.gateway import get_gateway, mock_gateway
 from ..llm.types import LLMError
-from ..modules.sme_loan import facts as loan_facts
-from ..modules.sme_loan import tools as loan_tools
+from ..modules import handlers
 from .prompts import SYSTEM
 
 MAX_STEPS = 5
-MODULE_TOOLS = {"sme-loan": loan_tools}
 FALLBACK = "查無相關資料，請預約行員回電。"
 LABEL = {"save_fields": "填寫申貸條件", "render_panel": "開啟工作頁", "focus_field": "說明欄位", "estimate": "試算", "get_product": "查方案", "list_documents": "整理文件清單",
          "health_check": "體檢", "status": "查進度", "set_terms": "準備調整申請內容", "submit_application": "準備送出", "book_callback": "準備預約回電"}
@@ -38,7 +36,7 @@ def history(chat: list[dict], text: str) -> list[dict]:
 
 
 def _loop(gw, text: str, chat: list[dict]) -> dict:
-    mod = MODULE_TOOLS[state.get()["module"]]
+    mod = handlers.get().tools
     with state.LOCK:
         snap = mod.snapshot()
     system = SYSTEM + "\n目前案件：" + json.dumps(snap, ensure_ascii=False)
@@ -85,7 +83,7 @@ def _loop(gw, text: str, chat: list[dict]) -> dict:
 def _settle(gw, final: str, says: list[str], facts: Facts | None, known) -> tuple[str, dict]:
     """把最後的文字加上出處；不合格就用工具自己的文字。"""
     if facts is None:
-        facts = loan_facts.build()
+        facts = handlers.get().facts()
     tool_text = says[-1] if says else FALLBACK
     if gw.is_mock or not final or plain(tool_text) == final:
         text = tool_text if says else (final or FALLBACK)
@@ -96,7 +94,7 @@ def _settle(gw, final: str, says: list[str], facts: Facts | None, known) -> tupl
             text = tool_text
     ids = used(text)
     if ids - set(facts.d):  # 工具文字用的 fact 不在這份裡（例如還沒同意前），重建一份
-        facts = loan_facts.build()
+        facts = handlers.get().facts()
     return text, facts.public(ids)
 
 

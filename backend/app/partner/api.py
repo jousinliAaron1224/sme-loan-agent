@@ -20,7 +20,7 @@ from .engine.products import conditions
 from .engine.text import clean
 from .evidence import used
 from .llm.gateway import get_gateway
-from .modules import registry
+from .modules import handlers, registry
 from .modules.sme_loan import facts as fx
 from .modules.sme_loan import flow, forms, present, service
 from .modules.sme_loan.const import CID
@@ -73,18 +73,17 @@ def modules():
 
 # ---------- 客戶 ----------
 def view(focus: dict | None = None, callback: bool = False) -> dict:
-    service.tick()
+    h = handlers.get()
+    h.tick()
     s = state.get()
-    f = fx.build()
-    panels, steps = flow.views(f), flow.steps(f)
+    f = h.facts()
+    panels, steps = h.panels(f), h.steps(f)
     nodes = progress.view(s["progress"], state.clock) if s["progress"] else []
-    for n in nodes:
-        if n["stage"] == "brief":
-            n["questions"] = service.questions()
-    out = {"epoch": s["epoch"], "company": store.borrower(CID)["name"], "started": bool(s["module"]), "stage": s["stage"],
+    h.decorate(nodes)
+    out = {"epoch": s["epoch"], "company": h.company(), "started": bool(s["module"]), "stage": s["stage"],
            "module": next((m["name"] for m in registry.active() if m["id"] == s["module"]), ""), "chat": s["chat"], "panels": panels, "steps": steps, "at": s["at"], "progress": nodes,
            "parked": [{"index": i, "label": "已送出的申請" if p["stage"] == "submitted" else "填寫中的申請"} for i, p in enumerate(s["parked"])],
-           "callback": s["callback"]["slot"] if s["callback"] else None, "slots": service.SLOTS, "situation": service.situation(), "focus": focus, "open_callback": callback}
+           "callback": s["callback"]["slot"] if s["callback"] else None, "slots": h.SLOTS, "situation": h.situation(), "focus": focus, "open_callback": callback}
     out["facts"] = f.public(used(panels) | used(steps) | used(nodes))
     return clean(out)
 
@@ -111,10 +110,10 @@ def chat(body: dict = Body(default={})):
                 return {"state": view(callback=True), "confirm": None}
             mod, other = registry.dispatch(text)
             if mod is None:
-                state.say(f"{registry.offer()}。其他業務請預約行員回電。" if other else f"{registry.offer()}。{service.QUESTION['purpose']}")
+                state.say(f"{registry.offer()}。其他業務請預約行員回電。" if other else f"{registry.offer()}。{handlers.get().first_question()}")
                 state.save()
                 return {"state": view(callback=False), "confirm": None}
-            service.begin()
+            handlers.get(mod).begin()
             state.save()
     res = loop.reply(text, before)
     with state.LOCK:
@@ -129,7 +128,7 @@ def chat(body: dict = Body(default={})):
 def event(body: dict = Body(default={})):
     value = body.get("value") if isinstance(body.get("value"), dict) else {}
     with state.LOCK:
-        focus = flow.event(str(body.get("event")), value, bool(body.get("confirm")))
+        focus = handlers.get().event(str(body.get("event")), value, bool(body.get("confirm")))
         state.save()
         return {"state": view(focus)}
 
@@ -137,7 +136,7 @@ def event(body: dict = Body(default={})):
 @router.post("/customer/callback")
 def callback(body: dict = Body(default={})):
     with state.LOCK:
-        service.book_callback(str(body.get("slot")))
+        handlers.get().book_callback(str(body.get("slot")))
         state.save()
         return {"state": view()}
 

@@ -1,0 +1,16 @@
+"""模組對照表：共用 API 與 Agent 迴圈依 state["module"] 找到模組。新增模組在 HANDLERS 加一行。
+
+每個 handler 提供：ID、SLOTS、tools（工具模組：TOOLS、run、snapshot）、begin、tick、facts、steps、panels、decorate、event、
+situation、book_callback、company、first_question。
+"""
+from __future__ import annotations
+
+from .. import state
+from .sme_loan import handler as sme_loan
+
+HANDLERS = {"sme-loan": sme_loan}
+DEFAULT = "sme-loan"  # 還沒分派到模組時（首頁）用企業貸款的畫面資料
+
+
+def get(module_id: str | None = None):
+    return HANDLERS.get(module_id or state.get()["module"] or DEFAULT, HANDLERS[DEFAULT])
