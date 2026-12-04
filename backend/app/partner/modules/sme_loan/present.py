@@ -125,7 +125,8 @@ def summary(f: Facts, p: dict) -> str:
 def why_fit(f: Facts, p: dict) -> list[str]:
     s, b, c = state_answers(), store.borrower(CID), p["code"]
     e = p["eligibility"]
-    out = [f"資金用途為{store.purpose_labels()[s['purpose']].split('（')[0]}，符合方案用途",
+    use = f"資金用途為{s.get('purpose_note', '')}，由授信人員確認是否符合方案用途" if s["purpose"] == "other" else f"資金用途為{store.purpose_labels()[s['purpose']].split('（')[0]}，符合方案用途"
+    out = [use,
            f"申請金額 {wan(s['amount']) if 'in.amount' not in f.d else f.m('in.amount')}，符合 {f.m(f'prd.{c}.amount')}以內之條件"]
     if e.get("is_sme") and b["is_sme"]:
         out.append("符合中小企業認定")

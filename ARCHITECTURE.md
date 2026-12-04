@@ -232,6 +232,16 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/biz_account/tools.py` | Agent 工具：`save_answer`、`set_shareholders`、`answer_question`（中途問答，不改步驟）、`status`、`book_callback`；模組提示 `PROMPT`、`snapshot` | |
 | `backend/app/partner/modules/biz_account/mock.py` | 離線劇本：從回答取值（統編、公司名、代表人、資本額、設立、地址、股東持股…）、判斷發問或回答 | `mock_partner.py` 看到模組提示時轉來這裡 |
 | `backend/app/partner/modules/biz_account/handler.py` | 接到模組對照表的介面；表單 `FORMS`、文件說明 `document()` | |
+| `backend/app/partner/modules/payroll/` | 薪資轉帳（Chris 範圍，`docs/指引_20261204_進出口開狀與薪轉代發.md` 第 3 節） | 狀態放 `state["m"]["payroll"]`；員工身分證與帳號在畫面與 API 一律遮罩 |
+| `backend/app/partner/modules/payroll/__init__.py` | 套件標記 | |
+| `backend/app/partner/modules/payroll/engine.py` | 引擎（純函式）：身分證／居留證檢查碼、名單檢核（格式、帳號與證號重複、金額）、示範固定長度媒體檔（cp950，每列 80 位元組）、遮罩 | 讀 `data/partner/payroll/` |
+| `backend/app/partner/modules/payroll/service.py` | 狀態與動作：欄位、問句（指引 3.6 逐字）、存值驗證、上傳示範名單、修正名單、送出開辦（需確認＋稽核）、F-41 節點、回電 | |
+| `backend/app/partner/modules/payroll/flow.py` | 工作頁：六個步驟接共用 `partner/steps.py`、元件資料（`ba_form`、`roster_table`、`doc_preview`、`payfile`）、事件（確認約定書需確認）、出處 facts | 最後一步按鈕「送出開辦申請」 |
+| `backend/app/partner/modules/payroll/forms.py` | 薪資轉帳約定書（簡表 `PR-CON`），帳號遮罩 | |
+| `backend/app/partner/modules/payroll/tools.py` | Agent 工具：`save_answer`、`roster_status`、`answer_question`、`status`、`book_callback`；`PROMPT`、`snapshot`（帳號遮罩） | |
+| `backend/app/partner/modules/payroll/mock.py` | 離線劇本：撥薪帳戶、帳號、統編、撥薪日、人數、總額、手續費、經辦與放行 | `mock_partner.py` 看到模組提示時轉來這裡 |
+| `backend/app/partner/modules/payroll/dispatch.py` | 和企業貸款「發薪」關鍵字衝突時的判斷（句中無借貸字眼才進薪資轉帳） | `registry.dispatch` 先呼叫 |
+| `backend/app/partner/modules/payroll/handler.py` | 接到模組對照表的介面；約定書 `FORMS`、媒體檔下載 `media_file()` | `GET /api/partner/payroll/media` |
 | `backend/app/partner/__init__.py` | package 標記 | 照抄 |
 | `backend/app/partner/api.py` | 客戶端 API（原組員 `main.py`）：`router`（前綴 `/api/partner`，自訂 `route_class` 維持原本錯誤形狀 400 `{error}`／404／409 `{confirm}`）：health、demo/reset、modules、customer（狀態）、customer/chat、customer/event、customer/callback、customer/estimate、customer/forms/{code}、products/{code}、documents/{code}、sources、source-images/{檔名}（防路徑穿越）、bank/case、bank/events；`reset()` | 整合時改過 |
 | `backend/app/partner/bank.py` | 銀行端模式（auto 逐站自動通過／external） | 照抄 |
@@ -602,6 +612,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_marketing_flow.py` | T-HN-092、099～105 | 權限、MK-001 斷網端到端（漏斗、文案被擋再改、三張確認卡、行銷專員確認 403、派發任務）、加回客戶規則 |
 | `backend/tests/test_partner_engine.py` | 客戶端計算（照搬組員測試） | |
 | `backend/tests/test_partner_flow.py` | 客戶端流程（照搬＋新增） | 斷網 mock 諮詢 → 送出 → 撥款、憑證圖防路徑穿越、錯誤回應形狀、mock 分派 |
+| `backend/tests/test_payroll.py` | 薪資轉帳：檢查碼、示範名單剛好 3 筆錯誤、媒體檔固定長度與檔尾、遮罩、分派、從空白走到送出、修正名單不影響上傳步驟、中途問答 8 題、未開戶擋下 | 一律 mock |
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
@@ -662,6 +673,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/partner/demo/sources/` | 憑證圖 [整批] | `GET /api/partner/source-images/{檔名}` |
 | `data/partner/kb/` | 授信知識 [整批] | |
 | `data/partner/products/` | 貸款方案 [整批] | |
+| `data/partner/payroll/` | 薪資轉帳資料：`policy.json`、`media_format.json`（示範媒體檔格式）、`sample_roster.csv`（12 筆虛構員工，含 3 筆錯誤）、`faq.json`、`kb/KB-PR-01` [整批] | 身分證字號為通過檢查碼的虛構號碼 |
 | `data/partner/biz-account/` | 企業開戶資料：`policy.json`（UBO 門檻、示範計分、分行與時段、進度秒數、禁用詞）、`documents.json`（BA01～BA13）、`faq.json`（中途問答）、`kb/KB-BA-01` 第三、四條 [整批] | 示範值 |
 | `data/partner/templates/` | 銀行表單欄位摘要 [整批] | |
 | `data/partner/templates/download_templates.sh` | 組員下載公開表單的腳本（照抄，執行時不需要） | |
@@ -977,6 +989,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
 | `web/src/business/modules/` | 各模組自己的工作頁元件 | |
 | `web/src/business/modules/biz-account/` | 企業開戶元件 | |
+| `web/src/business/modules/payroll/` | 薪資轉帳元件 | |
+| `web/src/business/modules/payroll/Payroll.tsx` | `roster_table`（上傳、名單表格、檢核結果與行內修正）、`payfile`（筆數與總金額核對、遮罩預覽、下載示範檔） | 樣式在 `business.css` 尾端 |
 | `web/src/business/modules/biz-account/BizAccount.tsx` | `ba_form`（文字／萬元／選項欄位＋個資同意）、`ubo_table`（股東名冊與實質受益人結果）、`booking`（分行、日期、時段、辦理人） | 在 `components/Panels.tsx` 的 VIEWS 登記 |
 | `web/src/business/pages/` | 頁面 | |
 | `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾） |

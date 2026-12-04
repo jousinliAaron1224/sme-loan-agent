@@ -30,7 +30,10 @@ PANELS = {
 def extract(text: str) -> dict:
     from ...partner.modules.sme_loan.service import cn, parse_amount
     a: dict = {}
-    for k, pat in PURPOSE:
+    other = re.match(r"\s*其他[：:]\s*(.+)", text)
+    if other:  # 選「其他」自行輸入的用途
+        a |= {"purpose": "other", "purpose_note": other.group(1).strip()}
+    for k, pat in ([] if other else PURPOSE):
         if re.search(pat, text):
             a["purpose"] = k
             break
@@ -57,6 +60,8 @@ def pick(text: str, stage: str) -> tuple[str, dict] | None:
     months = re.search(r"(\d{1,3})\s*(?:個月|期)", text)
     if re.search(r"真人|行員.*(電話|聯絡|談|講|問)|找行員|專員|打給我|回電|客服", text):
         return "book_callback", {}
+    if stage == "諮詢" and re.match(r"\s*其他[：:]\s*\S", text):
+        return "save_fields", extract(text)
     ask = bool(re.search(r"[？?]|什麼|怎麼|怎樣|為什麼|為何|如何|哪裡|哪一|是誰|多久|嗎|呢", text))
     if re.search(r"(幫我|我要|直接)?(送出|送件)", text) and not ask:
         return "submit_application", {}
@@ -102,6 +107,9 @@ class PartnerMockProvider:
         if "【企業開戶模組】" in system:  # 企業開戶的劇本在模組自己的資料夾
             from ...partner.modules.biz_account import mock as biz_account_mock
             return biz_account_mock.complete(system, messages, tools)
+        if "【薪資轉帳模組】" in system:
+            from ...partner.modules.payroll import mock as payroll_mock
+            return payroll_mock.complete(system, messages, tools)
         last = messages[-1]["content"]
         results = [b for b in last if b.get("type") == "tool_result"]
         if results:
