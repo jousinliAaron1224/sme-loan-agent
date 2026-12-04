@@ -34,7 +34,10 @@ def confirm(client, card):
 
 def ready_to_submit(client):
     event(client, "demo")
-    event(client, "next")
+    plan_view = event(client, "next")["state"]
+    scenario, comparison = plan_view["steps"][1]["components"]
+    assert scenario["data"]["fields"][0]["value"] is None
+    assert all("收入減少" not in "".join(card["conditions"]) for card in comparison["data"]["cards"])
     confirm(client, chat(client, "每月少 5,000 元加班收入")["confirm"])
     event(client, "select", code="adjusted")
     event(client, "next")
@@ -47,6 +50,8 @@ def ready_to_submit(client):
 
 def test_T_HN_216_scenario_keeps_payment():
     demo = engine.policy()["demo"]
+    for plan in engine.compare(demo | {"income": 50000}):
+        assert plan["stress"] == plan["baseline"]
     original, adjusted = engine.compare(demo | {"income_drop": 5000})
     assert (original["amount"], adjusted["amount"]) == (180000, 140000)
     assert (original["monthly_payment"], adjusted["monthly_payment"]) == (3479.90, 2706.59)
@@ -67,6 +72,11 @@ def test_T_HN_217_personal_question_and_editable_summary(customer, no_network):
     assert "居家翻修" in initial["chat"][-1]["options"]
     assert customer.get(f"{PERSONAL}/forms/PL-DRAFT").status_code == 400
     event(customer, "load", status=400, code="PL-INCOME")
+
+    definition = chat(customer, "什麼是生活緩衝？")
+    assert definition["confirm"] is None
+    assert not definition["state"]["started"]
+    assert "至少留下" in definition["state"]["chat"][-1]["text"]
 
     proposal = chat(customer, "我想借18萬翻修，其中4萬的工程可以延後")
     assert proposal["state"]["started"]

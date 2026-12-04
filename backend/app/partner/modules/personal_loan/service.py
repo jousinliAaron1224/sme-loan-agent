@@ -2,7 +2,6 @@
 from copy import deepcopy
 import hashlib
 import json
-import re
 from uuid import uuid4
 
 from ...state import ActionError, NeedConfirm
@@ -39,19 +38,109 @@ QUESTIONS = {
     "expenses": "請問您每月的生活支出為何？請先排除貸款還款。",
     "existing": "請問您現有貸款的每月還款合計為何？若無，可填 0。",
     "buffer": "請問您每月希望至少保留多少生活緩衝？",
-    "applicant": "請填寫本次申請使用的虛構姓名。",
-    "contact": "請填寫模擬聯絡方式。",
+    "applicant": "請填寫申請人姓名。",
+    "contact": "請填寫聯絡方式。",
 }
 
 FIELD_HELP = {
-    "amount": (r"預計借款|借款金額", "請填寫本次用途原先需要的總金額。可延後的部分另填於「可延後支出」。"),
-    "income": (r"實領|收入", "請填寫扣除稅費後每月實際領取的金額。"),
-    "expenses": (r"支出|生活費", "請填房租、伙食等每月生活支出，現有貸款另外計入。"),
-    "existing": (r"既有貸款|既有月付|貸款月付", "請合計您目前各筆貸款的每月還款金額。沒有貸款可填 0。"),
-    "buffer": (r"緩衝|預備金", "生活緩衝是扣除生活支出和所有貸款月付後，您希望每個月至少留下的金額。"),
-    "deferred": (r"延後", "請填寫本次用途可暫緩的支出，試算會比較減少這筆本金後的月付與結餘。"),
-    "months": (r"期數|還款期間", "期數是借款的還款月數。比較時也可查看改變期數會如何影響總利息。"),
+    "purpose": "借款用途是這筆資金的主要用途，例如居家翻修或進修。",
+    "amount": "預計借款金額是您為這次用途打算借的本金。可暫緩的費用可以填在「可延後支出」。",
+    "income": "每月實領收入是扣除稅費後，您每月實際領取的收入。",
+    "expenses": "生活支出包括房租、餐費等每月開銷。既有貸款月付另填。",
+    "existing": "既有貸款月付是您目前各筆貸款每月還款的合計。沒有貸款可填 0。",
+    "buffer": "生活緩衝是扣除生活支出、既有貸款及這筆新貸款的月付後，您希望每個月至少留下的金額。",
+    "deferred": "可延後支出是這次可以暫緩的費用。試算會比較先借較少本金時的月付與結餘。",
+    "months": "還款期數是預計把貸款分幾個月還清。期數會影響月付與總利息。",
+    "income_drop": "每月減少收入用來試算收入下滑後剩下多少。已選方案的月付維持原值。",
+    "applicant": "選定方案後，請填寫申請人姓名。",
+    "contact": "選定方案後，請填寫銀行可聯絡您的電話或電子郵件。",
 }
+
+PLAN_HELP = {
+    "monthly_payment": ("monthly_payment", "月付是這筆新貸款每月需繳的本金與利息。"),
+    "interest": ("total_interest", "總利息是整段還款期間預計支付的利息合計，開辦費另列。"),
+    "total_repayment": ("total_repayment", "總還款是整段期間繳付的本金與利息合計，開辦費另列。"),
+    "remaining": ("remaining", "月底結餘是實領收入扣除生活支出、既有貸款月付及這筆新貸款的月付後剩下的金額。"),
+}
+
+
+def yuan(value: float) -> str:
+    return f"{value:,.2f}".rstrip("0").rstrip(".") + " 元"
+
+
+def answer_question(topic: str) -> str:
+    s, p = state.get(), get()
+    values = p["values"]
+    if topic == "status":
+        if p["case_id"]:
+            return f"案件 {p['case_id']} 目前待銀行審查。"
+        if not s["started"]:
+            return "目前尚未開始申請。可先告訴我借款用途與預計金額。"
+        step = frontier()
+        action = {"basic": "請填妥試算資料，再比較方案。", "plans": "請選擇方案並確認試算。",
+                  "docs": "請補齊申請資料和收入證明。", "submit": "請查看確認卡，再確認送出。"}[step]
+        return f"目前進度為「{dict(STEPS)[step]}」。{action}"
+    if topic == "documents":
+        if not p["draft"]:
+            return "選定方案後，請填寫申請人姓名、聯絡方式並備妥收入證明。試算階段可以先比較還款。"
+        missing_items = [engine.LABELS[key] for key in ("applicant", "contact") if not values.get(key)]
+        if p["docs"].get("PL-INCOME", {}).get("income") != values.get("income"):
+            missing_items.append("與目前收入相符的收入證明")
+        return f"這筆申請還需要{'、'.join(missing_items)}。" if missing_items else "申請資料與收入證明已備齊。"
+    if topic in ("rate", "fee"):
+        policy = engine.policy()
+        return f"本次採本息平均攤還，試算年利率 {policy['annual_rate'] * 100:g}%，開辦費 {yuan(policy['fee'])}。"
+    if topic == "amortization":
+        return ("本息平均攤還把本金與利息合併成每月大致相同的還款金額。剛開始未還本金較多，月付中的利息也較多。"
+                "本金逐月減少後，利息會下降，月付中用於還本金的金額會增加。最後一期按剩餘本金及利息結清。")
+    if topic == "comparison":
+        scenarios = plans()
+        if len(scenarios) < 2:
+            return "請先補齊試算資料，我就能比較方案的借款金額、月付、總利息及還款後能保留的生活緩衝。"
+        drop = scenarios[0]["stress"]["income_drop"]
+        income = f"這次以每月收入減少 {yuan(drop)} 試算。" if drop else "這次以目前收入試算。"
+        lines = [f"{income}您希望每月至少保留 {yuan(scenarios[0]['baseline']['buffer'])}。"]
+        for row in scenarios:
+            active = row["stress"] if drop else row["baseline"]
+            lines.append(f"{row['name']}借款 {yuan(row['amount'])}，分 {row['months']} 個月，"
+                         f"月付 {yuan(row['monthly_payment'])}，總利息 {yuan(row['total_interest'])}。{row['reason']}"
+                         f"月底結餘 {yuan(active['remaining'])}，{active['verdict']}。")
+        return "\n".join(lines)
+    if topic == "other":
+        return "可以再說明您想了解的欄位或試算結果嗎？我可以解釋生活緩衝、月付、總利息，也能查看目前進度。"
+
+    value = values.get(topic)
+    if topic in FIELD_HELP and topic not in ("buffer", "months"):
+        if value is None or (topic == "income_drop" and value == 0):
+            return FIELD_HELP[topic]
+        amount = value if isinstance(value, str) else yuan(value)
+        return f"{FIELD_HELP[topic]}目前資料為 {amount}。"
+
+    rows = plans()
+    matching = [row for row in rows if row["code"] == p["selected"]]
+    rows = matching or rows
+    if topic == "buffer":
+        reply = FIELD_HELP[topic]
+        if value is not None:
+            reply += f"目前希望保留 {yuan(value)}。"
+        for row in rows:
+            stress = row["stress"] if row["stress"]["income_drop"] else row["baseline"]
+            scenario = "收入減少後" if stress["income_drop"] else "依目前收入"
+            reply += f"{scenario}，{row['name']}的月底結餘為 {yuan(stress['remaining'])}，{stress['verdict']}。"
+        return reply
+    if topic == "months":
+        terms = [f"{row['name']}為 {row['months']} 個月" for row in rows]
+        if not terms and value is not None:
+            terms = [f"目前期數為 {value} 個月"]
+        return FIELD_HELP[topic] + ("、".join(terms) + "。" if terms else "")
+    key, definition = PLAN_HELP[topic]
+    if not rows:
+        return definition + "補齊試算資料後，就能查看各方案的金額。"
+    if key == "remaining":
+        amounts = [f"{row['name']}為 {yuan(row['baseline'][key])}" for row in rows]
+        return definition + "依目前收入，" + "、".join(amounts) + "。"
+    amounts = [f"{row['name']}為 {yuan(row[key])}" for row in rows]
+    return definition + "、".join(amounts) + "。"
 
 
 def missing() -> str | None:
@@ -67,7 +156,7 @@ def ask() -> None:
         state.say(QUESTIONS[key], options=options)
     elif status("plans") == "done":
         if not docs_ready():
-            state.say("請在文件清單載入本次申請的模擬收入證明。")
+            state.say("請在文件清單載入收入證明。")
         else:
             state.say("請按「下一步」確認申請資料及附件。")
     else:
@@ -157,9 +246,9 @@ def import_budget(value: dict, confirm: bool) -> None:
         state.save()
         raise NeedConfirm({"action": "import_budget", "title": "確認帶入收支資料", "lines": [
             f"{actual['source']}｜{actual['account']}",
-            f"同一帳戶範圍最近一個完整月（{period['start']} 至 {period['end']}）",
+            f"收支期間 {period['start']} 至 {period['end']}",
             f"每月實領 {engine.wan(actual['income'])}、生活支出 {engine.wan(actual['living'])}、既有月付 {engine.wan(actual['debt'])}。",
-            "可在表單校正數值。節省方案另列為預估情境。",
+            "可在試算資料中調整。",
         ], "params": {"token": token}})
 
     pending = p["pending"]
@@ -183,9 +272,10 @@ def explanation() -> str:
     rows = plans()
     if not rows:
         return "請先補齊試算資料。"
-    parts = [f"每月收入減少 {engine.wan(rows[0]['stress']['income_drop'])}後，各方案月付維持原值。"]
+    drop = rows[0]["stress"]["income_drop"]
+    parts = [f"每月收入減少 {engine.wan(drop)}後，各方案月付維持原值。"] if drop else []
     for p in rows:
-        t = p["stress"]
+        t = p["stress"] if drop else p["baseline"]
         parts.append(f"{engine.wan(p['amount'])}方案月付 {engine.wan(p['monthly_payment'])}，月底結餘 {engine.wan(t['remaining'])}，{t['verdict']}（設定 {engine.wan(t['buffer'])}）。")
     return "\n".join(parts)
 
@@ -194,29 +284,30 @@ def draft_form() -> dict:
     p, v, loan = get(), get()["values"], selected()
     if not loan:
         raise ActionError("請先選擇方案")
-    return {"bank": "示範銀行", "branch": "個人信貸", "title": "個人信貸申請草稿",
+    stress = loan["stress"]
+    scenario = [["收入減少情境", engine.wan(stress["income_drop"])], ["情境月底結餘", engine.wan(stress["remaining"])]] if stress["income_drop"] else []
+    return {"bank": "AI 金融夥伴", "branch": "個人信貸", "title": "個人信貸申請草稿",
             "case_no": p["case_id"] or "尚未送出", "date": state.DEMO_DATE,
             "blocks": [{"type": "fields", "heading": "申請摘要", "rows": [
                 ["申請人", v.get("applicant") or "待補"], ["聯絡方式", v.get("contact") or "待補"],
                 ["借款用途", v["purpose"]], ["所選方案", loan["name"]], ["申請金額", engine.wan(loan["amount"])],
-                ["還款期數", f"{loan['months']} 個月"], ["模擬年利率", f"{loan['annual_rate'] * 100:g}%"],
+                ["還款期數", f"{loan['months']} 個月"], ["試算年利率", f"{loan['annual_rate'] * 100:g}%"],
                 ["每月還款", engine.wan(loan["monthly_payment"])], ["總還款金額", engine.wan(loan["total_repayment"])]]},
                 {"type": "fields", "heading": "已確認財務資料與壓力試算", "rows": [
                     *[[engine.LABELS[k], engine.wan(v[k])] for k in ("income", "expenses", "existing", "buffer")],
                     ["正常收入月底結餘", engine.wan(loan["baseline"]["remaining"])],
-                    ["收入減少情境", engine.wan(loan["stress"]["income_drop"])],
-                    ["情境月底結餘", engine.wan(loan["stress"]["remaining"])], ["緩衝判定", loan["stress"]["verdict"]]]}],
+                    *scenario, ["緩衝判定", stress["verdict"]]]}],
             "sign": ["客戶確認", "行員審閱"]}
 
 
 def attachment_form() -> dict:
     p = get()
     if "PL-INCOME" not in p["docs"]:
-        raise ActionError("請先載入模擬收入文件")
+        raise ActionError("請先載入收入證明")
     doc = p["docs"]["PL-INCOME"]
-    return {"bank": "示範銀行", "branch": "模擬附件", "title": "收入證明（模擬）", "case_no": p["case_id"] or "尚未送出",
-            "date": state.DEMO_DATE, "blocks": [{"type": "fields", "heading": "示範文件內容", "rows": [
-                ["檔案名稱", doc["file"]], ["每月實領收入", engine.wan(doc["income"])], ["資料性質", "客戶確認的模擬收入證明，未連線查證"]]}], "sign": ["行員核對"]}
+    return {"bank": "AI 金融夥伴", "branch": "個人信貸", "title": "收入證明範例", "case_no": p["case_id"] or "尚未送出",
+            "date": state.DEMO_DATE, "blocks": [{"type": "fields", "heading": "文件內容", "rows": [
+                ["檔案名稱", doc["file"]], ["每月實領收入", engine.wan(doc["income"])]]}], "sign": ["行員核對"]}
 
 
 def docs_ready() -> bool:
@@ -261,7 +352,7 @@ def submit(value: dict, confirm: bool) -> None:
         raise NeedConfirm({"action": "submit", "title": "確認送出模擬申請", "lines": [
             f"用途：{p['values']['purpose']}；金額：{engine.wan(loan['amount'])}；{loan['months']} 個月。",
             f"月付 {engine.wan(loan['monthly_payment'])}，總還款 {engine.wan(loan['total_repayment'])}。",
-            "送出後建立模擬案件，狀態為「待銀行審查」。"], "params": {"token": pending["token"]}})
+        ], "params": {"token": pending["token"]}})
     pending = p["pending"]
     if not pending or pending.get("action") != "submit" or pending["token"] != token or pending["fingerprint"] != fingerprint():
         raise ActionError("申請資料或確認已變更，請重新檢視送件確認卡")
@@ -270,7 +361,7 @@ def submit(value: dict, confirm: bool) -> None:
     p["draft"] = case["draft"]
     state.get()["stage"] = "submitted"
     state.audit("客戶", "確認送出個人信貸模擬申請", case["case_id"])
-    state.say(f"模擬申請已送出。案件編號 {case['case_id']}，目前待銀行審查。")
+    state.say(f"申請已送出。案件編號 {case['case_id']}，目前待銀行審查。")
 
 
 def event(name: str, value: dict, confirm: bool) -> None:
@@ -336,7 +427,7 @@ def event(name: str, value: dict, confirm: bool) -> None:
     elif name == "load":
         if status("plans") != "done" or value.get("code") != "PL-INCOME":
             raise ActionError("請先確認方案，再補齊文件")
-        p["docs"]["PL-INCOME"] = {"code": "PL-INCOME", "file": "收入證明_模擬.txt", "income": p["values"]["income"],
+        p["docs"]["PL-INCOME"] = {"code": "PL-INCOME", "file": "收入證明範例.txt", "income": p["values"]["income"],
                                      "simulation": True, "loaded_at": state.now()}
         changed()
         state.audit("客戶", "載入模擬收入文件")
@@ -347,7 +438,7 @@ def event(name: str, value: dict, confirm: bool) -> None:
         if step == "plans" and (status("basic") != "done" or not selected()):
             raise ActionError("請確認試算資料並選擇方案")
         if step == "docs" and (status("plans") != "done" or not docs_ready()):
-            raise ActionError("請補齊姓名、聯絡方式與有效的模擬收入文件")
+            raise ActionError("請補齊姓名、聯絡方式與有效的收入證明")
         if step == "submit":
             raise ActionError("請使用送出申請按鈕")
         s["signed"][step] = deepcopy(inputs(step))
@@ -355,37 +446,30 @@ def event(name: str, value: dict, confirm: bool) -> None:
             p["draft"] = draft_form()
         s["at"] = frontier()
         state.audit("客戶", f"確認個人申請步驟：{dict(STEPS)[step]}")
-        state.say({"basic": explanation() + "\n請選擇方案，再按下一步產生草稿。", "plans": "已依確認方案產生申請草稿。請補齊申請人、聯絡方式及模擬收入文件。", "docs": "申請資料與文件已確認。請檢視完整草稿後送出模擬申請。"}[step], step=step)
+        state.say({"basic": explanation() + "\n請選擇方案，再按下一步產生草稿。", "plans": "請補齊申請人姓名、聯絡方式及收入證明。", "docs": "請檢視申請草稿後送出。"}[step], step=step)
     else:
         raise ActionError("查無此動作")
 
 
 def chat(text: str) -> dict | None:
     p = get()
+    intent = agent.interpret(text, p["values"], missing())
+    if topic := intent.get("question"):
+        state.say(answer_question(topic))
+        s = state.get()
+        if s["started"] and s["stage"] != "submitted" and s["at"] == "basic" and topic in engine.BASIC + ["deferred", "months"]:
+            return {"focus": {"panel": "basic", "component": "basic", "field": topic}}
+        return None
     if state.get()["stage"] == "submitted":
         state.say(f"案件 {p['case_id']} 目前待銀行審查。")
         return None
     begin()
-    if re.search(r"是什麼|怎麼填|如何填|要填|怎麼算|是指|什麼意思", text):
-        for key, (pattern, answer) in FIELD_HELP.items():
-            if re.search(pattern, text):
-                state.say(answer)
-                if state.get()["at"] == "basic":
-                    return {"focus": {"panel": "basic", "component": "basic", "field": key}}
-                return None
-    if p["draft"] and re.search(r"缺什麼|缺哪些|需要.*(?:文件|補件)|還要.*(?:文件|補件)", text):
-        ask()
-        return None
-    if re.search(r"模擬利率|年利率多少|開辦費|怎麼還款", text):
-        policy = engine.policy()
-        state.say(f"本次以年利率 {policy['annual_rate'] * 100:g}% 試算，採本息平均攤還。模擬開辦費為 {engine.wan(policy['fee'])}。")
-        return None
     if "送出" in text:
         try:
             submit({}, False)
         except NeedConfirm as exc:
             return {"confirm": exc.payload}
-    values = agent.collect(text, p["values"], missing())
+    values = intent["fields"]
     if values:
         values = engine.validate(values, p["values"])
         if not p["draft"]:

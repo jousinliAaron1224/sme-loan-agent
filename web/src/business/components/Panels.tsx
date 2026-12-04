@@ -2,7 +2,7 @@
 // F-42 工作頁元件（白名單，共用）。資料由後端 hydrate，前端不自己算數字。
 import { useEffect, useRef, useState } from "react";
 import { LoanCashflow, type LoanComparison } from "../../personal/LoanCashflow";
-import { call } from "../api";
+import { call, PERSONAL_LOAN_PATH } from "../api";
 import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question, Step } from "../types";
 import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
 import { FactsProvider, useEvidence } from "./Evidence";
@@ -98,7 +98,7 @@ function PanelView({ p, send, focus, live }: { p: Panel; send: Send; focus: Focu
 const hl = (focus: string, k: string) => (focus === k ? " hl" : "");
 
 // ---------- form ----------
-interface Field { key: string; label: string; kind: "choice" | "select" | "number" | "text"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string; numeric?: boolean }
+interface Field { key: string; label: string; kind: "choice" | "select" | "number" | "text"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string; numeric?: boolean; clearable?: boolean }
 function FormView({ c, send, focus }: P) {
   const d = c.data as { fields: Field[]; locked: boolean };
   return (
@@ -124,7 +124,9 @@ function FieldRow({ f, locked, send, focus }: { f: Field; locked: boolean; send:
         onChange={(e) => setT(e.target.value)} onBlur={() => { if (t.trim() && t !== shown) set(t); }}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />}
       {f.kind === "number" && <span className="unit"><input id={`f-${f.key}`} type="number" min={0} step="any" disabled={locked} value={t} onChange={(e) => setT(e.target.value)}
-        onBlur={() => { if (t !== "" && t !== shown) set(Math.round(Number(t) * (f.scale ?? 1))); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />{f.unit}</span>}
+        onBlur={() => {
+          if (t !== shown && (t !== "" || f.clearable)) set(t === "" ? null : Math.round(Number(t) * (f.scale ?? 1)));
+        }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />{f.unit}</span>}
     </div>
   );
 }
@@ -275,7 +277,7 @@ function PreviewView({ c, send }: P) {
   const ui = useUi();
   return (
     <>
-      <div className="mini"><Sheet f={d.form} /></div>
+      <div className="mini"><Sheet f={d.form} showDate={ui.customerPath !== PERSONAL_LOAN_PATH} /></div>
       <div className="row end"><button className="btn" onClick={() => ui.openForm(d.code)}>檢視表單</button>
         {d.needed && (d.done ? <b className="ok">✓ 已確認</b> : d.editable && <button className="btn primary" onClick={() => send("load", { code: d.code })}>確認文件</button>)}</div>
     </>

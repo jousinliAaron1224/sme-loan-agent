@@ -12,8 +12,6 @@ def fields(keys: list[str]) -> dict:
     result = []
     for key in keys:
         value = p["values"].get(key)
-        if key == "income_drop" and value is None:
-            value = round(p["values"]["income"] * engine.policy()["default_income_drop_ratio"])
         field = {"key": key, "label": engine.LABELS[key], "value": value, "src": p["sources"].get(key, "empty")}
         if key in ("purpose", "applicant", "contact"):
             field.update(kind="text")
@@ -21,6 +19,8 @@ def fields(keys: list[str]) -> dict:
             field.update(kind="select", options=[{"label": f"{m} 個月", "value": m} for m in engine.policy()["allowed_months"]], numeric=True)
         else:
             field.update(kind="number", scale=10000, unit="萬元")
+        if key == "income_drop":
+            field.update(label=f"{field['label']}（選填）", clearable=True)
         result.append(field)
     return {"fields": result, "locked": state.get()["stage"] == "submitted"}
 
@@ -29,28 +29,39 @@ def checklist() -> dict:
     p = service.get()
     doc = p["docs"].get("PL-INCOME")
     valid = bool(doc and doc["income"] == p["values"]["income"])
-    item = {"code": "PL-INCOME", "name": "收入證明（模擬）", "plain_name": "收入證明（模擬）", "desc": "本次每月實領收入",
-            "where": "載入本次申請的模擬收入文件", "group": "申請用文件", "prefill": True,
+    item = {"code": "PL-INCOME", "name": "收入證明", "plain_name": "收入證明", "desc": "每月實領收入",
+            "where": "可載入收入證明範例", "group": "申請用文件", "prefill": True,
             "status": "received" if valid else "expired" if doc else "missing", "file": doc["file"] if doc else None,
-            "todo": "收入已修改，請重新載入文件", "form": bool(doc), "source": [], "load_label": "載入模擬文件"}
+            "todo": "收入已修改，請重新載入文件", "form": bool(doc), "source": [], "load_label": "載入證明範例"}
     return {"items": [item], "received": int(valid), "total": 1, "editable": state.get()["stage"] != "submitted", "groups": ["申請用文件"], "extras": []}
 
 
 def cards() -> dict:
     result = []
     for loan in service.plans():
-        stress = loan["stress"]
+        stress = loan["stress"] if loan["stress"]["income_drop"] else None
+        pressure = stress or loan["baseline"]
+        cashflow = service.cashflow(loan)
+        nums = [["試算年利率／期數", f"{loan['annual_rate'] * 100:g}%／{loan['months']} 個月"],
+                ["每月還款", f"{loan['monthly_payment']:,.2f} 元"],
+                ["總還款金額", engine.wan(loan["total_repayment"])],
+                ["總利息", engine.wan(loan["total_interest"])]]
+        if cashflow is None:
+            nums.append(["還款後每月結餘", engine.wan(loan["baseline"]["remaining"])])
+        conditions = [pressure["verdict"]]
+        why = ["月底結餘＝實領收入－生活支出－既有貸款月付－本案月付。"]
+        if stress:
+            nums.append(["收入減少後結餘", engine.wan(stress["remaining"])])
+            conditions.insert(0, f"收入減少 {engine.wan(stress['income_drop'])}")
+            why.append("收入變動時，貸款月付維持原值。")
         result.append({"code": loan["code"], "link_code": False, "name": f"{engine.wan(loan['amount'])}｜{loan['name']}",
-                       "cashflow": service.cashflow(loan),
+                       "cashflow": cashflow,
                        "summary": loan["reason"], "selected": service.get()["selected"] == loan["code"],
-                       "nums": [["模擬年利率／期數", f"{loan['annual_rate'] * 100:g}%／{loan['months']} 個月"],
-                                ["每月還款", engine.wan(loan["monthly_payment"])], ["總還款金額", engine.wan(loan["total_repayment"])],
-                                ["總利息", engine.wan(loan["total_interest"])], ["原收入月底結餘", engine.wan(loan["baseline"]["remaining"])],
-                                ["收入下滑後月底結餘", engine.wan(stress["remaining"])]],
-                       "conditions": [f"收入減少 {engine.wan(stress['income_drop'])}", stress["verdict"]],
-                       "more": [["生活緩衝", engine.wan(stress["buffer"])], ["緩衝餘裕（負值為不足）", engine.wan(stress["buffer_margin"])],
+                       "nums": nums,
+                       "conditions": conditions,
+                       "more": [["生活緩衝", engine.wan(pressure["buffer"])], ["緩衝餘裕（負值為不足）", engine.wan(pressure["buffer_margin"])],
                                 ["與原案總利息差額", engine.wan(loan["interest_difference"])], ["末期還款", engine.wan(loan["final_payment"])]],
-                       "why": [loan["source"], "月底結餘＝實領收入－生活支出－既有貸款月付－本案月付。結餘大於等於生活緩衝即保有緩衝。", "收入情境只改變結餘與緩衝判定，貸款月付維持原值。"]})
+                       "why": why})
     return {"cards": result, "locked": state.get()["stage"] == "submitted"}
 
 
@@ -77,12 +88,15 @@ def components(step: str) -> list[dict]:
         return [component("form", "scenario", fields(["income_drop"])), component("product_cards", "personal-plans", cards())]
     if step == "docs":
         loan = service.selected()
+        stress = loan["stress"]
+        remaining = (["收入下滑後月底結餘", engine.wan(stress["remaining"])] if stress["income_drop"]
+                     else ["還款後月底結餘", engine.wan(loan["baseline"]["remaining"])])
         return [component("calc_card", "selected-calculation", {"name": "已確認方案", "rows": [
                     ["借款金額", engine.wan(loan["amount"])], ["每月還款", engine.wan(loan["monthly_payment"])],
-                    ["收入下滑後月底結餘", engine.wan(loan["stress"]["remaining"])]]}),
+                    remaining]}),
                 component("form", "application", fields(["applicant", "contact"])),
                 component("checklist", "docs", checklist()), preview(service.draft_form())]
-    return [preview(service.get()["draft"])]
+    return [preview(service.draft_form())]
 
 
 def view(focus: dict | None = None) -> dict:
@@ -91,7 +105,7 @@ def view(focus: dict | None = None) -> dict:
     steps, panels, progress = [], [], []
     if sent:
         case = cases.read()[p["case_id"]]
-        for key, label, status in [("received", "模擬申請已收件", "done"), ("review", "待銀行審查", "running")]:
+        for key, label, status in [("received", "已收件", "done"), ("review", "待銀行審查", "running")]:
             progress.append({"stage": key, "label": label, "status": status, "agent": "", "activity": "", "agents": [], "progress": 1 if status == "done" else 0,
                              "eta": "", "blocker": None, "done_at": case["submitted_at"] if status == "done" else "", "kind": "bank"})
         panels = [{"panel_id": "submitted", "title": f"案件編號 {case['case_id']}", "open": p.get("receipt_open", True),

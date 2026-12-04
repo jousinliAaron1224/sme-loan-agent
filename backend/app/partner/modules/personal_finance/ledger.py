@@ -68,7 +68,7 @@ def scope(raw: dict | None = None) -> dict:
     raw = raw if isinstance(raw, dict) else {}
     account_id = raw.get("account_id") or ""
     if not isinstance(account_id, str) or (account_id and account_id not in {a["account_id"] for a in book.accounts}):
-        raise ActionError("請選擇示範帳本中的帳戶")
+        raise ActionError("請選擇有效的帳戶")
     end = raw.get("end") or book.as_of.isoformat()
     try:
         last = date.fromisoformat(end)
@@ -76,7 +76,7 @@ def scope(raw: dict | None = None) -> dict:
     except (TypeError, ValueError) as exc:
         raise ActionError("請輸入有效的起訖日期") from exc
     if not date.fromisoformat(book.metadata["period_start"]) <= first <= last <= book.as_of:
-        raise ActionError("日期須在示範帳本範圍內，起日不可晚於迄日")
+        raise ActionError("請選擇可查詢的期間，起日不可晚於迄日")
     return {"account_id": account_id, "start": first.isoformat(), "end": last.isoformat()}
 
 
@@ -92,7 +92,7 @@ def accounts() -> list[dict]:
 
 def account_label(account_id: str) -> str:
     if not account_id:
-        return "所有示範帳戶"
+        return "所有帳戶"
     account = demo().get_account(CUSTOMER, account_id)
     return f"{account['type']} •••• {account['account_number'][-4:]}"
 
