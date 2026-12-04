@@ -33,7 +33,7 @@ ASK["wealth"] = {
     "health": ("{health_line}健檢結果是否列為面談重點？", ["全部列入", "只列紅黃燈"]),
     "plan": ("{plan_line}要採用哪個方案？", []),          # 選項由 WealthFlow 依方案卡帶入
     "compliance": ("{compliance_line}", []),               # 句子與選項由 WealthFlow 依合規結果組
-    "proposal": ("已依補充說明更新建議書 v{version}，重新檢查 BLOCK {blocks}。建議書是否確認？", ["確認", "修改後確認"]),
+    "proposal": ("已依補充說明更新建議書 v{version}。請確認內容，可以直接按下一步。", ["確認", "修改後確認"]),
     "submit": ("建議書 v{version} 已確認。請核對確認卡後送主管覆核。", []),
 }
 RECAP["wealth"] = {}
@@ -43,7 +43,7 @@ WEALTH_FAQ = (
     (("高齡",), "65 歲以上屬高齡客戶：推介閉鎖期長或提前贖回有損失的商品，需說明並取得客戶確認。"),
     (("KYC",), "KYC 過期時不能產出建議書，需請客戶重做問卷，且不得引導作答。"),
     (("達成率",), "達成率由目標試算換算：可支應年數除以目標年數，上限 100%，非保證結果。"),
-    (("BLOCK", "擋"), "BLOCK 項目不能送出；系統會先自動修正，最多 3 輪，仍未通過則由理專決定。"),
+    (("BLOCK", "擋"), "必須修正的項目不能送出；系統會先自動修正，最多 3 輪，仍未通過則由理專改選方案。"),
 )
 
 
@@ -51,22 +51,22 @@ def wealth_answer(text: str, ctx: dict) -> str:
     for words, reply in WEALTH_FAQ:
         if any(w in text for w in words):
             return reply
-    return "已收到問題。目前步驟的數字與依據可在工作頁展開「AI 做了什麼」與「依據」查看。"
+    return "已收到問題。目前步驟的數字請見右側工作頁。"
 
 
 # ── 授信報告（F-291）──
 # 句型參數由 credit/guided.py 的 _fmt 帶入；疑點問句與預備回覆在 credit/guided_mock.py
 ASK["credit"] = {
     "documents": ("文件已齊全，是否開始分析？", ["開始分析", "查看文件清單"]),
-    "documents_missing": ("缺 {n_missing} 份文件（{missing_codes}），流程暫停。是否產生補件通知？", ["產生補件通知", "退回申請"]),
+    "documents_missing": ("缺 {n_missing} 份文件（{missing_names}），流程暫停。是否產生補件通知？", ["產生補件通知", "退回申請"]),
     "external": ("外部查核{ext_result}，是否進入疑點確認？", ["進入疑點確認", "查看查核結果"]),
     "external_stop": ("利害關係人不得承作無擔保授信，請選擇處理方式。", ["改為十足擔保（定存質押）", "退回申請"]),
     "external_rejected": ("借戶為拒絕往來戶，本案不能承作。", ["退回申請", "查看查核結果"]),
     "doubts_none": ("交叉驗證未發現疑點，是否進入額度試算？", ["進入額度試算", "查看分析結果"]),
     "terms": ("建議額度 {amount}、附 {n_commit} 項承諾條件，是否採用？", ["採用", "調整"]),
-    "review": ("AI 審查員提出 {n_q} 題（high {n_high} 題），請逐題回覆。", []),
-    "submit": ("報告已依回覆更新，合規檢查無 BLOCK。是否送審查部？", ["送審", "再看一次報告"]),
-    "compliance_block": ("合規檢查有 BLOCK（{blocks}），請回到額度與條件調整。", ["回到額度與條件", "查看合規結果"]),
+    "review": ("審查員提出 {n_q} 題（重要 {n_high} 題），可以逐題回覆或全部採用建議。", []),
+    "submit": ("報告已依回覆更新，合規檢查通過。請核對後送審查部。", ["送審", "再看一次報告"]),
+    "compliance_block": ("合規檢查有必須修正的項目，請回到額度與條件調整。", ["回到額度與條件", "查看合規結果"]),
     "returned": ("已退回申請，本案不再往下處理。", []),
     "submitted": ("已送審查部，案件狀態：待審查部審查。", []),
 }
@@ -80,11 +80,11 @@ RECAP["credit"] = {
 
 CREDIT_ASK = [
     (("額度", "上限", "週轉金"), "建議額度依營運週期試算，週轉金建議上限 {wc_cap}；超過上限 1.5 倍不得承作。"),
-    (("利害關係人", "擔保", "定存"), "依 KB-CR-05，本行利害關係人只能承作擔保授信，條件不得優於同類對象。"),
+    (("利害關係人", "擔保", "定存"), "依內規，本行利害關係人只能承作擔保授信，條件不得優於同類對象。"),
     (("401", "營收", "疑點", "交叉"), "三流交叉驗證比對財報營收、401 銷項與本行入帳，差異超過門檻列為疑點。"),
-    (("文件", "補件", "缺"), "應備文件依 KB-CR-03 清單檢查；缺件時流程暫停，可產生補件通知。"),
-    (("審查員", "high"), "AI 審查員獨立審查報告；high 問題須由 RM 回覆後才能送審。"),
-    (("核決", "層級"), "核決層級依 KB-CR-04 核決權限表，依金額、擔保與評等決定。"),
+    (("文件", "補件", "缺"), "應備文件依授信應備文件清單檢查；缺件時流程暫停，可產生補件通知。"),
+    (("審查員", "high"), "審查員獨立審查報告；重要問題建議由 RM 回覆後再送審。"),
+    (("核決", "層級"), "核決層級依核決權限表，依金額、擔保與評等決定。"),
 ]
 
 
@@ -92,17 +92,18 @@ def credit_answer(text: str, ctx: dict) -> str:
     for words, reply in CREDIT_ASK:
         if any(w in text for w in words):
             return reply.format_map(_Blank(ctx or {}))
-    return "已收到問題。本案資料與規定請見各步驟的「依據」，目前步驟不變。"
+    return "已收到問題，目前步驟不變。"
 
 
 # ── 行銷企劃（F-292）──
 ASK["marketing"] = {
     "opportunity": ("AI 找到 {n_opps} 個商機。要從哪個商機開始？", []),
-    "goal": ("已依商機預填商品與預算 {budget}。預算與期間是否採用建議值？", ["採用", "調整"]),
-    "audience": ("名單 {final} 人，預估轉換 {conv}。名單是否確認？", ["確認", "放寬條件"]),
+    # F-344：拿掉「採用」「確認」（按「下一步」就是採用／確認），問題句改成不需要回答是／否
+    "goal": ("已依商機預填商品與預算 {budget}，可以直接按下一步，或調整數值。", ["調整"]),
+    "audience": ("名單 {final} 人，預估轉換 {conv}。可以直接按下一步，或放寬條件。", ["放寬條件"]),
     "copy": ("各通路文案已完成法遵預檢。要用哪一版當主打？", []),
     "approval": ("法遵結論：{compliance}。主管核准後即可派發。", []),
-    "dispatch": ("請確認名單人數、通路與期間後按「派發」。", []),
+    "dispatch": ("請確認名單、通路與期間後按「派發」。", []),
 }
 RECAP["marketing"] = {
     "opportunity": "已選定商機「{op}」。",
@@ -117,23 +118,23 @@ def marketing_answer(text: str, ctx: dict) -> str:
     if any(k in text for k in ("排除", "剔除", "名單", "加回")):
         return "名單由程式依規則篩選；拒絕行銷、風險不符、KYC 過期者不能加回。"
     if any(k in text for k in ("預估", "轉換", "回應")):
-        return f"預估依歷史回應率與轉換率計算，目前預估轉換 {ctx.get('conv') or '—'}，僅供參考。"
+        return f"預估依歷史回應率與轉換率計算，目前預估轉換 {ctx.get('conv') or '—'}。"
     if any(k in text for k in ("文案", "保本", "警語", "法遵")):
-        return "文案寫入時即跑法遵規則預檢；有 BLOCK 的版本不能送審。"
+        return "文案寫入時即跑法遵預檢；預檢未通過的版本不能當主打。"
     return "已收到問題，請參考目前步驟的內容。"
 
 
 # ── 法遵檢核（F-293）──
 ASK["compliance"] = {
     "doc_info": ("文件類型是否正確？", ["基金 DM", "社群貼文", "海報", "話術稿"]),
-    "findings": ("AI 初審發現 {n} 項，BLOCK 先處理。「{quote}」要怎麼處理？", []),
+    "findings": ("AI 初審發現 {n} 項，可逐項處理，或全部採用建議。", []),
     "disclaimers": ("請核對必要警語與商品資料。", []),
-    "revision": ("修訂稿 v{version} 重跑檢查完成，BLOCK {block} 項。", []),
+    "revision": ("修訂稿 v{version} 已重跑檢查，要處理 {block} 項。", []),
     "opinion": ("建議結論：{suggested}。確認意見書後送法遵主管核決。", []),
 }
 RECAP["compliance"] = {
     "doc_info": "文件資訊已確認。",
-    "findings": "{n} 項發現已逐項處理。",
+    "findings": "{n} 項發現已處理 {handled} 項。",
     "disclaimers": "警語與商品資料已核對。",
     "revision": "修訂稿已確認。",
 }
@@ -141,7 +142,7 @@ RECAP["compliance"] = {
 
 def compliance_answer(text: str, ctx: dict) -> str:
     if any(k in text for k in ("保本", "本金", "保證", "穩穩")):
-        return "保本或保證獲利類用語違反廣告規範（R-CP01），需刪除或改寫。"
+        return "保本或保證獲利類用語違反廣告規範，需刪除或改寫。"
     if any(k in text for k in ("警語", "配息")):
         return "基金文件須載明標準警語；配息來源可能為本金者須加註於名稱後方。"
     if any(k in text for k in ("結論", "不同意", "建議")):

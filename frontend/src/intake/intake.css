@@ -47,3 +47,29 @@
 .ik-list { margin: 0; padding-left: 18px; }
 .ik-table { border-collapse: collapse; font-size: 0.85rem; }
 .ik-table th, .ik-table td { border: 1px solid var(--line); padding: 2px 8px; text-align: left; }
+
+/* UI／UX 第五份（F-353）：字級 15px 以上、不放 13px 以下灰色小字；清單一行主標題＋一個副標；文件預覽 */
+.ik-page { font-size: 15px; }
+.ik-row { gap: 4px; }
+.ik-row b { font-size: 16px; }
+.ik-sub { color: #4a5563; font-size: 15px; font-weight: 400; }
+.ik-head { display: flex; flex-direction: column; gap: 2px; }
+.ik-main h2 { font-size: 20px; }
+.ik-main h3 { font-size: 17px; }
+.ik-node .ik-sub { font-size: 14px; }
+.ik-warn { color: var(--err); font-weight: 600; }
+.ik-stats { flex-wrap: wrap; }
+.ik-stats div { flex-direction: row; align-items: baseline; gap: 6px; }
+.ik-stats b { font-size: 1.15rem; }
+.ik-table { font-size: 15px; }
+.ik-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ik-files li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; }
+.ik-file-on { border-color: var(--brand) !important; background: var(--brand-soft); }
+.ik-link { border: 0; background: none; color: var(--brand); font-size: 15px; cursor: pointer; padding: 0; text-align: left; }
+.ik-link:hover { text-decoration: underline; }
+.ik-preview { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #f4f5f7; }
+.ik-preview iframe { width: 100%; height: 720px; border: 0; display: block; }
+.ik-preview img { max-width: 100%; display: block; margin: 0 auto; }
+details.ik-box summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+details.ik-box[open] summary { margin-bottom: 8px; }
+.ik-btn { font-size: 15px; }

@@ -3,6 +3,7 @@
 // session：第一次送出時才建（POST /api/sessions，workflow_id=kb_assistant）；之後 /api/chat 的 NDJSON 事件：
 //   tool_call search_bank_docs → 記搜尋關鍵字；doc_opened（或 open_bank_doc 的 tool_result）→ 右邊換文件、捲到並標亮那段；
 //   message → 回答（引用膠囊點了右邊切到那段）；error → 錯誤泡泡。
+import { displayText } from "../lib/displayText";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { api, streamEvents } from "../api";
 import { useAuth } from "../auth/AuthContext";
@@ -249,7 +250,7 @@ export function KbPage({ params }: { params: Record<string, string> }) {
                       )}
                       {t.answers.map((a) => (
                         <div key={a.id} className={`bubble bubble-${a.role}`}>
-                          {a.role === "assistant" ? <CitedText text={a.text} citations={a.citations} onOpen={openCitation} rich /> : a.text}
+                          {a.role === "assistant" ? <CitedText text={displayText(a.text)} citations={a.citations} onOpen={openCitation} rich /> : a.text}
                         </div>
                       ))}
                       {pendingTurn && <div className="typing">助理查詢中…</div>}

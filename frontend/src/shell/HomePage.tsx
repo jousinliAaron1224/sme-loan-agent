@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../api";
 import { useAuth } from "../auth/AuthContext";
+import { displayName, displayText } from "../lib/displayText";
 import type { HomeData, ModuleId, Poster, PosterBar } from "../auth/types";
 import { href, navigate, type RouteName } from "../router";
 import { IconAccount, IconAdmin, IconArrow, IconCredit, IconKb, IconLock, IconProposal, IconSearch, IconCompliance, IconMarketing, IconResearch, IconServiceQa } from "./Icons";
@@ -23,7 +24,7 @@ const FEATURES: { route: RouteName; module: ModuleId; label: string; icon: React
   { route: "admin_users", module: "admin", label: "帳號管理", icon: <IconAdmin />, adminOnly: true },
 ];
 
-/** value 是 0 而且 display 不是數字（例如 system 海報的「LLM 供應商：mock」）→ 只顯示文字，不畫長度 0 的條 */
+/** value 是 0 而且 display 不是數字 → 只顯示文字，不畫長度 0 的條。第五份 F-354：海報文字顯示時經過 lib/displayText，環境模式不上海報 */
 const isTextBar = (b: PosterBar) => b.value === 0 && Number.isNaN(Number(String(b.display).replace(/[\s,%]/g, "")));
 
 function Bars({ bars }: { bars: PosterBar[] }) {
@@ -31,12 +32,12 @@ function Bars({ bars }: { bars: PosterBar[] }) {
   return (
     <div className="home-pbars">
       {bars.map((b, i) => isTextBar(b) ? (
-        <div className="home-pbar-text" key={`${b.label}-${i}`}>{b.label}：{b.display}</div>
+        <div className="home-pbar-text" key={`${b.label}-${i}`}>{displayText(b.label)}：{displayText(b.display)}</div>
       ) : (
         <div className="home-pbar" key={`${b.label}-${i}`}>
-          <span className="home-pbar-l" title={b.label}>{b.label}</span>
+          <span className="home-pbar-l" title={displayText(b.label)}>{displayText(b.label)}</span>
           <span className="home-pbar-t"><i style={{ width: `${Math.max(4, (b.value / max) * 100)}%` }} /></span>
-          <span className="home-pbar-v">{b.display}</span>
+          <span className="home-pbar-v">{displayText(b.display)}</span>
         </div>
       ))}
     </div>
@@ -75,8 +76,8 @@ function Carousel({ posters }: { posters: Poster[] }) {
             <div className="home-slide-in">
               <div className="home-slide-main">
                 <div className="home-slide-kind">{p.kind}<span>・{p.date}</span></div>
-                <h2 className="home-slide-t">{p.title}</h2>
-                {p.desc && <p className="home-slide-d">{p.desc}</p>}
+                <h2 className="home-slide-t">{displayName(p.title)}</h2>
+                {p.desc && <p className="home-slide-d">{displayText(p.desc)}</p>}
                 <div className="home-slide-btns">
                   <button type="button" className="home-slide-go" tabIndex={i === slide ? 0 : -1} onClick={() => goLink(p.link)}>
                     前往處理
@@ -85,7 +86,7 @@ function Carousel({ posters }: { posters: Poster[] }) {
               </div>
               <div className="home-slide-fig">
                 <div className="home-slide-num">{p.num}<small>{p.unit}</small></div>
-                <div className="home-slide-cap">{p.cap}</div>
+                <div className="home-slide-cap">{displayText(p.cap)}</div>
                 {p.bars.length > 0 && <Bars bars={p.bars.slice(0, 4)} />}
               </div>
             </div>
@@ -185,7 +186,7 @@ export function HomePage() {
                   {data.notices.slice(0, 5).map((x) => (
                     <button type="button" key={x.doc_id} className="home-nrow" onClick={() => navigate("kb", { doc: x.doc_id })}>
                       <span className="home-nrow-d">{x.effective_date}</span>
-                      <span className="home-nrow-t">{x.title}</span>
+                      <span className="home-nrow-t">{displayName(x.title)}</span>
                     </button>
                   ))}
                 </div>
@@ -205,8 +206,8 @@ export function HomePage() {
                 <ul className="home-inbox">
                   {data.todos.slice(0, 5).map((t, i) => (
                     <li key={`${t.link}-${i}`}>
-                      <button type="button" className="home-inbox-t" onClick={() => goLink(t.link)}>{t.title}</button>
-                      {t.sub && <div className="home-inbox-m">{t.sub}</div>}
+                      <button type="button" className="home-inbox-t" onClick={() => goLink(t.link)}>{displayName(t.title)}</button>
+                      {t.sub && <div className="home-inbox-m">{displayText(t.sub)}</div>}
                     </li>
                   ))}
                 </ul>

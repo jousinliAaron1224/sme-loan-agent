@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { GuidedPage, type GuidedConfig, type ListGroup } from "../guided/GuidedPage";
 import type { GuidedState } from "../guided/types";
+import { displayBody, displayName, displayText } from "../lib/displayText";
 import { href } from "../router";
 import { realClient } from "./cpApi";
 import { TextPages, type Focus } from "./DocView";
@@ -21,7 +22,7 @@ async function loadList(): Promise<ListGroup[]> {
   const rows = await realClient().cases();
   return GROUPS.map(([label, sts]) => ({
     label,
-    items: rows.filter((c) => sts.includes(c.status)).map((c) => ({ id: c.case_id, title: c.title, sub: `${c.case_id}・${c.purpose}` })),
+    items: rows.filter((c) => sts.includes(c.status)).map((c) => ({ id: c.case_id, title: displayName(c.title), sub: `${c.case_id}・${c.purpose}` })),
   })).filter((g) => g.items.length > 0);
 }
 
@@ -62,10 +63,16 @@ function CpDoc({ state }: { state: GuidedState }) {
   const version = kase.versions.find((v) => v.no === ver) ?? kase.versions[kase.versions.length - 1];
   if (!version) return <p className="cp-note">尚無文件內容</p>;
   const latest = kase.versions[kase.versions.length - 1].no;
-  const marks = findingMarks(kase.findings.filter((f) => (version.no === latest ? true : f.version === version.no)));
+  // F-349／F-351：文件正文整行隱藏「模擬資料」「本文件為黑客松…」、行內拿掉「（虛構）」「示範」；標色是用原文片段比對（不是字元位置），
+  // 片段也經同一個過濾再比對，所以標色位置不受影響。滑過標色只顯示中文說明，不顯示規則代碼。
+  const marks = findingMarks(kase.findings.filter((f) => (version.no === latest ? true : f.version === version.no))).map((m) => {
+    const f = kase.findings.find((x) => x.finding_id === m.id);
+    return { ...m, quote: displayText(m.quote), title: displayText((f?.message ?? "").replace(/貨架/g, "商品")) };
+  });
+  const pages = version.pages.map((p) => displayBody(p));
   return (
     <div className="cp-doc">
-      <h3>{kase.title}</h3>
+      <h3>{displayName(kase.title)}</h3>
       {kase.versions.length > 1 && (
         <div className="cp-seg">
           {kase.versions.map((v) => (
@@ -76,7 +83,7 @@ function CpDoc({ state }: { state: GuidedState }) {
           ))}
         </div>
       )}
-      <TextPages pages={version.pages} marks={marks} focus={focus} active={active} onPick={() => undefined} />
+      <TextPages pages={pages} marks={marks} focus={focus} active={active} onPick={() => undefined} />
     </div>
   );
 }

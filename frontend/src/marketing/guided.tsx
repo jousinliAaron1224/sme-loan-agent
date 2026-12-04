@@ -1,6 +1,7 @@
 // F-292 行銷企劃的引導式工作頁（變更文件 7.3，對話型）。版型與互動在 guided/GuidedPage；這裡只給設定。
 // 左欄：我的活動（企劃中／待核准／已派發）；商機在第 1 步的卡片裡選。路由接線由主代理做（App.tsx）。
 import { GuidedPage, type GuidedConfig, type ListGroup } from "../guided/GuidedPage";
+import { displayName } from "../lib/displayText";
 import { href } from "../router";
 import { mkApi } from "./marketingApi";
 import type { CampaignStatus } from "./types";
@@ -17,7 +18,7 @@ async function loadList(): Promise<ListGroup[]> {
     label,
     items: rows
       .filter((c) => sts.includes(c.status))
-      .map((c) => ({ id: c.campaign_id, title: c.name, sub: c.audience_count != null ? `${c.audience_count} 人` : c.status_label })),
+      .map((c) => ({ id: c.campaign_id, title: displayName(c.name), sub: c.audience_count != null ? `${c.audience_count} 人` : c.status_label })),
   })).filter((g) => g.items.length > 0);
 }
 

@@ -7,11 +7,13 @@ from __future__ import annotations
 import copy
 
 from fastapi import APIRouter, Body, HTTPException, Request
+from fastapi.responses import FileResponse
 
 from ..auth.deps import current_user, forbidden_roles, request_actor
-from . import media, store
+from . import media, seed, store
 
-router = APIRouter(prefix="/api/intake")
+# 啟動時收件是空的就載入示範收件 8 件（F-339；同一個行程只做一次，已有案件不動）
+router = APIRouter(prefix="/api/intake", on_startup=[seed.startup])
 
 MODULE_ROLES = {"sme-loan": ("rm", "credit_reviewer", "admin"), "trade-lc": ("rm", "credit_reviewer", "admin"),
                 "biz-account": ("rm", "admin"), "payroll": ("rm", "admin")}
@@ -38,7 +40,8 @@ def _case(request: Request, case_id: str) -> dict:
 def _row(c: dict) -> dict:
     cur = next((n for n in c["nodes"] if n["id"] == c["current"]), None)
     return {"case_id": c["case_id"], "module": c["module"], "module_name": c["module_name"], "customer": c["customer"],
-            "submitted_at": c["submitted_at"], "current": c["current"], "current_label": cur["label"] if cur else "已完成"}
+            "submitted_at": c["submitted_at"], "current": c["current"], "current_label": cur["label"] if cur else "已完成",
+            "referral": c.get("referral"), "file_count": len(c.get("files") or [])}
 
 
 def reset() -> None:
@@ -46,6 +49,7 @@ def reset() -> None:
         from ..credit.store import get_credit_store
         get_credit_store().reload()
     store.reset()
+    seed.load()  # 重置 Demo：收件回到示範 8 件的初始狀態（F-341）
 
 
 @router.get("/cases")
@@ -65,6 +69,17 @@ def case_detail(case_id: str, request: Request) -> dict:
     if c["module"] == "trade-lc":
         out["credit_note"] = "開狀額度屬授信，需經授信審查。"
     return out
+
+
+@router.get("/cases/{case_id}/files/{name}")
+def case_file(case_id: str, name: str, request: Request) -> FileResponse:
+    """案件文件（F-340）：預覽或開新分頁。只給案件 files 清單裡的檔名。"""
+    c = _case(request, case_id)
+    p = seed.file_path(c, name)
+    if p is None:
+        raise HTTPException(404, "查無文件")
+    media_type = "application/pdf" if p.suffix == ".pdf" else "image/png" if p.suffix == ".png" else "application/octet-stream"
+    return FileResponse(p, media_type=media_type, content_disposition_type="inline", filename=p.name)
 
 
 @router.post("/cases/{case_id}/advance")

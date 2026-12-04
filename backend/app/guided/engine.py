@@ -6,6 +6,12 @@
 鐵律 34：狀態裡不放工具英文名、參數、JSON；「AI 做了什麼」由 labels.ai_did_line 組中文句。
 鐵律 35：AI 只在兩個決定點之間跑（next 時的 prepare）；field／select／answer／accept／reject／goto／back
 不呼叫模型、不新增對話訊息（Flow.on_event 只改 ctx）。
+
+F-350 步驟不再卡住（第五份 4.3；鐵律 35 的補充）：
+- 中間步驟：模組的 can_next 只檢查「沒有就算不出下一步」的必填值；還沒處理的項目（逐項處理、審稿意見、疑點…）
+  不擋「下一步」，改由 todo(ctx) 回報，最後一步彙總「還有 N 項沒有處理」＋「前往處理」。
+- 逐項處理的步驟：bulk(step, ctx) 回 True → 步驟上方出現「全部採用建議」，按了送 accept_all 事件 → accept_all(step, ctx)。
+- 最後送出那一步：只有 blockers(ctx) 擋（一句中文＋「前往處理」）；其他規則降成提醒、不擋。
 """
 from __future__ import annotations
 
@@ -89,6 +95,22 @@ class BaseFlow:
         """最後一步送出：呼叫既有的送出 API／工具，回傳對話裡的一句話。"""
         return "已送出。"
 
+    # ── F-350 步驟不再卡住 ──
+    def todo(self, ctx: dict) -> list[dict]:
+        """還沒處理的項目（不擋）：[{"text": 一句中文, "step": 步驟 id}]；最後一步彙總、每項「前往處理」。"""
+        return []
+
+    def blockers(self, ctx: dict) -> list[dict]:
+        """送出時還會擋的關卡（第五份 4.3 表）：[{"text": 一句中文, "step": 步驟 id}]；有任何一項 → 送出停用。"""
+        return []
+
+    def bulk(self, step: str, ctx: dict) -> bool:
+        """這一步要不要顯示「全部採用建議」（逐項處理、還有沒處理的項目時回 True）。"""
+        return False
+
+    def accept_all(self, step: str, ctx: dict) -> None:
+        """「全部採用建議」：把這一步還沒處理的項目都設成採用建議（不呼叫模型）；行員之後仍可個別改。"""
+
 
 @dataclass
 class Session:
@@ -142,6 +164,9 @@ class Session:
             st = self.status(sid)
             stop = f.stop(sid, self.ctx) if sid == self.at else None
             is_open = sid == self.at and self.stage != "submitted"
+            final = sid == ids[-1]
+            block = f.blockers(self.ctx) if is_open and final else []
+            todo = ([{**t, "block": True} for t in block] + [{**t, "block": False} for t in f.todo(self.ctx)]) if is_open and final else []
             steps.append({
                 "id": sid, "no": i + 1, "title": labels.step_title(f.module, sid), "status": st, "open": is_open,
                 "can_open": self.stage != "submitted" and self.reachable(sid) and not is_open,
@@ -149,8 +174,10 @@ class Session:
                 "stop_reason": stop[0] if stop else None, "stop_actions": stop[1] if stop else [],
                 "components": f.components(sid, self.ctx) if is_open else [],
                 "ai_did": self.ai_did.get(sid, []), "basis": self.basis.get(sid, []),
-                "can_back": is_open and i > 0, "can_next": is_open and not stop and f.can_next(sid, self.ctx),
-                "final": sid == ids[-1], "final_label": f.final_label,
+                "can_back": is_open and i > 0,
+                "can_next": is_open and not stop and f.can_next(sid, self.ctx) and not block,
+                "final": final, "final_label": f.final_label,
+                "bulk": is_open and f.bulk(sid, self.ctx), "todo": todo,
             })
         return {
             "module": f.module, "subject_id": self.subject_id, "title": f.title(self.ctx), "at": self.at,
@@ -283,9 +310,14 @@ def _apply(s: Session, event: str, value: dict) -> Iterator[dict]:
     elif event == "submit":
         if s.at != ids[-1] or f.stop(s.at, s.ctx) or not f.can_next(s.at, s.ctx):
             raise GuidedError("尚未完成，不能送出")
+        block = f.blockers(s.ctx)
+        if block:
+            raise GuidedError(str(block[0].get("text") or "尚未完成，不能送出"))
         s.signed[s.at] = f.inputs(s.at, s.ctx)
         s.say(f.submit(s.ctx), s.at)
         s.stage = "submitted"
+    elif event == "accept_all":
+        f.accept_all(s.at, s.ctx)
     elif event in ("field", "select", "answer", "accept", "reject"):
         f.on_event(event, value, s.ctx)
         if value.get("component_id"):

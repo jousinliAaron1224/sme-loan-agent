@@ -2,6 +2,9 @@
  "note": "示範內規與工程預設（虛構銀行），數字之後要再討論；虛構示範資料，模擬資料不代表真實客戶或市場",
  "version": "MK-2026.12-demo",
  "bank_name": "示範銀行",
+ "bank_aliases": [
+  "本行"
+ ],
  "max_contacts_30d": 2,
  "contact_window_days": 30,
  "max_leads_per_advisor": 40,

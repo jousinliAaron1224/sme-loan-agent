@@ -343,6 +343,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/intake/media.py` | 薪轉媒體檔解析（`data/partner/payroll/media_format.json`）：筆數、總金額、錯誤筆數、尾錄核對 | |
 | `backend/app/intake/demo.py` | 示範進口開狀案件（虛構；B003） | |
 | `backend/app/intake/api.py` | `/api/intake/cases`（清單／明細）、`/cases/{id}/advance`、`/cases/{id}/refer-credit`（進口開狀 → 流程 A 案件清單加一筆，記憶體）、`/mode`（GET／PUT auto｜intake）、`/demo/trade-lc`、`reset()`（`/api/reset` 呼叫） | 權限（工程預設）：企業貸款、進口開狀 → rm、credit_reviewer、admin；企業開戶、薪資轉帳 → rm、admin |
+| `backend/app/intake/seed.py` | 示範收件 8 件（UI／UX 第五份 4.6 節，F-337～F-341）：收件是空的就從 `data/intake_demo/cases.json` 載入（送件時間＝載入當下往前推；案件編號照 `IN-MMDD-NNN`、流水號接著用）；`startup()`（`api.py` 的 router `on_startup`，同一行程只一次）、`api.reset()`（重置 Demo）呼叫；`file_path()` 只給案件 `files` 清單裡的檔名 | 案件欄位跟 `store.submit()` 一樣，另加 `files`；`api.py` 新增 `GET /cases/{id}/files/{file}`（inline 預覽），清單列多 `referral`、`file_count`；log「已載入示範收件 8 件」 |
 
 ### backend/app/guided/
 
@@ -355,7 +356,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guided/types.py` | `GuidedState` 狀態格式（23.4.1） | 前端 `frontend/src/guided/types.ts` 同一份；元件白名單 `COMPONENT_TYPES` |
 | `backend/app/guided/labels.py` | 中文對照表：六個模組的步驟 id／標題、工具 → 進度軸名稱與「正在做什麼」 | 沒對照 → 「處理中」＋log；每模組一段 |
 | `backend/app/guided/texts.py` | 固定文字劇本取用入口 | 各模組 `guided.py` 經這裡取 `mock_guided` 的提問與回答（不直接 import `app.llm`，T-HN-027／056） |
-| `backend/app/guided/engine.py` | 步驟引擎：`BaseFlow`、`Task`、`Session`（current／done／stale／locked／stopped）、next／back／goto／submit／restart、進度事件 | 只有 `prepare` 跑 AI；field／select／answer 不呼叫模型；mock 每段停 1.2 秒（`GUIDED_DELAY`） |
+| `backend/app/guided/engine.py` | 步驟引擎：`BaseFlow`、`Task`、`Session`（current／done／stale／locked／stopped）、next／back／goto／submit／restart、進度事件 | 只有 `prepare` 跑 AI；field／select／answer 不呼叫模型；mock 每段停 1.2 秒（`GUIDED_DELAY`）。第五份 F-350：`BaseFlow.todo(ctx)`（最後一步彙總未處理、不擋）、`blockers(ctx)`（送出時才擋，一句中文＋前往處理）、`bulk(step, ctx)`＋`accept_all` 事件（全部採用建議）；Step 多 `bulk`、`todo` 欄位 |
+| `backend/app/display_text.py` | F-349 共用顯示過濾（後端版） | `display_name`／`display_text`／`display_body`／`hidden_line`：畫面不顯示「示範／模擬／虛構／黑客松」與「R-W07：」這類規則代碼前綴；資料不改；規則同 `frontend/src/lib/displayText.ts`（改一邊要改另一邊，T-HN-239） |
 | `backend/app/guided/api.py` | 共用 router `/api/{module}/guided/{subject_id}`（GET、`/event`、`/chat`，NDJSON） | 依 `{module}` 找 `app.<module>.guided.FLOW`，沒有 → 404；權限 `modules_for` |
 
 ### backend/app/agent/
@@ -676,6 +678,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
 | `backend/tests/test_intake.py` | T-HN-230～236 後台收件 | 送件產生案件、媒體檔解析、後台模式推進後 `/api/partner/*` 進度跟著變、auto 同步、internal 不進 partner API、權限、轉授信審查 |
+| `backend/tests/test_uiux_fifth_intake.py` | T-HN-226～229、253（企業端收件示範資料） | 8 件跟 `store.submit()` 同格式、文件都在且 200KB 內、證號帳號 `FAKE-`；空的才載入；啟動掛勾；產生器重跑結果相同；清單最新在上、文件可取、路徑穿越 404；重置 Demo 回到 8 件初始狀態；Dockerfile 有 COPY |
 | `backend/tests/test_guided_engine.py` | T-HN-157、158（引擎部分） | 假模組走狀態機：必填、回上一步保留值、stale、stopped、改值不跑 AI、送出、重新開始 |
 | `backend/tests/test_guided_wealth.py` | T-HN-155、157～161（財管） | 主線走完、步驟由人推進、不顯示程式碼 |
 | `backend/tests/test_guided_credit.py` | T-HN-155、157、158、160、161（授信） | 主線走完、步驟由人推進、不顯示程式碼 |
@@ -687,6 +690,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-191～201 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端；T-HN-201 不重複提問（編號照 UI／UX 第三份第 1 點總表：原 161～170 → 191～200） |
 | `backend/tests/test_uiux_third.py` | T-HN-185～189、202 | UI／UX 第三份：登入頁沒標語、首頁沒問候、導覽列 72px、前端只有 401 才清 token、使用者選單分組沒有流程 R、企業端沒有「示範資料」（原始碼靜態檢查；token 期限在 `test_auth_login.py` T-HN-188） |
+| `backend/tests/test_uiux_fifth_mk_cp.py` | T-HN-254～259、237、238、240（行銷、法遵） | UI／UX 第五份行銷企劃（F-342～F-347）與法遵檢核（F-351）的後端部分：MK-001 只按「下一步」走到派發、畫面文字沒有「示範／人數／預估，參考用／CP-0」、對話選項沒有「採用」「確認」、文案卡片（收合、主打預設、預檢未通過不能當主打、範本不含「示範銀行」且預檢照舊通過）、送審列表（狀態詞＋項目、「要處理」才有說明與「前往修改」）、派發才擋核准與角色；CP-001 下一步不卡住、全部採用建議（`accept_all` 與 finding `__all__`）、最後一步列未處理、標題沒有規則代碼、文件正文過濾後標色片段都找得到 |
+| `backend/tests/test_uiux_fifth_scan.py` | T-HN-237、238、239、242、259 | UI／UX 第五份：顯示過濾前後端同一組案例（node 跑 TS）；財管、授信一路按下一步走到最後一步不卡住、最後一步列未處理；授信全部採用建議；財管 BLOCK 送出被擋；全頁掃描（前端字串＋後端送到畫面的文字不含禁用字）。其他模組把資料夾加進 `SCAN_DIRS`、FLOW 加進 `WALKS` |
 | `backend/tests/test_uiux_fourth.py` | T-HN-203～207 | UI／UX 第四份：導覽列 80px 與對齊內容區、清單分組預設收起（sessionStorage 記住、登出清掉）、`useEffect` 不回傳值（白畫面原因）、錯誤邊界（原始碼靜態檢查；畫面由 Playwright 驗收） |
 | `backend/tests/test_uiux_second.py` | T-HN-180～184 | UI／UX 第二份：官網首頁導覽／精簡／頁尾、帳號管理精簡（原始碼靜態檢查；畫面由瀏覽器驗收）、行員姓名沒有「（虛構）」＋舊帳號檔一次性轉換 |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
@@ -728,6 +733,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/compliance/policy_compliance.json` | 規則參數 | 見上 |
 | `data/compliance/departments.json` | 單位清單 | 8 個單位 |
 | `data/compliance/samples/` | 範例文件（`scripts/make_compliance_samples.py` 產生，有文字層） | |
+| `data/intake_demo/` | 企業端收件示範案件 [整批]（全部虛構；`scripts/make_intake_samples.py` 產生，F-337、F-338） | `cases.json`（8 件樣板：B010、B001、B003 企業貸款，B006 進口開狀，B004 企業開戶，B002 薪資轉帳，B008 已轉授信對應 CR-009，B005 已完成；財報取自 `data/credit/`，B003 的 401 故意比財報少 15%）；`files/`（A4 PDF 有文字層，`02_設備估價單.png`、`06_薪資轉帳約定書.png` 手機拍照風格；文件上不加「範例／虛構」頁尾）；Dockerfile 有 COPY，部署後不變空 |
 | `data/compliance/samples/基金DM_示範全球投資等級債券基金.pdf` | CP-001（2 頁） | R-CP01、02、03、04、05、08×2；「升息降息都不怕」給 AI 判讀 |
 | `data/compliance/samples/社群貼文_美債ETF.png` | CP-002 | 「虧損的可能性是零」規則抓不到、AI 抓；「示範美國長天期公債 ETF」不在貨架 → R-CP09 |
 | `data/compliance/samples/信用卡新戶活動海報.pdf` | CP-003 | P0 0 BLOCK、0 WARN |
@@ -778,6 +784,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-customer-sync.md` | 客戶端對接計畫 | Brian 的決定（照抄進 `partner/`、`/api/partner`、`#/customer`、入口頁）、子代理分工 |
 | `docs/plan-two-sites.md` | 官網與後台分站計畫 | 實際路徑、3 個子代理分工 |
 | `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、子代理分工；第二～四份各一節（第四份：編號總表、F-321～F-325 做法，先做白畫面） |
+| `docs/ui-text-inventory.md` | 畫面文字盤點（第七份 F-360、F-363） | 每條候選標刪／留＋理由／待 Brian 決定；工作清單，不進 README |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
 | `docs/plan-aws-live.md` | AWS 實機串接計畫 | 第一份：3 個子代理分工、實機步驟由主代理做；「第二份」：us-west-2＋Opus 5.5、照第 4 節順序的步驟與狀態表（時間盒已拿掉） |
@@ -842,6 +849,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/README變更_20261204_AWS實機串接.md` | 第十九份變更：AWS 實機串接 | F-41～F-47、實機 A～F、鐵律 37、T-HN-210 起；計畫 `docs/plan-aws-live.md` |
 | `docs/changes/README變更_20261204_AWS實機串接_第二份.md` | 第二十份變更：AWS 實機串接第二份 | us-west-2＋Claude Opus 5.5（`us.anthropic.claude-opus-5-5`）、改掉的規定（不選 Sonnet、慢不算失敗、拿掉時間盒）、剩下的實機步驟（新增實機 G）；內文寫鐵律 38，照第四份總表為 37；計畫 `docs/plan-aws-live.md`「第二份」 |
 | `docs/changes/README變更_20261204_UIUX調整_第四份.md` | 第二十一份變更：UI／UX 調整第四份 | 後台導覽列 80px 對齊內容、清單分組預設收起、切換角色白畫面；F-321～F-324（＋口頭交代的 F-325）、T-HN-203～207；**編號總表**（取代第二、三份：小幫手鐵律 33、36，AWS 37）；計畫 `docs/plan-uiux.md`「第四份」 |
+| `docs/changes/README變更_20261204_UIUX調整_第五份.md` | UI／UX 調整第五份 | 全後台精簡、不顯示「示範／虛構」、步驟不卡住、企業端收件示範資料；編號更正後 F-326～F-356、F-370～F-376、T-HN-226～259；計畫 `docs/plan-uiux.md`「第五份」 |
+| `docs/changes/README變更_20261204_UIUX調整_第七份.md` | UI／UX 調整第七份 | 前台＋後台全流程刪說明小字；F-360～F-364、T-HN-260～263（原 247～250）；計畫 `docs/plan-uiux.md`「第七份」 |
 | `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律最後照第四份總表是 33、36（文件原寫 32、33）、T-HN-190～200；計畫 `docs/plan-guide-agent.md` |
 | `docs/changes/README變更_20261204_後台改成引導式工作頁.md` | 第十六份變更：後台六個模組改成引導式工作頁 | F-280～F-319、T-HN-155～163、鐵律 34～35（總表）；計畫 `docs/plan-guided-staff.md` |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
@@ -958,8 +967,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/guided/` | 引導式工作頁共用前端 | |
 | `frontend/src/guided/types.ts` | 狀態格式 | 同 `backend/app/guided/types.py` |
 | `frontend/src/guided/guidedApi.ts` | `/api/{module}/guided/*` 呼叫與 NDJSON 解析 | |
-| `frontend/src/guided/GuidedPage.tsx` | 版型（對話型 240｜360｜工作頁；文件型 清單｜文件｜步驟 400＋問 AI 抽屜）、兩層清單、重新開始 | 模組傳 `GuidedConfig` |
-| `frontend/src/guided/StepList.tsx` | 步驟清單（複製自 Panels `StepView`） | 停止原因＋按鈕、AI 做了什麼／依據、回上一步／下一步／送出 |
+| `frontend/src/guided/GuidedPage.tsx` | 版型（對話型 240｜360｜工作頁；文件型 清單｜文件｜步驟 400；第五份起不放「問 AI」抽屜）、兩層清單、重新開始 | 模組傳 `GuidedConfig` |
+| `frontend/src/guided/StepList.tsx` | 步驟清單（複製自 Panels `StepView`） | 停止原因＋按鈕、「全部採用建議」（step.bulk）、最後一步「還有 N 項沒有處理」＋前往處理、回上一步／下一步／送出；第五份起不顯示 AI 做了什麼／依據 |
+| `frontend/src/lib/` | 前端共用小工具（第五份） | |
+| `frontend/src/lib/displayText.ts` | F-349 共用顯示過濾 | `displayName`（名稱）、`displayText`（句子）、`displayBody`（多行正文，整行隱藏「模擬資料」「本文件為黑客松…」）、`hiddenLine`；只在顯示時用，送回後端的值用原文；不 import 任何東西（T-HN-239 用 node 直接跑） |
 | `frontend/src/guided/ProgressAxis.tsx` | 進度軸（複製自 Progress.tsx） | 跑完收成一行 |
 | `frontend/src/guided/ChatColumn.tsx` | 對話欄：訊息＋選項按鈕、修改、打字發問 | |
 | `frontend/src/guided/Fold.tsx` | 收合區、「AI 做了什麼」「依據」 | 依據點了開知識庫 |
@@ -1176,6 +1187,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `scripts/generate_data.py` | 產生假資料（F-04） | `build(seed)`、`write(data, out)`；參數 `--seed`、`--out`；期間 2026-06-01～2026-11-30；個人 20、企業 10 |
 | `scripts/make_demo_docs.py` | 產生 demo 文件（F-31，README 12.5） | Pillow＋系統中文字型畫 `data/demo/statement_wang.png`（王建民的部位、第 2 筆市值模糊、浮水印「模擬資料」）；把圖片 sha256 寫回 `statement_wang.json`；Pillow 在 `backend/requirements-dev.txt` |
 | `scripts/make_compliance_samples.py` | 產生流程 C 範例文件（F-101） | fpdf2＋系統中文字型（嵌入子集）產生有文字層的 PDF、Pillow 畫 PNG；寫 CP-002 fixture 的 sha256；fpdf2 在 `backend/requirements-dev.txt`；重跑結果相同 |
+| `scripts/make_intake_samples.py` | 產生企業端收件示範案件與文件（F-337、F-338） | fpdf2＋系統中文字型、Pillow；固定建立日期與種子，重跑結果相同（T-HN-228）；執行時不需要（產物 commit 進 `data/intake_demo/`） |
 | `scripts/generate_marketing_data.py` | 產生流程 D 假資料 | 種子 20261204；W001～W010 從 `data/wealth` 換算 |
 | `scripts/generate_research_data.py` | 產生流程 E 假資料 | 新聞、總經、上月觀點、範本 |
 | `scripts/generate_wealth_data.py` | 產生財管假資料（F-20） | 參數 `--seed`、`--out`；輸出 `data/wealth/` 7 個 JSON（模擬月報酬，非真實市場） |

@@ -1,7 +1,9 @@
 // 複製自 web/src/business/ui.tsx 的對話欄（log／msg／opts／composer），改了什麼：
 // 只留文字＋選項按鈕（README 23.2.2）：選項按了送 select {option}，選過的變灰、旁邊「修改」回到那一步（goto）；
 // 打字送 chat（不推進步驟）；拿掉出處數字、上傳；class 加 g- 前綴。
+// 第五份 F-349：訊息與選項文字顯示時經過 lib/displayText（送出的選項值用原文）。
 import { useEffect, useRef, useState } from "react";
+import { displayText } from "../lib/displayText";
 import type { ChatMsg, Send } from "./types";
 
 export function ChatColumn({ chat, send, onAsk, busy, currentStep }: {
@@ -26,12 +28,12 @@ export function ChatColumn({ chat, send, onAsk, busy, currentStep }: {
           const live = m.id === lastAgent && m.step_id === currentStep;
           return (
             <div key={m.id} className={`g-msg${m.who === "staff" ? " me" : ""}`}>
-              <div className="g-bub">{m.text}</div>
+              <div className="g-bub">{displayText(m.text)}</div>
               {m.options.length > 0 && (
                 <div className="g-opts">
                   {m.options.map((o) => (
                     <button key={o} type="button" className="g-btn sm" disabled={busy || !live} onClick={() => send("select", { option: o, step: m.step_id })}>
-                      {o}
+                      {displayText(o)}
                     </button>
                   ))}
                   {!live && m.step_id !== currentStep && (

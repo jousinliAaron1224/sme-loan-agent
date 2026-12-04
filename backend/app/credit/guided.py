@@ -178,16 +178,16 @@ def _doubt_q(f: dict) -> dict:
           "a_val": a.get("value"), "b_val": b.get("value"), "title": f.get("title", "")}
     tpl = M.FINDING_QUESTIONS.get(f["finding_id"], "{title}有差異，原因？")
     return {"key": f["finding_id"], "question": tpl.format(**kw),
-            "choices": list(M.FINDING_OPTIONS.get(f["finding_id"], M.DEFAULT_FINDING_OPTIONS)) + [M.SELF_FILL],
-            "tag": f.get("severity", "")}
+            "choices": list(M.FINDING_OPTIONS.get(f["finding_id"], M.DEFAULT_FINDING_OPTIONS)) + [M.SELF_FILL]}
 
 
 def _review_qs(ctx: dict) -> list[dict]:
     r = _report(ctx)
     qs = sorted(r.review_questions, key=lambda q: {"high": 0, "medium": 1, "low": 2}.get(q["severity"], 3))
-    return [{"key": q["question_id"], "question": q["question"], "answer": q.get("answer") or "",
+    return [{"key": q["question_id"], "question": q["question"] + ("（重要）" if q["severity"] == "high" else ""),
+             "answer": q.get("answer") or "",
              "choices": list(M.REVIEW_OPTIONS.get(q.get("finding_id") or q.get("section_id"), M.DEFAULT_REVIEW_OPTIONS)),
-             "tag": q["severity"]} for q in qs]
+             } for q in qs]
 
 
 def _answer_review(ctx: dict, qid: str, answer: str) -> None:
@@ -287,7 +287,7 @@ class CreditFlow(BaseFlow):
         if step == "documents":
             miss = _res(ctx, "check_documents").get("missing") or []
             if miss:
-                reason = M.STOP_REASONS["docs_missing"].format(n=len(miss), names="、".join(f"{m['code']} {m['name']}" for m in miss))
+                reason = M.STOP_REASONS["docs_missing"].format(n=len(miss), names="、".join(m.get("name") or m["code"] for m in miss))
                 return (reason, [{"label": "產生補件通知", "event": "select", "value": {"action": "notice"}},
                                  {"label": "退回申請", "event": "reject", "value": {}}])
         if step == "external":
@@ -297,26 +297,66 @@ class CreditFlow(BaseFlow):
                 return (M.STOP_REASONS["interested_unsecured"],
                         [{"label": "改為十足擔保（定存質押）", "event": "accept", "value": {"choice": "secured"}},
                          {"label": "退回申請", "event": "reject", "value": {}}])
-        if step in ("review", "submit") and not r.locked:
-            blocks = list((r.latest_check or {}).get("blocks", []))
-            if step == "review":   # R-C12（high 未回覆）就是這一步要做的事，不算停止
-                blocks = [b for b in blocks if b != "R-C12"]
-            if blocks:
-                return (M.STOP_REASONS["compliance_block"].format(rules="、".join(blocks)),
-                        [{"label": "回到額度與條件", "event": "goto", "value": {"step": "terms"}}])
+        # 第五份 F-350：合規 BLOCK 不再停在步驟 5／6，改由送出那一步的 blockers 擋（一句中文＋前往處理）
         return None
 
     def can_next(self, step: str, ctx: dict) -> bool:
         r = _report(ctx)
-        if step == "doubts":
-            return all(str(ctx["doubt_answers"].get(f["finding_id"], "")).strip() for f in _doubts(ctx))
+        # 第五份 F-350：疑點、審查員提問沒回覆不擋「下一步」（列進最後一步的 todo／blockers）
         if step == "terms":
             return int(ctx["amount"] or 0) > 0
-        if step == "review":
-            return bool(r.review_runs) and not r.unanswered_high()
         if step == "submit":
-            return not r.submit_problems()
+            return r is not None and not r.submit_problems()
         return True
+
+    # ── 第五份 F-350：最後一步彙總與關卡 ──
+    def blockers(self, ctx: dict) -> list[dict]:
+        """送出還會擋的（送審 API 的 submit_problems 照舊檢查，這裡把它翻成一句中文＋前往處理）。
+        超過核決權限／額度上限等合規 BLOCK → 額度與條件；重要審查提問未回覆（R-C12）→ 審查員提問。
+        利害關係人照舊停在步驟 2（stop）。"""
+        r = _report(ctx)
+        if r is None or r.locked:
+            return []
+        out = []
+        blocks = [b for b in (r.latest_check or {}).get("blocks", []) if b != "R-C12"]
+        if blocks:
+            out.append({"text": M.STOP_REASONS["compliance_block"], "step": "terms"})
+        high = r.unanswered_high()
+        if high:
+            out.append({"text": f"還有 {len(high)} 題重要審查提問沒有回覆", "step": "review"})
+        if not out and r.submit_problems():
+            out.append({"text": "報告需要重新檢查，請回到審查員提問再按下一步", "step": "review"})
+        return out
+
+    def todo(self, ctx: dict) -> list[dict]:
+        out = [{"text": f"疑點未確認：{_doubt_q(f)['question']}", "step": "doubts"}
+               for f in _doubts(ctx) if not str(ctx["doubt_answers"].get(f["finding_id"], "")).strip()]
+        r = _report(ctx)
+        if r is not None:
+            n = sum(1 for q in r.review_questions if q["severity"] != "high" and not q.get("answer"))
+            if n:
+                out.append({"text": f"還有 {n} 題審查提問沒有回覆", "step": "review"})
+        return out
+
+    def bulk(self, step: str, ctx: dict) -> bool:
+        if step == "doubts":
+            return any(not str(ctx["doubt_answers"].get(f["finding_id"], "")).strip() for f in _doubts(ctx))
+        if step == "review":
+            r = _report(ctx)
+            return r is not None and not r.locked and any(not q.get("answer") for q in r.review_questions)
+        return False
+
+    def accept_all(self, step: str, ctx: dict) -> None:
+        """「全部採用建議」：疑點、審查員提問還沒回覆的，都用第一個預備回覆（依建議）；跟逐題按選項同一條路（稽核照記）。"""
+        if step == "doubts":
+            for f in _doubts(ctx):
+                if not str(ctx["doubt_answers"].get(f["finding_id"], "")).strip():
+                    q = _doubt_q(f)
+                    _answer(ctx, "doubts", q["key"], q["choices"][0])
+        elif step == "review":
+            for q in _review_qs(ctx):
+                if not q["answer"]:
+                    _answer(ctx, "review", q["key"], q["choices"][0])
 
     def inputs(self, step: str, ctx: dict) -> Any:
         r = _report(ctx)
@@ -521,7 +561,8 @@ def _fmt(step: str, ctx: dict) -> dict:
     r = _report(ctx)
     out: dict[str, Any] = {"ext_result": _ext_result(ctx)}
     miss = _res(ctx, "check_documents").get("missing") or []
-    out.update(n_missing=len(miss), missing_codes="、".join(m["code"] for m in miss))
+    out.update(n_missing=len(miss), missing_codes="、".join(m["code"] for m in miss),
+               missing_names="、".join(m.get("name") or m["code"] for m in miss))
     if step in ("terms", "review", "submit"):
         amount, _, n = _terms_parts(ctx)
         out.update(amount=amount, n_commit=n)
@@ -539,12 +580,12 @@ def _components(step: str, ctx: dict) -> list:
     if step == "documents":
         d = _res(ctx, "check_documents")
         missing = {m["code"] for m in d.get("missing") or []}
-        items = [{"label": f"{x['code']} {x['name']}", "status": "missing" if x["code"] in missing else "ok",
-                  "note": x.get("reason", "")} for x in d.get("required") or []]
+        # 第五份：不顯示文件代碼與說明小字（code、reason 留在工具結果裡）
+        items = [{"label": x["name"], "status": "missing" if x["code"] in missing else "ok"} for x in d.get("required") or []]
         comps = [{"type": "checklist", "id": "documents", "data": {"items": items}}]
         if ctx["notice"]:
             comps.append({"type": "doc_preview", "id": "notice",
-                          "data": {"title": "補件通知（客戶在官網看得到）", "sections": [{"key": "notice", "heading": "通知內容", "body": ctx["notice"]}]}})
+                          "data": {"title": "補件通知", "sections": [{"key": "notice", "heading": "通知內容", "body": ctx["notice"]}]}})
         return comps
     if step == "external":
         ext = _res(ctx, "get_external_checks")
@@ -564,6 +605,8 @@ def _components(step: str, ctx: dict) -> list:
             {"label": "利害關係人", "light": ("yellow" if secured else "red") if ip else "green",
              "text": ("是；已改為十足擔保" if secured else "是；不得承作無擔保授信") if ip else "否"},
         ]
+        for it in items:   # 第五份：一行「狀態詞＋項目＋結果」，不另外平鋪說明
+            it["label"] = f"{it['label']}　{it['text']}"
         return [{"type": "lights", "id": "external", "data": {"items": items}}]
     if step == "doubts":
         items = [{**_doubt_q(f), "answer": ctx["doubt_answers"].get(f["finding_id"], "")} for f in _doubts(ctx)]
@@ -580,13 +623,13 @@ def _components(step: str, ctx: dict) -> list:
                                                          "value": int(ctx["amount"] or 0), "unit": "元", "ref": cap}},
             {"type": "calc_card", "id": "calc", "data": {"items": [
                 ["合理週轉金需求", f"{_wan(need.get('wc_need'))}元"],
-                ["週轉金建議上限（試算參考額度）", f"{_wan(cap)}元"],
+                ["週轉金建議上限", f"{_wan(cap)}元"],
                 ["營授比", _pct(need.get("loan_to_revenue"))],
                 ["DSCR", f"{dscr} 倍" if dscr else "—", "" if dscr else "短期週轉金，以營運週期內收現還款"],
                 ["內部評等", str(_res(ctx, "score_credit").get("rating", "—"))],
                 ["核決層級", str(t.get("approval_level", "—"))],
             ] + [["既有條件", c] for c in fixed]}},
-            {"type": "choice", "id": "commitments", "data": {"key": "commitments", "label": "承諾條件（AI 預選）",
+            {"type": "choice", "id": "commitments", "data": {"key": "commitments", "label": "承諾條件",
                                                              "options": list(M.COMMITMENTS), "value": list(ctx["commitments"] or []),
                                                              "multi": True}},
         ]
@@ -599,9 +642,10 @@ def _components(step: str, ctx: dict) -> list:
                                                               "sections": [{"key": sid, "heading": s.title, "body": s.text}
                                                                            for sid, s in r.sections.items() if s.text]}},
             {"type": "lights", "id": "compliance", "data": {"items": [
-                {"label": f"{x['rule_id']} {x['title']}",
+                {"label": x["title"],   # 第五份：不顯示規則代碼；沒過的說明點開才看
                  "light": "green" if x["status"] == "pass" else ("red" if x["severity"] == "BLOCK" else "yellow"),
-                 "text": x["message"]} for x in check.get("results", [])
+                 "text": x["message"], **({"detail": x["message"]} if x["status"] != "pass" and x.get("message") else {})}
+                for x in check.get("results", [])
                 if not str(x["rule_id"]).startswith("GR-")]}},   # Guardrails 層只在系統狀態看（第 9 節）
         ]
     return []

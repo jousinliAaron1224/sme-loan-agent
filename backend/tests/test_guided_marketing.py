@@ -68,9 +68,8 @@ def test_T_HN_157_marketing_required_back_stale():
     assert s["at"] == "audience"
     final = mw.campaign("MK-001").funnel.final
     s, err = ev("next")
-    assert s["at"] == "copy" and not step(s, "copy")["can_next"]  # 還沒選主打版本
-    s, err = ev("next")
-    assert err and s["at"] == "copy"
+    # 第五份 F-350：主打預設第一個預檢通過的通路，「下一步」可以按（等於採用）
+    assert s["at"] == "copy" and step(s, "copy")["can_next"]
     # 回上一步改預算 → 客群結果要重新確認
     s, _ = ev("goto", {"step": "goal"})
     s, _ = ev("field", {"component_id": "goal", "field": "budget", "value": "200000"})
@@ -83,8 +82,13 @@ def test_T_HN_157_marketing_planner_stops_before_dispatch():
     walk_to_copy(PLANNER)
     ev("select", {"component_id": "copies", "value": "line"}, PLANNER)
     s, err = ev("next", None, PLANNER)
-    assert s["at"] == "approval" and not step(s, "approval")["can_next"]
+    # 第五份 F-350：中間步驟不擋；主管核准與角色改在派發（最後一步）擋
+    assert s["at"] == "approval" and step(s, "approval")["can_next"]
     assert mw.campaign("MK-001").approval.get("status") != "approved"
+    s, err = ev("next", None, PLANNER)
+    assert not err and s["at"] == "dispatch" and not step(s, "dispatch")["can_next"]
+    s, err = ev("submit", None, PLANNER)
+    assert err and s["stage"] == "drafting" and mw.campaign("MK-001").status != "dispatched"
 
 
 def test_T_HN_158_marketing_events_do_not_add_chat():
@@ -109,5 +113,5 @@ def test_T_HN_160_marketing_chat_rules():
             continue
         assert len(m["text"]) <= 60, m["text"]
         assert m["text"].count("？") <= 1
-        assert len(m["options"]) in (0, 2, 3, 4)
+        assert len(m["options"]) in (0, 1, 2, 3, 4)  # 第五份 F-344：拿掉「採用」「確認」後可以只剩 1 個選項
         assert not re.search(r"[a-z_]{6,}|mock|LLM|你|喔|吧|！", m["text"]), m["text"]

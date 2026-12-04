@@ -10,6 +10,7 @@ from types import SimpleNamespace
 
 from ..auth.roles import MARKETING_APPROVE_ROLES
 from ..bank.store import BankError
+from ..display_text import display_name, display_text
 from ..guided import labels
 from ..guided.engine import BaseFlow, GuidedError, Task
 from ..guided.texts import script as _script
@@ -50,6 +51,14 @@ def _run(ctx: dict, name: str, args: dict | None = None) -> dict:
     return _tool(name).handler(args or {}, tc)
 
 
+def _conclusion(camp) -> str:
+    """F-345／F-346：法遵狀態只寫結論（不寫案號 CP-005、不寫示範模式）。"""
+    c = camp.compliance or {}
+    if not c.get("case_id") or (c.get("status") or "none") == "none":
+        return "未送"
+    return mw.CONCLUSION_LABEL.get(c.get("status"), "審查中")
+
+
 def _summ(name: str, r: dict) -> str:
     try:
         return _tool(name).summarize(r)
@@ -75,7 +84,7 @@ class MarketingFlow(BaseFlow):
         return mw.campaign(ctx["campaign_id"])
 
     def title(self, ctx: dict) -> str:
-        return f"{ctx['campaign_id']} {self._camp(ctx).title}"
+        return f"{ctx['campaign_id']} {display_name(self._camp(ctx).title)}"
 
     def _op(self, ctx: dict) -> dict:
         return next((o for o in ctx["opps"] if o.get("op_id") == ctx["op_id"]), {})
@@ -85,13 +94,14 @@ class MarketingFlow(BaseFlow):
         camp = self._camp(ctx)
         if step == "opportunity":
             return [{"type": "cards", "id": "opps", "data": {"value": ctx["op_id"], "items": [
-                {"id": o["op_id"], "title": o["title"], "nums": [["人數", f"{o['count']} 人"]], "lines": [o.get("reason", "")]}
+                {"id": o["op_id"], "title": display_name(o["title"]), "nums": [["", f"{o['count']} 人"]],
+                 "lines": [display_text(o.get("reason", ""))]}
                 for o in ctx["opps"]]}}]
         if step == "goal":
             prod = mw.products_of(camp)
             from .types import PURPOSE_LABEL
             return [{"type": "form", "id": "goal", "data": {"fields": [
-                {"key": "product", "label": "商品", "value": "、".join(f"{p.get('product_id')} {p.get('name')}" for p in prod) or "（無）", "ai": True},
+                {"key": "product", "label": "商品", "value": "、".join(f"{p.get('product_id')} {display_name(p.get('name'))}" for p in prod) or "（無）", "ai": True},
                 {"key": "purpose", "label": "目的", "value": PURPOSE_LABEL.get(camp.purpose, camp.purpose),
                  "options": list(PURPOSE_LABEL.values()), "ai": True},
                 {"key": "budget", "label": "預算（元）", "value": str(camp.budget), "ai": True},
@@ -105,40 +115,46 @@ class MarketingFlow(BaseFlow):
             items = [["符合條件", f"{f.matched} 人"], ["最終名單", f"{f.final} 人"]]
             if est is not None:
                 items += [["預估回應", f"{est.responses} 人（{est.response_rate * 100:.1f}%）"],
-                          ["預估轉換", f"{est.conversions} 人（{est.conversion_rate * 100:.1f}%）", "預估，參考用"]]
+                          ["預估轉換", f"{est.conversions} 人（{est.conversion_rate * 100:.1f}%）"]]  # F-347：不放「預估，參考用」
             checks = [{"label": f"{s.label}", "status": "missing" if s.removed else "ok",
                        "note": f"排除 {s.removed} 人" if s.removed else "無"} for s in f.steps if s.rule_id]
             return [{"type": "calc_card", "id": "funnel", "data": {"items": items}},
                     {"type": "checklist", "id": "excluded", "data": {"items": checks}}]
         if step == "copy":
+            # F-345：卡片平常一行（通路＋字數＋預檢結果），點開才看全文與「選為主打」；版本號只留在資料（version）
+            self._choice(ctx)
             items = []
             for ch in camp.channels:
                 c = camp.copies.get(ch)
                 if c is None:
                     continue
-                items.append({"id": ch, "title": f"{mw.CHANNEL_LABEL[ch]}（第 {c.version} 版）", "lines": [c.text],
-                              "light": "green" if c.passed else "red",
-                              "nums": [["字數", str(len(c.text))], ["法遵預檢", "通過" if c.passed else "未通過"]]})
-            plan = [{"key": p.section_id, "heading": p.title, "body": p.text} for p in camp.plan if p.text]
-            out = [{"type": "cards", "id": "copies", "data": {"value": ctx["copy_choice"], "items": items}}]
+                items.append({"id": ch, "title": mw.CHANNEL_LABEL[ch], "version": c.version, "fold": True,
+                              "badge": "主打" if ctx["copy_choice"] == ch else "",
+                              "lines": [display_text(c.text)], "disabled": not c.passed, "passed": c.passed,
+                              "nums": [["", f"{len(c.text)} 字"], ["", "法遵預檢通過" if c.passed else "法遵預檢未通過"]]})
+            plan = [{"key": p.section_id, "heading": p.title, "body": display_text(p.text)} for p in camp.plan if p.text]
+            out = [{"type": "cards", "id": "copies", "data": {"value": ctx["copy_choice"], "select_label": "選為主打",
+                                                              "items": items}}]
             if plan:
                 out.append({"type": "doc_preview", "id": "plan", "data": {"title": "企劃書", "sections": plan}})
             return out
         if step == "approval":
+            # F-346：每列只有狀態詞＋項目名稱；「要處理」的列點開才看修訂說明＋「前往修改」
             comp, appr = camp.compliance or {}, camp.approval or {}
             lights = [{"label": "法遵檢核", "light": "green" if comp.get("status") in ("approve", "conditional") else "yellow",
-                       "text": mw.compliance_text(camp)}]
+                       "conclusion": _conclusion(camp)}]
             for r in comp.get("revisions") or []:
                 lights.append({"label": f"法遵修訂：{mw.CHANNEL_LABEL.get(r.get('channel'), '')}", "light": "yellow",
-                               "text": r.get("note", "已換成修訂稿")})
+                               "detail": display_text(str(r.get("note") or "已換成修訂稿").removeprefix("法遵修訂：")),
+                               "action": {"label": "前往修改", "event": "goto", "value": {"step": "copy"}}})
             ok = appr.get("status") == "approved"
             lights.append({"label": "主管核准", "light": "green" if ok else "yellow",
-                           "text": f"{appr.get('by', '')} 已核准" if ok else "待行銷主管核准"})
+                           **({} if ok else {"detail": "待行銷主管核准"})})
             return [{"type": "lights", "id": "review", "data": {"items": lights}}]
         if step == "dispatch":
             f = camp.funnel
             return [{"type": "calc_card", "id": "confirm", "data": {"items": [
-                ["名單人數", f"{f.final if f else 0} 人"],
+                ["名單", f"{f.final if f else 0} 人"],
                 ["通路", "、".join(mw.CHANNEL_LABEL[c] for c in camp.channels)],
                 ["期間", f"{camp.period_start}～{camp.period_end}"],
                 ["發送", "系統不發送訊息，由理專聯繫"]]}}]
@@ -160,7 +176,7 @@ class MarketingFlow(BaseFlow):
             return f"主打{mw.CHANNEL_LABEL.get(ctx['copy_choice'], '')}・{n} 通路預檢通過"
         if step == "approval":
             ok = (camp.approval or {}).get("status") == "approved"
-            return f"法遵{mw.CONCLUSION_LABEL.get((camp.compliance or {}).get('status'), '審查中')}・" + ("主管核准" if ok else "待主管核准")
+            return f"法遵{_conclusion(camp)}・" + ("主管核准" if ok else "待主管核准")
         if step == "dispatch":
             d = camp.dispatch or {}
             return f"已派發 {d.get('task_count', 0)} 人" if d.get("task_count") else "待派發"
@@ -175,13 +191,31 @@ class MarketingFlow(BaseFlow):
         if step == "audience":
             return camp.funnel is not None and camp.funnel.final > 0
         if step == "copy":
-            return bool(ctx["copy_choice"]) and mw.copies_ready(camp)
+            # 第五份 4.3：只擋「預檢未通過的文案當主打」；主打預設第一個預檢通過的通路
+            ch = self._choice(ctx)
+            return bool(ch) and camp.copies[ch].passed and mw.copies_ready(camp)
         if step == "approval":
-            return (camp.compliance or {}).get("status") in ("approve", "conditional") and \
-                (camp.approval or {}).get("status") == "approved"
+            return True  # F-350：中間步驟不擋；法遵與主管核准改成派發時的關卡（blockers）
         if step == "dispatch":
             return not (camp.dispatch or {}).get("task_count")
         return True
+
+    def _choice(self, ctx: dict) -> str:
+        """主打通路：行員選的；還沒選 → 第一個預檢通過的通路（「下一步」等於採用）。"""
+        camp = self._camp(ctx)
+        if not ctx["copy_choice"] or ctx["copy_choice"] not in camp.copies:
+            ctx["copy_choice"] = next((ch for ch in camp.channels if ch in camp.copies and camp.copies[ch].passed), "")
+        return ctx["copy_choice"]
+
+    def blockers(self, ctx: dict) -> list[dict]:
+        """派發前的關卡（鐵律 17：核准與派發照舊要法遵結論＋行銷主管核准）。"""
+        camp = self._camp(ctx)
+        out = []
+        if (camp.compliance or {}).get("status") not in ("approve", "conditional"):
+            out.append({"text": "法遵檢核尚未同意", "step": "approval"})
+        if (camp.approval or {}).get("status") != "approved":
+            out.append({"text": "企劃尚待行銷主管核准", "step": "approval"})
+        return out
 
     def stop(self, step: str, ctx: dict):
         camp = self._camp(ctx)
@@ -314,8 +348,8 @@ class MarketingFlow(BaseFlow):
         f, est = camp.funnel, camp.estimate
         return {"final": f.final if f else 0, "matched": f.matched if f else 0,
                 "conv": f"{est.conversion_rate * 100:.0f}%" if est else "", "budget": f"{camp.budget / 10000:g} 萬",
-                "op": self._op(ctx).get("title", ""), "channel": mw.CHANNEL_LABEL.get(ctx["copy_choice"], ""),
-                "compliance": mw.compliance_text(camp), "n_opps": len(ctx["opps"])}
+                "op": display_name(self._op(ctx).get("title", "")), "channel": mw.CHANNEL_LABEL.get(self._choice(ctx), ""),
+                "compliance": _conclusion(camp), "n_opps": len(ctx["opps"])}
 
     # ── 事件（不呼叫模型）──
     def on_event(self, event: str, value: dict, ctx: dict) -> None:
@@ -325,10 +359,13 @@ class MarketingFlow(BaseFlow):
             if cid == "opps" and v:
                 ctx["op_id"] = str(v)
             elif cid == "copies" and v in camp.channels:
+                c = camp.copies.get(str(v))
+                if c is None or not c.passed:
+                    raise GuidedError("法遵預檢未通過的文案不能當主打")
                 ctx["copy_choice"] = str(v)
             elif value.get("option") == "自行新增活動":
                 ctx["op_id"] = ctx["op_id"] or (camp.opportunity_id or "")
-            elif value.get("option") in ("確認", "放寬條件"):
+            elif value.get("option") in ("確認", "放寬條件"):  # 「確認」按鈕已拿掉（F-344），舊事件照收
                 ctx["audience_ok"] = value["option"]
             return
         if event == "field" and value.get("component_id") == "goal":

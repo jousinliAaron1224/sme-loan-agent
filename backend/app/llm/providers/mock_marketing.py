@@ -35,17 +35,17 @@ OPT_OUT = {"sms": "拒收請回覆N", "line": "不想再收到行銷訊息，請
 REWRITES = {"穩穩領息的": "依您需求調整的", "穩穩領息": "依需求調整配置", "穩穩領": "依需求調整", "不會虧": "", "零風險": "",
             "保證": "", "穩賺": ""}
 
-FIRST_DRAFT = {
-    "advisor": ("您好，我是示範銀行的理專。您在本行的定存將於近期到期，想邀請您撥空面談，一起檢視資金規劃。"
+FIRST_DRAFT = {  # 第五份 F-345：開頭不加銀行名稱標籤；內文寫「本行」；客服寫「本行客服專線」（號碼照舊虛構）
+    "advisor": ("您好，我是本行的理專。您在本行的定存將於近期到期，想邀請您撥空面談，一起檢視資金規劃。"
                        "若您考慮債券型配置，可以參考{name}（{pid}，本基金之配息來源可能為本金），風險等級 RR{rr}、{currency}計價，"
                        "外幣計價商品有匯率風險。投資一定有風險，基金投資有賺有賠，申購前應詳閱公開說明書；以往之經理績效不保證最低投資收益。"
-                       "若您不希望再接到本行行銷聯繫，請直接告訴我，我們會停止聯繫。示範銀行客服 0800-000-000；如有爭議可向金融消費評議中心申訴。"),
-    "line": ("【示範銀行】年底定存到期了嗎？穩穩領息的資產配置，歡迎預約理專聊聊您的資金規劃。"
-             "不想再收到行銷訊息，請於選單點選「拒收行銷訊息」。客服 0800-000-000"),
-    "sms": "【示範銀行】您的定存將於年初到期，歡迎預約理專資產健診，聊聊多元配置。",
-    "edm": ("【示範銀行】年底理財健診邀請\n親愛的客戶您好：您的定存即將於明年初到期，示範銀行邀請您預約理專面談，"
+                       "若您不希望再接到本行行銷聯繫，請直接告訴我，我們會停止聯繫。本行客服專線 0800-000-000；如有爭議可向金融消費評議中心申訴。"),
+    "line": ("年底定存到期了嗎？穩穩領息的資產配置，歡迎預約理專聊聊您的資金規劃。"
+             "不想再收到行銷訊息，請於選單點選「拒收行銷訊息」。本行客服專線 0800-000-000"),
+    "sms": "本行通知：您的定存將於年初到期，歡迎預約理專資產健診，聊聊多元配置。",
+    "edm": ("年底理財健診邀請\n親愛的客戶您好：您的定存即將於明年初到期，本行邀請您預約理專面談，"
             "依您的風險屬性與資金需求，一起檢視多元配置。投資一定有風險，過去績效不代表未來表現。"
-            "示範銀行客服 0800-000-000；如有爭議可向金融消費評議中心申訴。如不願再收到本行行銷郵件，請點選信末「取消訂閱」。"),
+            "本行客服專線 0800-000-000；如有爭議可向金融消費評議中心申訴。如不願再收到本行行銷郵件，請點選信末「取消訂閱」。"),
 }
 
 THOUGHTS = {
@@ -78,7 +78,7 @@ def _fix(channel: str, text: str, blocks: list[dict]) -> str:
             if ev.get("has_opt_out") is False or any("拒絕" in m for m in missing):
                 text = text.rstrip("。 ") + ("，" if channel == "sms" else "。") + (ev.get("opt_out_text") or OPT_OUT.get(channel, "拒收請回覆N"))
             if ev.get("has_bank_name") is False or any("本行名稱" in m for m in missing):
-                text = "【示範銀行】" + text
+                text = "本行通知：" + text
         elif rid in ("R-CP03", "R-CP04", "R-CP12", "R-CP13"):
             text = text.rstrip() + "".join(f"{m}。" for m in ev.get("missing") or [])
         elif rid == "R-MK11":
@@ -111,7 +111,7 @@ class MarketingScript(CreditScript):
         if "search_bank_docs" in {t.name for t in self.tools_list}:
             from .mock_wealth import WealthScript
             return WealthScript(self.system, self.messages, self.tools_list).knowledge()
-        return self.reply("（離線示範模式）我可以幫行銷企劃：建客群、篩名單（漏斗）、預估成效、寫企劃書與四個通路的文案並預檢、"
+        return self.reply("我可以幫行銷企劃：建客群、篩名單（漏斗）、預估成效、寫企劃書與四個通路的文案並預檢、"
                           "送法遵、送主管核准、派發名單。試試看按「AI 產生企劃」。")
 
     # ---- 確認卡類動作 ----
@@ -218,7 +218,7 @@ class MarketingScript(CreditScript):
                 f"- 名單：符合條件 {scr.get('matched')} 位，程式依規則篩選（{layers}），最終名單 {scr.get('final')} 位。\n"
                 f"- 預估：觸及 {est.get('reach')} 位、回應 {est.get('responses')} 位、轉換 {est.get('conversions')} 位（預估，參考用）。\n"
                 f"- 文案：{len(ok)} 個通路預檢通過；過程中預檢擋下 {blocked} 次並已改寫。\n"
-                "請檢查「文案」步驟，沒問題就按「送法遵檢核」。（離線示範模式）")
+                "請檢查「文案」步驟，沒問題就按「送法遵檢核」。")
 
 
 def complete(system, messages, tools) -> LLMResponse:

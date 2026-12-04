@@ -3,7 +3,7 @@
 
 export type ModuleId = "wealth" | "credit" | "marketing" | "compliance" | "research" | "service_qa";
 export type StepStatus = "current" | "done" | "stale" | "locked" | "stopped";
-export type GuidedEvent = "next" | "back" | "goto" | "field" | "select" | "answer" | "accept" | "reject" | "submit" | "restart";
+export type GuidedEvent = "next" | "back" | "goto" | "field" | "select" | "answer" | "accept" | "reject" | "submit" | "restart" | "accept_all";
 
 /** 第 6.5 節白名單：前端只畫這些；其他類型不畫、console 記一筆 */
 export const COMPONENT_TYPES = ["form", "choice", "lights", "cards", "slider", "calc_card", "checklist", "qa", "finding", "doc_preview"] as const;
@@ -31,7 +31,12 @@ export interface Step {
   can_next: boolean;
   final: boolean;
   final_label: string;
+  /** F-350：這一步上方顯示「全部採用建議」（送 accept_all） */
+  bulk?: boolean;
+  /** F-350：只在最後一步：未處理項目（block=true 的會擋送出） */
+  todo?: TodoItem[];
 }
+export interface TodoItem { text: string; step: string; block: boolean }
 
 export interface ProgressNode {
   stage: string;

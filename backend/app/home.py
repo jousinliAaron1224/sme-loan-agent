@@ -313,8 +313,8 @@ def poster_latest_rules(user: dict, ctx: dict) -> dict:
 def poster_system(user: dict, ctx: dict) -> dict:
     accounts, sysinfo, today = ctx["accounts"], ctx["system"], ctx["today"]
     logged = sum(1 for a in accounts if any(_login_date(x) == today for x in (a.get("logins") or [])))
-    bars = [_bar("LLM 供應商", 0, sysinfo.get("llm_provider", "—")), _bar("AWS 模式", 0, sysinfo.get("cloud_mode", "—")),
-            _bar("知識庫文件", ctx["kb_count"], f"{ctx['kb_count']} 份"), _bar("工具", ctx["tool_count"], f"{ctx['tool_count']} 個")]
+    # 第五份 F-354（鐵律 34）：環境模式（LLM 供應商、AWS 模式）不上海報，只在管理員使用者選單的「系統狀態」（sysinfo 照樣讀）
+    bars = [_bar("知識庫文件", ctx["kb_count"], f"{ctx['kb_count']} 份"), _bar("工具", ctx["tool_count"], f"{ctx['tool_count']} 個")]
     cap = "今天登入人數"
     link = _link("admin/users")
     if not accounts:

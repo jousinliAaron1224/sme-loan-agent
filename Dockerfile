@@ -35,6 +35,7 @@ COPY data/service_qa data/service_qa
 COPY data/partner data/partner
 COPY data/public data/public
 COPY data/auth data/auth
+COPY data/intake_demo data/intake_demo
 # 帳號檔、帳號稽核、自動產生的 token 密鑰寫在 data/runtime/（不進 git；容器以 root 執行，可寫）
 RUN mkdir -p data/runtime
 COPY --from=staff_web /build/dist frontend/dist

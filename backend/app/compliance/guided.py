@@ -7,6 +7,9 @@ _compliance_common.rerun_checks／update_suggested），所以 mock 主線結果
 """
 from __future__ import annotations
 
+import re
+
+from ..display_text import display_name, display_text
 from ..guided import labels
 from ..guided.engine import BaseFlow, GuidedError, Task
 from ..guided.texts import script as _script
@@ -24,7 +27,7 @@ for _k, _v in {
 }.items():
     labels.TOOLS.setdefault(_k, _v)
 
-OFFICER = "法遵專員（虛構）"
+OFFICER = "法遵專員"
 DOC_TYPE_LABEL = {"fund": "基金", "credit_card": "信用卡", "deposit": "存款", "fx": "外幣", "insurance": "保險",
                   "brand": "一般形象", "other": "其他"}
 # 對話選項 → (文件類型, 用途)
@@ -33,6 +36,32 @@ SEV_ORDER = {"BLOCK": 0, "WARN": 1, "INFO": 2}
 LIGHT = {"BLOCK": "red", "WARN": "yellow", "INFO": "green"}
 ACCEPT = "接受建議改法"
 REJECTS = ("不採用：屬事實陳述", "不採用：已另行說明")
+DECISION_TEXT = {"accept": "接受建議改法", "edit": "自行改寫"}
+
+# F-351：R-CP08 訊息「文件寫「台幣」，貨架 WP-004 是「美元」（計價幣別不一致）」→ 一句中文、不出現規則代碼與「貨架」
+_CP08 = re.compile(r"文件寫「(?P<doc>.+?)」，貨架\s*(?P<pid>\S+)\s*是「(?P<shelf>.+?)」（(?P<what>.+?)不一致）")
+
+
+def finding_title(f) -> str:
+    """問題標題：規則中文名稱＋程式比對的內容（第五份 4.8）。畫面用；資料與稽核照原文。"""
+    msg = str(f.message or "")
+    m = _CP08.search(msg)
+    if m:
+        return display_text(f"{m['what']}寫錯：文件寫{m['doc']}，商品是{m['shelf']}")
+    return display_text(msg.replace("貨架", "商品"))
+
+
+def plain(text: str | None) -> str:
+    """意見書摘要等 AI 寫的句子：畫面上不出現規則代碼、BLOCK／WARN、「貨架」（資料照原文）。"""
+    out = re.sub(r"[（(]?R-[A-Z]+\d+[)）]?[：:、，,]?\s*", "", str(text or ""))
+    out = out.replace("程式規則 ", "規則檢查").replace("BLOCK", "要處理").replace("WARN", "提醒").replace("貨架", "商品")
+    return display_text(out)
+
+
+def finding_short(f) -> str:
+    """清單用的短標題（意見書處理情形、已處理清單）。"""
+    t = finding_title(f)
+    return t.split("：", 1)[0] if "：" in t and len(t) > 24 else t
 
 
 def _cc():
@@ -82,7 +111,7 @@ class ComplianceFlow(BaseFlow):
 
     def title(self, ctx: dict) -> str:
         case = self._case(ctx)
-        return f"{case.case_id} {case.title}"
+        return f"{case.case_id} {display_name(case.title)}"
 
     def _ordered(self, case) -> list:
         return sorted(case.findings, key=lambda f: (SEV_ORDER.get(f.severity, 3), f.finding_id))
@@ -103,27 +132,28 @@ class ComplianceFlow(BaseFlow):
                 {"key": "dept", "label": "送審單位", "value": case.submitter_dept},
             ]}}]
         if step == "findings":
+            # F-351：一句中文標題、不出現規則代碼；原文已在中間文件標色，這裡不再貼原文（quote 只留在資料裡）
             order = self._ordered(case)
             f = self._current(case)
             if f is None:
                 return [{"type": "lights", "id": "handled", "data": {"items": [
-                    {"label": f"{x.rule_id or 'AI 判讀'} {x.quote[:16]}", "light": "green" if x.decision != "pending" else "yellow",
-                     "text": {"accept": "接受建議改法", "edit": "自行改寫", "reject": f"不採用（{x.reason}）"}.get(x.decision, "未處理")}
+                    {"label": finding_short(x), "light": "green" if x.decision != "pending" else "yellow",
+                     "text": DECISION_TEXT.get(x.decision) or (display_text(x.reason) if x.decision == "reject" else "待處理")}
                     for x in order]}}]
             actions = ([ACCEPT] if f.suggestion else []) + list(REJECTS)
             return [{"type": "finding", "id": "finding", "data": {
-                "key": f.finding_id, "index": order.index(f) + 1, "total": len(order), "light": LIGHT.get(f.severity, "yellow"),
-                "title": f"{f.rule_id or 'AI 判讀'}：{f.message}", "quote": f.quote, "suggestion": f.suggestion,
+                "key": f.finding_id, "index": order.index(f) + 1, "total": len(order),
+                "title": finding_title(f), "suggestion": display_text(f.suggestion),
                 "actions": actions, "decision": ""}}]
         if step == "disclaimers":
             accepted = {x.rule_id for x in case.findings if x.decision in ("accept", "edit")}
             items = []
             for w in case.warnings_check:
                 if w.get("ok"):
-                    items.append({"label": w["text"], "light": "green", "text": "已載明"})
+                    items.append({"label": display_text(w["text"]), "light": "green", "text": "已載明"})
                 else:
                     fixed = w.get("rule_id") in accepted
-                    items.append({"label": w["text"], "light": "yellow" if fixed else "red",
+                    items.append({"label": display_text(w["text"]), "light": "yellow" if fixed else "red",
                                   "text": "修訂稿補上" if fixed else "缺漏"})
             seen = set()
             for p in case.product_check:
@@ -132,26 +162,26 @@ class ComplianceFlow(BaseFlow):
                     continue
                 seen.add(k)
                 items.append({"label": f"{p.get('label')}（{p.get('product_id')}）", "light": "green" if p.get("ok") else "red",
-                              "text": "一致" if p.get("ok") else f"文件「{p.get('doc_value')}」，貨架「{p.get('shelf_value')}」"})
+                              "text": "一致" if p.get("ok") else f"文件寫「{p.get('doc_value')}」，商品是「{p.get('shelf_value')}」"})
             return [{"type": "lights", "id": "warnings", "data": {"items": items}}]
         if step == "revision":
             v = case.current()
             return [{"type": "calc_card", "id": "recheck", "data": {"items": [
                 ["版本", f"v{ctx['base_version']} → v{v.no if v else 0}"],
-                ["BLOCK", str(case.opinion.block_count)], ["WARN", str(case.opinion.warn_count)],
-                ["建議結論", CONCLUSION_LABEL.get(case.opinion.suggested or "", "—"), "程式依發現事項計算"]]}}]
+                ["要處理", f"{case.opinion.block_count} 項"], ["提醒", f"{case.opinion.warn_count} 項"],
+                ["建議結論", CONCLUSION_LABEL.get(case.opinion.suggested or "", "—")]]}}]
         if step == "opinion":
             op = case.opinion
             chosen = ctx["chosen"] or op.suggested or ""
-            handled = "；".join(f"{x.finding_id} {'採納' if x.decision in ('accept', 'edit') else '不採用' if x.decision == 'reject' else '未處理'}"
-                               for x in self._ordered(case))
+            handled = "\n".join(f"{i}. {finding_short(x)}：{'採納' if x.decision in ('accept', 'edit') else '不採用' if x.decision == 'reject' else '未處理'}"
+                                for i, x in enumerate(self._ordered(case), 1))
             return [
                 {"type": "choice", "id": "conclusion", "data": {"key": "conclusion", "label": "結論",
                                                                   "options": [CONCLUSION_LABEL[c] for c in CONCLUSIONS],
                                                                   "value": CONCLUSION_LABEL.get(chosen, "")}},
                 {"type": "doc_preview", "id": "opinion", "data": {"title": f"法遵審查意見書 {case.case_id}", "editable": True, "sections": [
-                    {"key": "conclusion_text", "heading": "建議結論", "body": f"{CONCLUSION_LABEL.get(op.suggested or '', '')}（程式依發現事項計算）"},
-                    {"key": "summary", "heading": "審查摘要", "body": op.summary},
+                    {"key": "conclusion_text", "heading": "建議結論", "body": CONCLUSION_LABEL.get(op.suggested or "", "")},
+                    {"key": "summary", "heading": "審查摘要", "body": plain(op.summary)},
                     {"key": "handled", "heading": "處理情形", "body": handled},
                     {"key": "comment", "heading": "法遵人員意見", "body": ctx["comment"]},
                 ]}}]
@@ -169,7 +199,7 @@ class ComplianceFlow(BaseFlow):
             return f"警語 {ok}／{len(case.warnings_check)}・商品" + ("資料一致" if not bad else f"不符 {bad} 處")
         if step == "revision":
             v = case.current()
-            return f"v{v.no if v else 0}・BLOCK {case.opinion.block_count}"
+            return f"v{v.no if v else 0}・要處理 {case.opinion.block_count} 項"
         if step == "opinion":
             return f"{CONCLUSION_LABEL.get(ctx['chosen'] or case.opinion.suggested or '', '')}・待主管核決"
         return ""
@@ -179,7 +209,7 @@ class ComplianceFlow(BaseFlow):
         if step == "doc_info":
             return bool(case.doc_type)
         if step == "findings":
-            return bool(case.findings) and self._current(case) is None
+            return True  # F-350：未處理的項目不擋，算進建議結論（F-109），最後一步彙總
         if step == "opinion":
             chosen = ctx["chosen"] or case.opinion.suggested
             return bool(chosen) and (chosen == case.opinion.suggested or bool(ctx["comment"].strip()))
@@ -273,7 +303,8 @@ class ComplianceFlow(BaseFlow):
         case = self._case(ctx)
         f = self._current(case)
         return {"n": len(case.findings), "block": case.opinion.block_count,
-                "quote": (f.quote[:14] if f else ""), "suggested": CONCLUSION_LABEL.get(case.opinion.suggested or "", ""),
+                "handled": sum(1 for x in case.findings if x.decision != "pending"),
+                "quote": (display_text(f.quote)[:14] if f else ""), "suggested": CONCLUSION_LABEL.get(case.opinion.suggested or "", ""),
                 "version": case.current().no if case.current() else 0,
                 "chosen": CONCLUSION_LABEL.get(ctx["chosen"] or case.opinion.suggested or "", "")}
 
@@ -306,22 +337,16 @@ class ComplianceFlow(BaseFlow):
             elif key == "purpose" and v:
                 case.purpose = v
             return
+        if event == "accept" and cid == "finding" and value.get("key") == "__all__":
+            self.accept_all("findings", ctx)
+            return
         if event in ("accept", "reject") and cid == "finding":
             f = next((x for x in case.findings if x.finding_id == value.get("key")), None)
             if f is None:
                 raise GuidedError("沒有這個發現事項")
-            if event == "accept":
-                if not f.suggestion:
-                    raise GuidedError("這一條沒有建議改法，請選不採用")
-                f.decision, f.reason = "accept", ""
-            else:
-                f.decision, f.reason = "reject", cc.mask(str(value.get("value") or "不採用"))
-            f.decision_text = ""
-            ctx["decisions"][f.finding_id] = f.decision
-            cc.update_suggested(case)
-            if not case.opinion.reviewer:
-                case.opinion.reviewer = ctx["user"].get("name") or OFFICER
-            _audit(ctx, "decide_finding", case.case_id, {"finding_id": f.finding_id, "decision": f.decision, "reason": f.reason})
+            if event == "accept" and not f.suggestion:
+                raise GuidedError("這一條沒有建議改法，請選不採用")
+            self._decide(ctx, case, f, event, str(value.get("value") or "不採用"))
             return
         if event == "select" and cid == "conclusion":
             code = next((k for k, lab in CONCLUSION_LABEL.items() if lab == value.get("value")), None)
@@ -330,6 +355,39 @@ class ComplianceFlow(BaseFlow):
             return
         if event == "field" and cid == "opinion" and value.get("field") == "comment":
             ctx["comment"] = str(value.get("value", ""))
+
+    def _decide(self, ctx: dict, case, f, event: str, reason: str = "") -> None:
+        cc = _cc()
+        if event == "accept":
+            f.decision, f.reason = "accept", ""
+        else:
+            f.decision, f.reason = "reject", cc.mask(reason or "不採用")
+        f.decision_text = ""
+        ctx["decisions"][f.finding_id] = f.decision
+        cc.update_suggested(case)
+        if not case.opinion.reviewer:
+            case.opinion.reviewer = ctx["user"].get("name") or OFFICER
+        _audit(ctx, "decide_finding", case.case_id, {"finding_id": f.finding_id, "decision": f.decision, "reason": f.reason})
+
+    # ── F-350 步驟不再卡住 ──
+    def bulk(self, step: str, ctx: dict) -> bool:
+        case = self._case(ctx)
+        return step == "findings" and not case.locked and self._current(case) is not None
+
+    def accept_all(self, step: str, ctx: dict) -> None:
+        """「全部採用建議」：還沒處理的項目，有建議改法的接受；沒有建議改法的記「不採用：屬事實陳述」（行員之後仍可個別改）。"""
+        if step != "findings":
+            return
+        case = self._case(ctx)
+        if case.locked:
+            raise GuidedError(f"{case.case_id} 已核決並鎖定，不能再修改")
+        for f in self._ordered(case):
+            if f.decision == "pending":
+                self._decide(ctx, case, f, "accept" if f.suggestion else "reject", REJECTS[0])
+
+    def todo(self, ctx: dict) -> list[dict]:
+        case = self._case(ctx)
+        return [{"text": finding_title(f), "step": "findings"} for f in self._ordered(case) if f.decision == "pending"]
 
     def submit(self, ctx: dict) -> str:
         """同 POST /reviews/{id}/submit：存結論與意見 → 待核決 → 跑一輪讓 Agent 跳確認卡（法遵主管按確認）。"""

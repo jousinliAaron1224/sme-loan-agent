@@ -144,10 +144,10 @@ class Script:
             return self.call("search_bank_docs", {"query": self.question[:60]})
         ps = self.passages()
         if not ps:
-            return _reply("示範銀行的文件中沒有這項資訊。（離線示範模式）")
+            return _reply("本行的文件中沒有這項資訊。")
         pid, body = next(iter(ps.items()))
         text = re.sub(r"\s+", " ", body).strip()
-        return _reply(f"根據知識庫：{text[:120]}{'…' if len(text) > 120 else ''} [{pid}]\n（離線示範模式：直接摘錄文件段落；點出處可以看原文。）")
+        return _reply(f"根據知識庫：{text[:120]}{'…' if len(text) > 120 else ''} [{pid}]\n（直接摘錄文件段落；點出處可以看原文。）")
 
 
 # ================================================================ C1
@@ -159,7 +159,7 @@ class ReviewScript(Script):
         if "核決" in q or "送主管" in q:
             return self.submit()
         if "改" in q and ("口語" in q or "溫和" in q):
-            return _reply("（離線示範模式）改寫只是建議：請在卡片上按「自己改」輸入想要的文字，程式會重跑規則複檢；"
+            return _reply("改寫只是建議：請在卡片上按「自己改」輸入想要的文字，程式會重跑規則複檢；"
                           "按「採納」才會進修訂稿。")
         return self.knowledge()
 
@@ -302,7 +302,7 @@ class ReviewScript(Script):
                 lines.append(f"AI 判讀：「{x['quote']}」→ 程式驗證通過（原文在第 {x['page']} 頁，依據 {'、'.join(x['basis'])}）。")
         if not any(x.get("status") == "verified" for _, x in self.done("add_finding")) and self.last("get_review_case").get("case_id") not in AI_SCRIPT:
             lines.append(AI_SKIPPED + "。")
-        lines.append("請逐條按「採納／自己改／不採納」，結論由法遵人員選、法遵主管簽署。（離線示範模式）")
+        lines.append("請逐條按「採納／自己改／不採納」，結論由法遵人員選、法遵主管簽署。")
         return _reply("\n".join(lines))
 
 
@@ -423,7 +423,7 @@ class RegScript(Script):
                  f"負責單位：{'、'.join(cov.get('owners', []))}。"]
         if cov.get("affected_products"):
             lines.append("受影響商品（程式從貨架資料算出）：" + "、".join(p["name"] for p in cov["affected_products"]) + "。")
-        lines.append("修訂建議只是草稿；請檢視差異表後按「產生通報單」，由法遵主管確認。（離線示範模式）")
+        lines.append("修訂建議只是草稿；請檢視差異表後按「產生通報單」，由法遵主管確認。")
         return _reply("\n".join(lines))
 
 
@@ -456,7 +456,7 @@ def _fixture_pages(filename: str) -> list[str]:
                 return [p.read_text(encoding="utf-8")]
         except (OSError, ValueError):
             continue
-    return ["（示範模式：看圖擷取使用固定結果；這張圖沒有對應的示範文字，請改用貼上文字送審。）"]
+    return ["（看圖擷取使用固定結果；這張圖沒有對應的文字，請改用貼上文字送審。）"]
 
 
 def complete(system: str, messages, tools) -> LLMResponse:

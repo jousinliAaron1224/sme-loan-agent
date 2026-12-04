@@ -20,8 +20,9 @@ MODULES: tuple[str, ...] = ("wealth", "credit", "marketing", "compliance", "rese
 
 StepStatus = Literal["current", "done", "stale", "locked", "stopped"]
 ProgressStatus = Literal["todo", "running", "done"]
-EventName = Literal["next", "back", "goto", "field", "select", "answer", "accept", "reject", "submit", "restart"]
-EVENTS: tuple[str, ...] = ("next", "back", "goto", "field", "select", "answer", "accept", "reject", "submit", "restart")
+EventName = Literal["next", "back", "goto", "field", "select", "answer", "accept", "reject", "submit", "restart", "accept_all"]
+EVENTS: tuple[str, ...] = ("next", "back", "goto", "field", "select", "answer", "accept", "reject", "submit", "restart",
+                           "accept_all")  # accept_all：F-350「全部採用建議」
 
 # 第 6.5 節白名單：前端只畫這些；後端回傳別的類型前端不畫、記 log
 COMPONENT_TYPES: tuple[str, ...] = (
@@ -65,6 +66,8 @@ class Step(TypedDict, total=False):
     can_next: bool
     final: bool          # 最後一步：按鈕是送出
     final_label: str     # 例「送主管覆核」
+    bulk: bool           # F-350：這一步上方顯示「全部採用建議」（送 accept_all）
+    todo: list[dict]     # F-350：只在最後一步：[{text, step, block}]，block=True 的會擋送出，其他只提醒
 
 
 class ProgressNode(TypedDict, total=False):

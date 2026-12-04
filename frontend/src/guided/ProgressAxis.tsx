@@ -2,6 +2,7 @@
 // 資料改成 guided/types.ts 的 ProgressNode（label／activity／eta_seconds／done_at），拿掉 agents／blocker／常見問題；
 // 跑完收成一行「✓ AI 已完成 N 項準備（HH:MM）」，點開看清單（README 23.2.3）；class 加 g- 前綴、用後台色票。
 import { useState } from "react";
+import { displayText } from "../lib/displayText";
 import type { ProgressNode } from "./types";
 
 export function ProgressAxis({ nodes }: { nodes: ProgressNode[] }) {
@@ -21,10 +22,10 @@ export function ProgressAxis({ nodes }: { nodes: ProgressNode[] }) {
           <i className="g-pt">{n.status === "done" ? "✓" : ""}</i>
           <div className="g-grow">
             <div className="g-ax-h">
-              <b>{n.label}</b>
+              <b>{displayText(n.label)}</b>
               <span>{n.status === "done" ? n.done_at : n.status === "running" && n.eta_seconds ? `約 ${n.eta_seconds} 秒` : ""}</span>
             </div>
-            {n.status === "running" && <div className="g-ag">{n.activity}</div>}
+            {n.status === "running" && <div className="g-ag">{displayText(n.activity)}</div>}
           </div>
         </li>
       ))}

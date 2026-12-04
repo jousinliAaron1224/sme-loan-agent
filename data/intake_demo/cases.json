@@ -1,0 +1,919 @@
+{
+ "note": "企業端收件示範案件（全部虛構；公司取自 data/seed 的企業戶 B001～B010，身分證字號與帳號為 FAKE- 或遮罩）。由 scripts/make_intake_samples.py 產生；後端啟動時收件是空的就載入（backend/app/intake/seed.py）。",
+ "cases": [
+  {
+   "module": "sme-loan",
+   "customer": "匠心木作家具行（虛構）",
+   "days_ago": 0,
+   "minutes_ago": 25,
+   "payload": {
+    "case_id": "SL-20261204-01",
+    "customer_id": "B010",
+    "product_code": "SME-01",
+    "requested_amount": 5000000,
+    "tenor_months": 12,
+    "purpose": "購置原木與板材備料，因應年底與農曆年前訂單旺季",
+    "documents": {
+     "D02": {
+      "file": "01_設立登記表.pdf",
+      "date": "2026-12-01"
+     },
+     "D04": {
+      "file": "01_財務報表.pdf",
+      "date": "2026-12-01"
+     },
+     "D05": {
+      "file": "01_401申報書_近6期.pdf",
+      "date": "2026-12-01"
+     }
+    },
+    "consent_jcic": true,
+    "health": {
+     "year": 2025,
+     "flow_light": "green",
+     "flow_max": "最大差異 120 萬元（2%）",
+     "flows": [
+      {
+       "label": "財報營收",
+       "value": 61339290,
+       "text": "6,134 萬元",
+       "code": "D04"
+      },
+      {
+       "label": "401 銷售額",
+       "value": 60135290,
+       "text": "6,014 萬元",
+       "code": "D05"
+      },
+      {
+       "label": "存摺入帳金額",
+       "value": 62201290,
+       "text": "6,220 萬元",
+       "code": null
+      }
+     ]
+    },
+    "supplements": {},
+    "answers": [],
+    "callback": null
+   },
+   "internal": {},
+   "nodes": [
+    {
+     "id": "first_review",
+     "label": "行員初審"
+    },
+    {
+     "id": "in_review",
+     "label": "授信審查"
+    },
+    {
+     "id": "guarantee",
+     "label": "信保送件"
+    },
+    {
+     "id": "signing",
+     "label": "核貸對保"
+    },
+    {
+     "id": "disbursed",
+     "label": "撥款"
+    }
+   ],
+   "done": 0,
+   "referral": null,
+   "files": [
+    {
+     "name": "公司登記資料",
+     "file": "01_設立登記表.pdf"
+    },
+    {
+     "name": "財務報表（2024～2025 年）",
+     "file": "01_財務報表.pdf"
+    },
+    {
+     "name": "401 營業稅申報書（近 6 期）",
+     "file": "01_401申報書_近6期.pdf"
+    },
+    {
+     "name": "木料採購合約",
+     "file": "01_木料採購合約.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "sme-loan",
+   "customer": "晨光烘焙有限公司（虛構）",
+   "days_ago": 0,
+   "minutes_ago": 95,
+   "payload": {
+    "case_id": "SL-20261204-02",
+    "customer_id": "B001",
+    "product_code": "SME-02",
+    "requested_amount": 3000000,
+    "tenor_months": 60,
+    "purpose": "購置冷凍與冷藏設備，擴充中央工廠產能",
+    "documents": {
+     "D02": {
+      "file": "02_設立登記表.pdf",
+      "date": "2026-12-01"
+     },
+     "D04": {
+      "file": "02_財務報表.pdf",
+      "date": "2026-12-01"
+     }
+    },
+    "consent_jcic": true,
+    "health": {
+     "year": 2025,
+     "flow_light": "green",
+     "flow_max": "最大差異 212 萬元（3%）",
+     "flows": [
+      {
+       "label": "財報營收",
+       "value": 75687812,
+       "text": "7,569 萬元",
+       "code": "D04"
+      },
+      {
+       "label": "401 銷售額",
+       "value": 73569812,
+       "text": "7,357 萬元",
+       "code": "D05"
+      },
+      {
+       "label": "存摺入帳金額",
+       "value": 77217812,
+       "text": "7,722 萬元",
+       "code": null
+      }
+     ]
+    },
+    "supplements": {},
+    "answers": [],
+    "callback": null
+   },
+   "internal": {},
+   "nodes": [
+    {
+     "id": "first_review",
+     "label": "行員初審"
+    },
+    {
+     "id": "in_review",
+     "label": "授信審查"
+    },
+    {
+     "id": "guarantee",
+     "label": "信保送件"
+    },
+    {
+     "id": "signing",
+     "label": "核貸對保"
+    },
+    {
+     "id": "disbursed",
+     "label": "撥款"
+    }
+   ],
+   "done": 0,
+   "referral": null,
+   "files": [
+    {
+     "name": "公司登記資料",
+     "file": "02_設立登記表.pdf"
+    },
+    {
+     "name": "財務報表（2024～2025 年）",
+     "file": "02_財務報表.pdf"
+    },
+    {
+     "name": "設備估價單",
+     "file": "02_設備估價單.png"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "sme-loan",
+   "customer": "永和精密五金有限公司（虛構）",
+   "days_ago": 1,
+   "minutes_ago": 210,
+   "payload": {
+    "case_id": "SL-20261203-01",
+    "customer_id": "B003",
+    "product_code": "SME-05",
+    "requested_amount": 12000000,
+    "tenor_months": 36,
+    "purpose": "支付原料鋼材貨款與加工外包費用",
+    "documents": {
+     "D02": {
+      "file": "03_設立登記表.pdf",
+      "date": "2026-12-01"
+     },
+     "D04": {
+      "file": "03_財務報表.pdf",
+      "date": "2026-12-01"
+     },
+     "D05": {
+      "file": "03_401申報書_近6期.pdf",
+      "date": "2026-12-01"
+     }
+    },
+    "consent_jcic": true,
+    "health": {
+     "year": 2025,
+     "flow_light": "yellow",
+     "flow_max": "最大差異 646 萬元（15%）",
+     "flows": [
+      {
+       "label": "財報營收",
+       "value": 43048590,
+       "text": "4,305 萬元",
+       "code": "D04"
+      },
+      {
+       "label": "401 銷售額",
+       "value": 36591302,
+       "text": "3,659 萬元",
+       "code": "D05"
+      },
+      {
+       "label": "存摺入帳金額",
+       "value": 42143590,
+       "text": "4,214 萬元",
+       "code": null
+      }
+     ]
+    },
+    "supplements": {},
+    "answers": [],
+    "callback": null
+   },
+   "internal": {},
+   "nodes": [
+    {
+     "id": "first_review",
+     "label": "行員初審"
+    },
+    {
+     "id": "in_review",
+     "label": "授信審查"
+    },
+    {
+     "id": "signing",
+     "label": "核貸對保"
+    },
+    {
+     "id": "disbursed",
+     "label": "撥款"
+    }
+   ],
+   "done": 0,
+   "referral": null,
+   "files": [
+    {
+     "name": "公司登記資料",
+     "file": "03_設立登記表.pdf"
+    },
+    {
+     "name": "財務報表（2024～2025 年）",
+     "file": "03_財務報表.pdf"
+    },
+    {
+     "name": "401 營業稅申報書（近 6 期）",
+     "file": "03_401申報書_近6期.pdf"
+    },
+    {
+     "name": "應收帳款明細表",
+     "file": "03_應收帳款明細.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "trade-lc",
+   "customer": "綠野有機農產行（虛構）",
+   "days_ago": 1,
+   "minutes_ago": 330,
+   "payload": {
+    "交易資料": {
+     "貨品": "有機黃豆、紅豆、蕎麥",
+     "貿易條件": "FOB 小樽",
+     "金額": "USD 85,000",
+     "預計裝運": "2027-01-10"
+    },
+    "受益人與通知銀行": {
+     "受益人": "HOKUSEI ORGANIC FOODS CO., LTD.",
+     "通知銀行": "受益人往來銀行札幌分行"
+    },
+    "信用狀條件": {
+     "付款期限": "即期",
+     "有效期限": "2027-02-10",
+     "最後裝運日": "2027-01-20",
+     "提示期間": "裝運日後 21 日內",
+     "分批裝運": "不允許",
+     "轉運": "不允許",
+     "裝運港": "小樽",
+     "卸貨港": "基隆"
+    },
+    "46A 應提示單據": [
+     "商業發票 3 份",
+     "全套清潔已裝船提單",
+     "裝箱單 3 份",
+     "原產地證明",
+     "植物檢疫證明"
+    ],
+    "額度與保證金": {
+     "是否已有開狀額度": "否",
+     "開狀金額（新臺幣）": 2720000,
+     "保證金比例": "10%"
+    }
+   },
+   "internal": {
+    "備註": "客戶尚無開狀額度，需送授信審查（開狀額度屬授信）"
+   },
+   "nodes": [
+    {
+     "id": "limit",
+     "label": "額度與保證金確認"
+    },
+    {
+     "id": "swift",
+     "label": "開狀電文發送"
+    },
+    {
+     "id": "advise",
+     "label": "通知銀行通知受益人"
+    }
+   ],
+   "done": 0,
+   "referral": null,
+   "files": [
+    {
+     "name": "形式發票",
+     "file": "04_形式發票.pdf"
+    },
+    {
+     "name": "進口買賣契約",
+     "file": "04_進口契約.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "biz-account",
+   "customer": "小島文創工作室（虛構）",
+   "days_ago": 2,
+   "minutes_ago": 150,
+   "payload": {
+    "公司資料": {
+     "公司名稱": "小島文創工作室（虛構）",
+     "統一編號": "FAKE-TAX-B004",
+     "組織型態": "獨資商號",
+     "負責人": "楊承恩（虛構）",
+     "營業地址": "臺南市中西區海安路二段 205 號",
+     "主要營業項目": "文創設計",
+     "員工人數": 18,
+     "網路銀行": "申請"
+    },
+    "股東": [
+     {
+      "name": "楊承恩（虛構）",
+      "ratio": "100%"
+     }
+    ],
+    "實質受益人": [
+     {
+      "name": "楊承恩（虛構）",
+      "ratio": "100%",
+      "basis": "直接持有"
+     }
+    ],
+    "應備文件": [
+     {
+      "name": "公司登記資料",
+      "status": "received"
+     },
+     {
+      "name": "公司章程",
+      "status": "received"
+     },
+     {
+      "name": "負責人身分證明",
+      "status": "missing"
+     },
+     {
+      "name": "第二身分證明文件",
+      "status": "received"
+     }
+    ],
+    "預約": {
+     "branch": "臺南分行",
+     "date": "2026-12-08",
+     "time": "10:00",
+     "who": "負責人本人"
+    }
+   },
+   "internal": {
+    "洗錢防制風險評分": "low",
+    "婉拒情形": []
+   },
+   "nodes": [
+    {
+     "id": "sign",
+     "label": "臨櫃面簽與身分核驗"
+    },
+    {
+     "id": "open",
+     "label": "帳戶開立"
+    },
+    {
+     "id": "ebank",
+     "label": "企業網路銀行啟用"
+    }
+   ],
+   "done": 0,
+   "referral": null,
+   "files": [
+    {
+     "name": "公司登記資料",
+     "file": "05_設立登記表.pdf"
+    },
+    {
+     "name": "公司章程",
+     "file": "05_公司章程.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "payroll",
+   "customer": "青田咖啡股份有限公司（虛構）",
+   "days_ago": 3,
+   "minutes_ago": 60,
+   "payload": {
+    "撥薪設定": {
+     "統一編號": "FAKE-TAX-B002",
+     "扣款帳號": "FAKE-ACCT-****8901",
+     "撥薪日": "每月 25 日",
+     "經辦": "王○豪",
+     "放行主管": "王家豪"
+    },
+    "員工名單": [
+     {
+      "emp_no": "E001",
+      "name": "楊○恩",
+      "id_no": "FAKE-ID-*****01",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****6126",
+      "amount": 36000
+     },
+     {
+      "emp_no": "E002",
+      "name": "郭○芬",
+      "id_no": "FAKE-ID-*****02",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****6001",
+      "amount": 45000
+     },
+     {
+      "emp_no": "E003",
+      "name": "李○妤",
+      "id_no": "FAKE-ID-*****03",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****4064",
+      "amount": 36000
+     },
+     {
+      "emp_no": "E004",
+      "name": "洪○涵",
+      "id_no": "FAKE-ID-*****04",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****5650",
+      "amount": 32000
+     },
+     {
+      "emp_no": "E005",
+      "name": "黃○明",
+      "id_no": "FAKE-ID-*****05",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****1266",
+      "amount": 34500
+     },
+     {
+      "emp_no": "E006",
+      "name": "許○穎",
+      "id_no": "FAKE-ID-*****06",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****9856",
+      "amount": 52000
+     },
+     {
+      "emp_no": "E007",
+      "name": "許○穎",
+      "id_no": "FAKE-ID-*****07",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****7401",
+      "amount": 45000
+     },
+     {
+      "emp_no": "E008",
+      "name": "謝○君",
+      "id_no": "FAKE-ID-*****08",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****8976",
+      "amount": 52000
+     },
+     {
+      "emp_no": "E009",
+      "name": "劉○明",
+      "id_no": "FAKE-ID-*****09",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****2225",
+      "amount": 60000
+     },
+     {
+      "emp_no": "E010",
+      "name": "蔡○宇",
+      "id_no": "FAKE-ID-*****10",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****3185",
+      "amount": 36000
+     },
+     {
+      "emp_no": "E011",
+      "name": "洪○君",
+      "id_no": "FAKE-ID-*****11",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****7684",
+      "amount": 52000
+     },
+     {
+      "emp_no": "E012",
+      "name": "郭○恩",
+      "id_no": "FAKE-ID-*****12",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****5989",
+      "amount": 32000
+     },
+     {
+      "emp_no": "E013",
+      "name": "李○翰",
+      "id_no": "FAKE-ID-*****13",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****2017",
+      "amount": 41000
+     },
+     {
+      "emp_no": "E014",
+      "name": "張○恩",
+      "id_no": "FAKE-ID-*****14",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****5052",
+      "amount": 45000
+     },
+     {
+      "emp_no": "E015",
+      "name": "林○恩",
+      "id_no": "FAKE-ID-*****15",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****6750",
+      "amount": 34500
+     },
+     {
+      "emp_no": "E016",
+      "name": "吳○宇",
+      "id_no": "FAKE-ID-*****16",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****5981",
+      "amount": 60000
+     },
+     {
+      "emp_no": "E017",
+      "name": "陳○明",
+      "id_no": "FAKE-ID-*****17",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****5697",
+      "amount": 36000
+     },
+     {
+      "emp_no": "E018",
+      "name": "曾○豪",
+      "id_no": "FAKE-ID-*****18",
+      "bank": "008",
+      "branch": "1234",
+      "account": "FAKE-ACCT-****8806",
+      "amount": 60000
+     },
+     {
+      "emp_no": "E019",
+      "name": "吳○君",
+      "id_no": "FAKE-ID-*****19",
+      "bank": "812",
+      "branch": "0567",
+      "account": "FAKE-ACCT-****5896",
+      "amount": 41000
+     },
+     {
+      "emp_no": "E020",
+      "name": "曾○明",
+      "id_no": "FAKE-ID-*****20",
+      "bank": "812",
+      "branch": "0567",
+      "account": "FAKE-ACCT-****1674",
+      "amount": 32000
+     },
+     {
+      "emp_no": "E021",
+      "name": "謝○芬",
+      "id_no": "FAKE-ID-*****21",
+      "bank": "812",
+      "branch": "0567",
+      "account": "FAKE-ACCT-****8419",
+      "amount": 45000
+     },
+     {
+      "emp_no": "E022",
+      "name": "楊○君",
+      "id_no": "FAKE-ID-*****22",
+      "bank": "812",
+      "branch": "0567",
+      "account": "FAKE-ACCT-****1167",
+      "amount": 41000
+     }
+    ],
+    "檢核": {
+     "人數": 22,
+     "每月實發總額": 948000,
+     "本行帳戶": 18,
+     "他行帳戶": 4
+    },
+    "首次撥薪日": "2026-12-25"
+   },
+   "internal": {
+    "媒體檔": [
+     "H00000002008123456789011151225SALARY202612                                      ",
+     "D000001008123400003726041761260000000036000FAKE000001E001                       ",
+     "D000002008123400002171880160010000000045000FAKE000002E002                       ",
+     "D000003008123400008299076540640000000036000FAKE000003E003                       ",
+     "D000004008123400007346744556500000000032000FAKE000004E004                       ",
+     "D000005008123400006152066512660000000034500FAKE000005E005                       ",
+     "D000006008123400005252286198560000000052000FAKE000006E006                       ",
+     "D000007008123400005521631674010000000045000FAKE000007E007                       ",
+     "D000008008123400009733813489760000000052000FAKE000008E008                       ",
+     "D000009008123400002285247722250000000060000FAKE000009E009                       ",
+     "D000010008123400003882013731850000000036000FAKE000010E010                       ",
+     "D000011008123400006170883376840000000052000FAKE000011E011                       ",
+     "D000012008123400002941125559890000000032000FAKE000012E012                       ",
+     "D000013008123400006417834320170000000041000FAKE000013E013                       ",
+     "D000014008123400009766668650520000000045000FAKE000014E014                       ",
+     "D000015008123400006542914867500000000034500FAKE000015E015                       ",
+     "D000016008123400002484172959810000000060000FAKE000016E016                       ",
+     "D000017008123400003540366556970000000036000FAKE000017E017                       ",
+     "D000018008123400006718420488060000000060000FAKE000018E018                       ",
+     "D000019812056700008225407558960000000041000FAKE000019E019                       ",
+     "D000020812056700005070254516740000000032000FAKE000020E020                       ",
+     "D000021812056700007030197284190000000045000FAKE000021E021                       ",
+     "D000022812056700009132583611670000000041000FAKE000022E022                       ",
+     "T000022000000000948000                                                          "
+    ]
+   },
+   "nodes": [
+    {
+     "id": "onboard",
+     "label": "員工開戶"
+    },
+    {
+     "id": "perm",
+     "label": "企業網銀權限設定"
+    },
+    {
+     "id": "first",
+     "label": "首次撥薪"
+    }
+   ],
+   "done": 1,
+   "referral": null,
+   "files": [
+    {
+     "name": "薪資轉帳約定書",
+     "file": "06_薪資轉帳約定書.png"
+    },
+    {
+     "name": "員工名冊",
+     "file": "06_員工名冊.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "sme-loan",
+   "customer": "築夢室內裝修有限公司（虛構）",
+   "days_ago": 5,
+   "minutes_ago": 280,
+   "payload": {
+    "case_id": "SL-20261129-01",
+    "customer_id": "B008",
+    "product_code": "SME-02",
+    "requested_amount": 6600000,
+    "tenor_months": 60,
+    "purpose": "購置營業用設備（高空作業車、裁切機台、貨車）",
+    "documents": {
+     "D02": {
+      "file": "07_設立登記表.pdf",
+      "date": "2026-11-29"
+     },
+     "D04": {
+      "file": "07_財務報表.pdf",
+      "date": "2026-11-29"
+     },
+     "D05": {
+      "file": "07_401申報書_近6期.pdf",
+      "date": "2026-11-29"
+     }
+    },
+    "consent_jcic": true,
+    "health": {
+     "year": 2025,
+     "flow_light": "green",
+     "flow_max": "最大差異 64 萬元（2%）",
+     "flows": [
+      {
+       "label": "財報營收",
+       "value": 26493651,
+       "text": "2,649 萬元",
+       "code": "D04"
+      },
+      {
+       "label": "401 銷售額",
+       "value": 25851651,
+       "text": "2,585 萬元",
+       "code": "D05"
+      },
+      {
+       "label": "存摺入帳金額",
+       "value": 26911651,
+       "text": "2,691 萬元",
+       "code": null
+      }
+     ]
+    },
+    "supplements": {},
+    "answers": [],
+    "callback": null
+   },
+   "internal": {},
+   "nodes": [
+    {
+     "id": "first_review",
+     "label": "行員初審"
+    },
+    {
+     "id": "in_review",
+     "label": "授信審查"
+    },
+    {
+     "id": "guarantee",
+     "label": "信保送件"
+    },
+    {
+     "id": "signing",
+     "label": "核貸對保"
+    },
+    {
+     "id": "disbursed",
+     "label": "撥款"
+    }
+   ],
+   "done": 1,
+   "referral": "CR-009",
+   "files": [
+    {
+     "name": "公司登記資料",
+     "file": "07_設立登記表.pdf"
+    },
+    {
+     "name": "財務報表（2024～2025 年）",
+     "file": "07_財務報表.pdf"
+    },
+    {
+     "name": "401 營業稅申報書（近 6 期）",
+     "file": "07_401申報書_近6期.pdf"
+    },
+    {
+     "name": "設備估價單",
+     "file": "07_設備估價單.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  },
+  {
+   "module": "sme-loan",
+   "customer": "北辰物流有限公司（虛構）",
+   "days_ago": 7,
+   "minutes_ago": 120,
+   "payload": {
+    "case_id": "SL-20261127-01",
+    "customer_id": "B005",
+    "product_code": "SME-01",
+    "requested_amount": 1500000,
+    "tenor_months": 12,
+    "purpose": "支付車輛燃料與司機薪資等營運週轉",
+    "documents": {
+     "D02": {
+      "file": "08_設立登記表.pdf",
+      "date": "2026-11-27"
+     },
+     "D04": {
+      "file": "08_財務報表.pdf",
+      "date": "2026-11-27"
+     }
+    },
+    "consent_jcic": true,
+    "health": {
+     "year": 2025,
+     "flow_light": "green",
+     "flow_max": "最大差異 139 萬元（2%）",
+     "flows": [
+      {
+       "label": "財報營收",
+       "value": 57825532,
+       "text": "5,783 萬元",
+       "code": "D04"
+      },
+      {
+       "label": "401 銷售額",
+       "value": 56437532,
+       "text": "5,644 萬元",
+       "code": "D05"
+      },
+      {
+       "label": "存摺入帳金額",
+       "value": 58550532,
+       "text": "5,855 萬元",
+       "code": null
+      }
+     ]
+    },
+    "supplements": {},
+    "answers": [],
+    "callback": null
+   },
+   "internal": {},
+   "nodes": [
+    {
+     "id": "first_review",
+     "label": "行員初審"
+    },
+    {
+     "id": "in_review",
+     "label": "授信審查"
+    },
+    {
+     "id": "guarantee",
+     "label": "信保送件"
+    },
+    {
+     "id": "signing",
+     "label": "核貸對保"
+    },
+    {
+     "id": "disbursed",
+     "label": "撥款"
+    }
+   ],
+   "done": 99,
+   "referral": null,
+   "files": [
+    {
+     "name": "公司登記資料",
+     "file": "08_設立登記表.pdf"
+    },
+    {
+     "name": "財務報表（2024～2025 年）",
+     "file": "08_財務報表.pdf"
+    }
+   ],
+   "done_by": "陳經理"
+  }
+ ]
+}

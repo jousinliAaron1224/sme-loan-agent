@@ -56,8 +56,9 @@ def test_T_HN_161_compliance_cp001_walkthrough():
     case = get_store().case(CID)
     assert len(case.findings) == 10  # 同舊流程「AI 初審」：規則 9＋AI 判讀 1
     first = step(s, "findings")["components"][0]["data"]
-    assert first["light"] == "red" and first["index"] == 1 and first["total"] == 10
-    assert not step(s, "findings")["can_next"]
+    # 第五份 F-351：不顯示燈號與原文框、標題不出現規則代碼；F-350：有未處理項目「下一步」也可以按
+    assert first["index"] == 1 and first["total"] == 10 and "quote" not in first and "R-CP" not in first["title"]
+    assert step(s, "findings")["can_next"]
     assert handle_all() == 10
     s, err = ev("next")
     assert not err and s["at"] == "disclaimers"

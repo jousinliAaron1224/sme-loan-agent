@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { KBDocDetail, KBDocSummary } from "../types";
+import { displayBody, displayName, displayText } from "../lib/displayText";
 import { Markdown } from "./Markdown";
 
 // 知識庫分頁（F-17）：列出所有文件，點進去看全文與段落 id。讓評審看到「AI 的根據都在這裡」。
@@ -45,7 +46,7 @@ export function KbDocView({ docId, highlight, nonce = 0 }: { docId: string; high
   const heading = section.split(" > ").pop() ?? "";
   return (
     <div ref={box}>
-      <h2>{doc.title}</h2>
+      <h2>{displayName(doc.title)}</h2>
       <dl className="drawer-meta">
         <dt>文件</dt>
         <dd>{doc.doc_id}</dd>
@@ -61,13 +62,14 @@ export function KbDocView({ docId, highlight, nonce = 0 }: { docId: string; high
       <div className="kb-passages">
         <span className="muted">段落（出處 id）：</span>
         {doc.passage_list.map((p) => (
-          <button key={p.id} type="button" className={`cite${p.id === active ? " cite-active" : ""}`} title={p.section}
+          <button key={p.id} type="button" className={`cite${p.id === active ? " cite-active" : ""}`} title={displayText(p.section)}
             onClick={() => { setActive(p.id); setTick((t) => t + 1); }}>
             {p.id}
           </button>
         ))}
       </div>
-      <Markdown text={doc.body} className="kb-body" highlight={heading} />
+      {/* 第五份 F-354：正文經過顯示過濾（隱藏「本文件為黑客松示範用…」那行、「示範銀行」→「本行」）；標亮的章節名稱用同一個過濾比對 */}
+      <Markdown text={displayBody(doc.body)} className="kb-body" highlight={displayText(heading)} />
     </div>
   );
 }

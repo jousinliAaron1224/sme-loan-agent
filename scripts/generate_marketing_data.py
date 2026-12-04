@@ -106,6 +106,7 @@ POLICY = {
     "note": "示範內規與工程預設（虛構銀行），數字之後要再討論",
     "version": "MK-2026.12-demo",
     "bank_name": "示範銀行",
+    "bank_aliases": ["本行"],  # 第五份 F-345：文案寫「本行」也算有本行名稱（R-MK10）
     "max_contacts_30d": 2,
     "contact_window_days": 30,
     "max_leads_per_advisor": 40,

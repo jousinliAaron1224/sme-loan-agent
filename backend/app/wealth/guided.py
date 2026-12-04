@@ -257,15 +257,16 @@ def _prep_check_loop(ctx: dict) -> str:
     plan = _chosen_plan(ctx)
     warns = _warn_results(ctx)
     head = f"已選定{_short(plan)}（最高 RR{_max_rr(plan)}）。" + (f"自動修正 {rounds} 輪，" if rounds else "")
+    # 第五份 F-348：對話不出現 BLOCK／WARN 代碼，改中文；F-350：仍有必須修正項目時不擋下一步，送出前才擋
     if check.get("block_count"):
-        ctx["compliance_line"] = head + f"仍有 BLOCK {check['block_count']} 項。"
+        ctx["compliance_line"] = head + f"仍有 {check['block_count']} 項必須修正，送出前需改選方案。"
     elif warns:
         w = warns[0]
-        ctx["compliance_line"] = gm.fit(head + f"WARN {len(warns)} 項。「{w['title']}」如何補充說明？",
-                                        head + f"WARN {len(warns)} 項，第 1 項如何補充說明？",
-                                        f"合規檢查 WARN {len(warns)} 項，第 1 項如何補充說明？")
+        ctx["compliance_line"] = gm.fit(head + f"{len(warns)} 項需補充說明，例如「{w['title']}」。",
+                                        head + f"{len(warns)} 項需補充說明。",
+                                        f"合規檢查有 {len(warns)} 項需補充說明。")
     else:
-        ctx["compliance_line"] = head + "BLOCK 0、WARN 0。"
+        ctx["compliance_line"] = head + "合規檢查通過。"
     return "；".join(notes + [f"第 {check['round']} 輪：BLOCK {check.get('block_count', 0)}、WARN {check.get('warn_count', 0)}"])
 
 
@@ -300,6 +301,17 @@ def _prep_card(ctx: dict) -> str:
     return "確認卡：客戶、方案、合規結果"
 
 
+def _card_field(label: str, value: Any) -> list:
+    """第五份 F-348：確認卡上的規則代碼、BLOCK／WARN 換成中文（確認卡資料本身不改）。"""
+    text = str(value)
+    text = re.sub(r"BLOCK (\d+)", r"必須修正 \1 項", text)
+    text = re.sub(r"WARN (\d+)", r"需補充說明 \1 項", text)
+    if re.match(r"^R-[A-Z]+\d+", str(label)):
+        label = "合規提醒"
+        text = re.sub(r"[（(][a-z_]+[)）]", "", text)
+    return [label, text]
+
+
 class WealthFlow(BaseFlow):
     module = "wealth"
     final_label = "送主管覆核"
@@ -326,18 +338,48 @@ class WealthFlow(BaseFlow):
             return (g in gm.GOAL_LABEL and bool(v.get("years"))
                     and not (g == "retirement_income" and not v.get("monthly_withdrawal"))
                     and not (g == "education" and not v.get("target_amount")))
-        if step == "health":
-            return v.get("focus") in dict(gm.HEALTH_FOCUS)
         if step == "plan":
             return v.get("plan_id") in d.get("plan_ids", [])
-        if step == "compliance":
-            answers = v.get("answers", {})
-            return not d.get("blocks") and all(str(answers.get(w, "")).strip() for w in d.get("warns", []))
-        if step == "proposal":
-            return v.get("confirm") in dict(gm.CONFIRM_OPTIONS) and not ctx.get("blocks")
         if step == "submit":
             return bool(ctx.get("card")) and v.get("confirmed") is True
+        # 第五份 F-350：現況健檢、合規確認、建議書確認的未處理項目不擋「下一步」（列進 todo；送出時才由 blockers 擋）
         return True
+
+    # ── 第五份 F-350：最後一步彙總與關卡 ──
+    def _blocks(self, ctx: dict) -> int:
+        return int(ctx["blocks"] if "blocks" in ctx else ctx["d"].get("blocks", 0) or 0)
+
+    def _unanswered(self, ctx: dict) -> list[str]:
+        answers = ctx["v"]["compliance"].get("answers", {})
+        return [w for w in ctx["d"].get("warns", []) if not str(answers.get(w, "")).strip()]
+
+    def blockers(self, ctx: dict) -> list[dict]:
+        """送出還會擋的：合規檢查仍有必須修正的項目（BLOCK）；合規提醒沒補充說明（既有規則：沒說明的 WARN 送出時算 BLOCK）。
+        KYC 過期照舊停在步驟 1（stop）。"""
+        out = []
+        if self._blocks(ctx) and not self._unanswered(ctx):
+            out.append({"text": f"合規檢查仍有 {self._blocks(ctx)} 項必須修正，請改選方案", "step": "plan"})
+        if self._unanswered(ctx):
+            out.append({"text": f"還有 {len(self._unanswered(ctx))} 項合規提醒需要補充說明", "step": "compliance"})
+        return out
+
+    def todo(self, ctx: dict) -> list[dict]:
+        v = ctx["v"]
+        out = []
+        if not v["proposal"].get("confirm"):
+            out.append({"text": "建議書內容尚未確認", "step": "proposal"})
+        return out
+
+    def bulk(self, step: str, ctx: dict) -> bool:
+        return step == "compliance" and bool(self._unanswered(ctx))
+
+    def accept_all(self, step: str, ctx: dict) -> None:
+        """合規確認「全部採用建議」：還沒補充說明的提醒都用預備說明（同對話選項「已確認客戶理解風險並同意」）。"""
+        if step != "compliance":
+            return
+        answers = ctx["v"]["compliance"].setdefault("answers", {})
+        for w in self._unanswered(ctx):
+            answers[w] = gm.warn_note(w)
 
     def inputs(self, step: str, ctx: dict) -> Any:
         order = ("purpose", "health", "plan", "compliance", "proposal", "submit")
@@ -356,9 +398,8 @@ class WealthFlow(BaseFlow):
         if step == "purpose" and prof.get("kyc_expired"):
             return (f"KYC 已於 {prof['kyc']['expires_on']} 到期，需先重做 KYC",
                     [{"label": "通知客戶重做 KYC", "event": "accept", "value": {"action": "notify_kyc"}}])
-        if step == "compliance" and ctx["d"].get("blocks"):
-            return (f"修正 {ctx['d'].get('rounds', 0)} 輪後仍有 BLOCK，需由理專決定；請點「選擇方案」改選", [])
-        if step == "submit" and ctx.get("card_error"):
+        # 第五份 F-350：合規仍有 BLOCK 不再停在步驟 4，改在送出那一步由 blockers 擋（一句中文＋前往處理）
+        if step == "submit" and ctx.get("card_error") and not self.blockers(ctx):
             return (ctx["card_error"][:60], [])
         return None
 
@@ -384,7 +425,7 @@ class WealthFlow(BaseFlow):
         elif step == "compliance":
             yield Task("write_section", lambda: _prep_draft(ctx), activity="撰寫建議書初稿")
             yield Task("check_compliance", lambda: _prep_check_loop(ctx),
-                       activity="BLOCK 自動修正，最多 3 輪", basis=[])
+                       activity="自動修正必須修正的項目", basis=[])
         elif step == "proposal":
             yield Task("write_section", lambda: _prep_update(ctx), activity="依補充說明更新內容")
             yield Task("check_compliance", lambda: _prep_recheck(ctx), activity="重新檢查")
@@ -540,8 +581,10 @@ class WealthFlow(BaseFlow):
             ach = _achievement(d["plan_goals"].get(plan.get("plan_id"), {}))
             return (f"{_short(plan)}・RR{_max_rr(plan)}" + (f"・達成率 {gm.pct(ach, 0)}" if ach is not None else ""))[:30]
         if step == "compliance" and p and p.latest_check:
-            n = len(d.get("warns", []))
-            return f"BLOCK {d.get('blocks', 0)}・WARN {n}" + (" 已說明" if n else "")
+            n, left = len(d.get("warns", [])), len(self._unanswered(ctx))
+            if d.get("blocks"):
+                return f"{d['blocks']} 項必須修正"
+            return (f"{n} 項需補充說明" + ("・已說明" if not left else f"・{left} 項未說明")) if n else "合規檢查通過"
         if step == "proposal":
             return f"建議書 v{ctx.get('version', 0)} 已確認"
         if step == "submit" and p is not None:
@@ -577,18 +620,23 @@ class WealthFlow(BaseFlow):
             a = d["analysis"]
             prr, limit, conc, dep = a["prr"]["prr"], a["risk_limit"], a["concentration"], a["deposits"]
             top = max((x["weight"] for x in conc.get("products_over", [])), default=None)
+            # 第五份：每項一行「狀態詞＋項目＋數字」，細節（text）放 detail 點開才看
             lights = [
-                {"label": "風險等級", "light": "yellow" if prr > limit else "green",
+                {"label": f"風險等級 PRR {prr}" + (f"，超出 {prr - limit} 級" if prr > limit else ""),
+                 "light": "yellow" if prr > limit else "green",
                  "text": f"PRR {prr}，客戶上限 RR{limit}" + (f"，超出 {prr - limit} 級" if prr > limit else "")},
-                {"label": "單一商品集中度", "light": "yellow" if top else "green",
+                {"label": f"單一商品集中度 {gm.pct(top, 0)}" if top else "單一商品集中度",
+                 "light": "yellow" if top else "green",
                  "text": (f"{'、'.join(x['key'] for x in conc['products_over'])} 占 {gm.pct(top, 0)}，上限 "
                           f"{gm.pct(conc['single_product_max'], 0)}") if top else "未超過上限"},
-                {"label": "流動性", "light": "green" if dep.get("enough") else "yellow",
+                {"label": f"流動性 {dep.get('months_of_expense')} 個月", "light": "green" if dep.get("enough") else "yellow",
                  "text": f"存款可支應 {dep.get('months_of_expense')} 個月支出（建議 {dep.get('required_months')} 個月）"
                          + "".join(f"；定存 {t['maturity_date']} 到期" for t in dep.get("time_deposits", []))},
-                {"label": "費用", "light": "green",
+                {"label": f"費用 年 NT${a['annual_fees']['total_twd']:,}", "light": "green",
                  "text": f"年費用 NT${a['annual_fees']['total_twd']:,}（{gm.pct(a['annual_fees']['pct_of_total'])}）"},
             ]
+            for x in lights:
+                x["detail"] = x["text"]
             if v.get("focus") == "flags":
                 lights = [x for x in lights if x["light"] != "green"]
             alloc = [[f"配置：{gm.ASSET_LABEL.get(x['key'], x['key'])}", gm.pct(x["weight"], 0)]
@@ -604,9 +652,13 @@ class WealthFlow(BaseFlow):
             return [{"type": "cards", "id": "plan_cards", "data": {"value": v.get("plan_id"), "items": self._cards(ctx)}}]
         if step == "compliance" and p and p.latest_check:
             check = p.latest_check
-            lights = [{"label": f"{r['rule_id']} {r.get('title', '')}".strip(),
+            # 第五份 F-348：不顯示規則代碼（rule_id 留在資料裡）；說明放 detail 點開才看
+            lights = [{"label": r.get("title") or "合規檢查",
                        "light": ("red" if r.get("severity") == "BLOCK" else "yellow") if r.get("status") == "fail" else "green",
-                       "text": r.get("message", "")} for r in check.get("results", []) if r.get("status") != "error"]
+                       "text": r.get("message", ""),
+                       **({"detail": r["message"]} if r.get("status") == "fail" and r.get("message") else {})}
+                      for r in check.get("results", []) if r.get("status") != "error"
+                      and not str(r.get("rule_id", "")).startswith("GR-")]   # Guardrails 層只在系統狀態看（同授信）
             lights.sort(key=lambda x: {"red": 0, "yellow": 1, "green": 2}[x["light"]])
             comps = [{"type": "lights", "id": "compliance_lights", "data": {"items": lights}}]
             answers = v.get("answers", {})
@@ -614,7 +666,7 @@ class WealthFlow(BaseFlow):
             if d.get("warns"):
                 comps.append({"type": "qa", "id": "warn_qa", "data": {"items": [
                     {"key": w, "question": f"「{by_id.get(w, {}).get('title', w)}」需補充說明",
-                     "choices": [gm.warn_note(w), gm.DEFAULT_WARN_NOTE], "answer": answers.get(w, ""), "tag": "WARN"}
+                     "choices": [gm.warn_note(w), gm.DEFAULT_WARN_NOTE], "answer": answers.get(w, "")}
                     for w in d["warns"]]}})
             return comps
         if step == "proposal" and p:
@@ -633,7 +685,7 @@ class WealthFlow(BaseFlow):
         if step == "submit" and ctx.get("card"):
             card = ctx["card"]
             return [{"type": "calc_card", "id": "submit_card",
-                     "data": {"items": [[f["label"], f["value"]] for f in card.get("fields", [])]}},
+                     "data": {"items": [_card_field(f["label"], f["value"]) for f in card.get("fields", [])]}},
                     {"type": "choice", "id": "submit_confirm",
                      "data": {"label": "已核對確認卡內容", "options": ["確認送出"],
                               "value": "確認送出" if v.get("confirmed") else ""}}]

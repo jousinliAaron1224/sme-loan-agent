@@ -116,7 +116,8 @@ def comp_or_none(s, sid, cid):
 def test_T_HN_161_credit_cr003_missing_docs(g):
     s = state("CR-003")
     st = step(s, "documents")
-    assert st["status"] == "stopped" and "D05" in st["stop_reason"] and "D07" in st["stop_reason"]
+    # 第五份 F-348：停止原因寫文件名稱，不寫 D05／D07 代碼
+    assert st["status"] == "stopped" and "缺 2 份文件" in st["stop_reason"] and "D05" not in st["stop_reason"]
     _, err = send("CR-003", "next")
     assert err
     s, err = send("CR-003", "select", {"action": "notice"})
@@ -128,9 +129,8 @@ def test_T_HN_161_credit_cr003_missing_docs(g):
 def test_T_HN_157_credit_state_machine(g):
     send("CR-001", "next")
     s, _ = send("CR-001", "next")
-    assert s["at"] == "doubts" and not step(s, "doubts")["can_next"]
-    _, err = send("CR-001", "next")
-    assert err, "疑點沒回覆不能下一步"
+    # 第五份 F-350（T-HN-259）：疑點沒回覆「下一步」照樣可按，改在最後一步列「還有 N 項沒有處理」
+    assert s["at"] == "doubts" and step(s, "doubts")["can_next"] and step(s, "doubts")["bulk"]
     q = comp(s, "doubts", "doubts")["data"]["items"][0]
     send("CR-001", "answer", {"component_id": "doubts", "key": q["key"], "value": "部分貨款匯入他行帳戶"})
     send("CR-001", "back")

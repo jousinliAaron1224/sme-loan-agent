@@ -29,18 +29,21 @@ def check_copy(channel: str, text: str, policy: dict, products: list[dict] | Non
     if channel not in MASS_CHANNELS:
         return out
     bank = policy.get("bank_name", "示範銀行")
+    # 第五份 F-345：文案內文寫「本行」也算有本行名稱（policy 的 bank_aliases）；規則本身照舊
+    names = [bank, *(policy.get("bank_aliases") or [])]
+    has_bank = any(n and n in text for n in names)
     opt_text = (policy.get("opt_out_text") or {}).get(channel, "")
     keywords = list(policy.get("opt_out_keywords") or [])
     has_opt = bool(opt_text and opt_text in text) or any(k in text for k in keywords)
     missing = []
     if not has_opt:
         missing.append(f"拒絕行銷方式（例如「{opt_text}」）" if opt_text else "拒絕行銷方式")
-    if bank not in text:
-        missing.append(f"本行名稱「{bank}」")
+    if not has_bank:
+        missing.append(f"本行名稱「{(policy.get('bank_aliases') or [bank])[0]}」")
     if missing:
         out.append(_r("R-MK10", "缺少" + "、".join(missing) + "（個資法第 20 條第 3 項：首次行銷要提供拒絕方式）",
                       text.strip().splitlines()[-1] if text.strip() else "",
-                      {"has_opt_out": has_opt, "has_bank_name": bank in text, "opt_out_text": opt_text}))
+                      {"has_opt_out": has_opt, "has_bank_name": has_bank, "opt_out_text": opt_text}))
     named = []
     for p in products or []:
         if p.get("name") and p["name"] in text:
