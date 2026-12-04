@@ -12,7 +12,9 @@ from ..auth.roles import MARKETING_APPROVE_ROLES
 from ..bank.store import BankError
 from ..guided import labels
 from ..guided.engine import BaseFlow, GuidedError, Task
-from ..llm.providers import mock_guided
+from ..guided.texts import script as _script
+
+mock_guided = _script()  # 固定文字劇本（不呼叫模型；經 app/guided/texts.py 取用）
 from ..tools import marketing_workbench as mw
 
 # 進度軸中文（labels.TOOLS 沒有的才補；共用檔由主代理合併時可搬進 labels.py 行銷段落）
@@ -218,7 +220,8 @@ class MarketingFlow(BaseFlow):
                 return f"{camp.title}；商品 {'、'.join(camp.product_ids) or '無'}"
             yield Task("get_campaign", read)
         elif step == "audience":
-            from ..llm.providers.mock_marketing import DEFAULT_CONDITIONS
+            from ..guided.texts import marketing_script
+            DEFAULT_CONDITIONS = marketing_script().DEFAULT_CONDITIONS
 
             def seg() -> str:
                 camp = self._camp(ctx)
@@ -252,7 +255,8 @@ class MarketingFlow(BaseFlow):
         _ = cid
 
     def _write_plan(self, ctx: dict) -> str:
-        from ..llm.providers.mock_marketing import PLAN_ORDER
+        from ..guided.texts import marketing_script
+        PLAN_ORDER = marketing_script().PLAN_ORDER
         camp = self._camp(ctx)
         f, seg = camp.funnel, camp.segment
         texts = {
@@ -274,7 +278,9 @@ class MarketingFlow(BaseFlow):
 
     def _draft_copies(self, ctx: dict) -> str:
         """同 mock 劇本：第一版 → 預檢退回就依原因改寫（每個通路最多 3 版）。已有通過的版本不重寫。"""
-        from ..llm.providers.mock_marketing import MAX_COPY_TRIES, MarketingScript, _fix
+        from ..guided.texts import marketing_script
+        _mk = marketing_script()
+        MAX_COPY_TRIES, MarketingScript, _fix = _mk.MAX_COPY_TRIES, _mk.MarketingScript, _mk._fix
         camp = self._camp(ctx)
         if (camp.compliance or {}).get("case_id"):
             return "文案已送法遵，沿用現有版本"

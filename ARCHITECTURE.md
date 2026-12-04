@@ -165,6 +165,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/compliance/opinion.py` | 複檢、建議結論、修訂稿、版本差異（F-108、F-109、F-111） | `recheck_suggestion()`（建議套回重跑全部規則 → ok／fail）、`suggest_conclusion()`／`conclusion_detail()`（判斷表：未處理或採納後仍在的 BLOCK → 不同意；只剩 WARN → 修改後同意；都沒有 → 同意；不採納不算）、`apply_revisions()`、`diff_versions()`（difflib） |
 | `backend/app/compliance/extract.py` | 文字擷取（F-103） | `extract_pdf()`（pypdf 逐頁）、`extract_docx()`（P1，zipfile）、`split_text()`、`sample_pages()`、`extract_file()`（圖片回空，交給看圖）、`file_kind()`、`has_text()`、fixture 讀取 |
 | `backend/app/compliance/store.py` | 記憶體狀態 | `get_store()`、`ComplianceStore`：`cases()`、`case()`、`create_case()`、`add_version()`、`reg_updates()`、`reg()`、`add_reg()`、`obligation_registry()`、`policy`、`departments`、`notices`、`add_notice()`、`next_finding_id()`、`next_notice_id()`、`banned_phrases`、`shelf`、`reset()`；資料夾 `COMPLIANCE_DIR`（預設 `data/compliance`），檔案不存在當空的 |
+| `backend/app/compliance/guided.py` | 法遵檢核引導式工作頁（F-293，文件型） | CP-001 五步：初審 → 逐項處理（接受建議或不採用）→ 修訂稿 v2 → 送主管核決 |
 
 ### backend/app/marketing/
 
@@ -181,6 +182,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/marketing/screening.py` | 合規篩選漏斗（F-134，R-MK01～09） | `screen_audience()` → `Funnel`（每層剔除幾人、哪一條）；`check_add_back()`（R-MK01～03 不能手動覆蓋） |
 | `backend/app/marketing/estimate.py` | 預估（F-135） | `estimate_campaign()`：回應率、轉換率、新增資產、成本、手續費、投報，每個數字附算法說明；樣本少標記 |
 | `backend/app/marketing/copy_rules.py` | 文案預檢 | `check_copy()`：R-MK10、R-MK11、簡訊長度（`SMS_LENGTH`）；C 的 `run_ad_rules` 另外呼叫 |
+| `backend/app/marketing/guided.py` | 行銷企劃引導式工作頁（F-292） | MK-001 六步走到派發，直接呼叫既有工具；文案沿用流程 D 劇本（經 `guided/texts.marketing_script()`）；核准與派發限行銷主管／管理員 |
 
 ### backend/app/research/
 
@@ -640,6 +642,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_guided_credit.py` | T-HN-155、157、158、160、161（授信） | 主線走完、步驟由人推進、不顯示程式碼 |
 | `backend/tests/test_guided_research.py` | T-HN-157、158、160、161（投研） | 主線走完、步驟由人推進、不顯示程式碼 |
 | `backend/tests/test_guided_service_qa.py` | T-HN-157、158、160、161（客服） | 主線走完、步驟由人推進、不顯示程式碼 |
+| `backend/tests/test_guided_marketing.py` | T-HN-157、158、160、161（行銷） | |
+| `backend/tests/test_guided_compliance.py` | T-HN-157、158、160、161（法遵） | |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
@@ -928,6 +932,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/compliance/` | 法遵檢核畫面 | |
 | `frontend/src/compliance/types.ts` | 型別（介面約定） | `ReviewCase`、`CpVersion`、`CpFinding`、`CpOpinion`、`RegUpdate`、`Obligation`、`Notice`、`VersionDiff`、`ComplianceEvent`（串流事件） |
 | `frontend/src/compliance/CompliancePage.tsx` | 法遵檢核頁（F-117～F-119） | props：`params`（`tab`、`case`、`reg`、`demo`）、`view`（advisor 法遵專員／supervisor 法遵主管／admin）；副標列分頁「文件審查｜法規異動」、LLM、重置 Demo；分頁與選中項目用 `location.replace` 寫回網址 |
+| `frontend/src/compliance/guided.tsx` | 法遵引導式工作頁 | `config`、`ComplianceGuided`；法遵主管視角與 `?classic=1` 用舊頁 |
 | `frontend/src/compliance/ReviewTab.tsx` | 文件審查（15.2.1） | 左：案件清單＋送審表單；中：「AI 初審」「產生修訂稿」「送主管核決」（主管在待核決時是「核決」）、版本切換與比較、文件預覽；右：摘要條（依目前版本算 B／W）、分頁發現事項／必要警語／商品核對／意見書／AI 步驟（`StepsPanel`）、未驗證的 AI 意見收合區；7 步進度清單 |
 | `frontend/src/compliance/FindingCard.tsx` | 發現事項卡片 | 嚴重度膠囊、來源標籤、原文＋頁碼、一句說明、建議改法＋複檢結果；採納／自己改／不採納（理由必填）／看依據（`CitationDrawer`）／復原 |
 | `frontend/src/compliance/RegTab.tsx` | 法規異動（15.2.2） | 左：法規動態＋新增；中：原文依涵蓋狀態標色；右：涵蓋統計、6 步進度、義務卡片（紅刪綠增、改狀態／負責單位／修訂文字）、受影響商品、通報單 |
@@ -946,6 +951,7 @@ FastAPI  backend/app/main.py ─────────────────
 |---|---|---|
 | `frontend/src/marketing/` | 行銷企劃頁 | |
 | `frontend/src/marketing/MarketingPage.tsx` | 行銷企劃頁（F-142） | 三欄：活動清單與商機｜①～⑤ 步驟條、按鈕、下一步提示、步驟卡片｜摘要與 7 步進度；`?campaign=`、`?op=`、`?demo=1`；advisor 企劃、supervisor 確認、admin 兩者 |
+| `frontend/src/marketing/guided.tsx` | 行銷引導式工作頁 | `config`、`MarketingGuided`；`?classic=1` 用舊頁 |
 | `frontend/src/marketing/MkLeft.tsx` | 左欄 | 活動清單、商機卡 |
 | `frontend/src/marketing/MkSteps.tsx` | 步驟 ①～③ | 目標、客群條件 chips＋分布長條、漏斗＋名單＋排除清單＋寫理由加回 |
 | `frontend/src/marketing/MkCopy.tsx` | 步驟 ④ 文案 | 法遵狀態、四個通路分頁、預檢卡片、版本歷程 |

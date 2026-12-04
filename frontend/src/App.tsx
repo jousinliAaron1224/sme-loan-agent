@@ -21,6 +21,8 @@ import WealthGuided from "./wealth/guided";
 import CreditGuided from "./credit/guided";
 import ResearchGuided from "./research/guided";
 import ServiceQaGuided from "./service_qa/guided";
+import MarketingGuided from "./marketing/guided";
+import ComplianceGuided from "./compliance/guided";
 
 type WbRoute = "wealth" | "credit" | "retail";
 const WORKBENCHES: { route: WbRoute; workflowId: WorkflowId; param: string }[] = [
@@ -123,8 +125,8 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
         const props = { params: page === m ? route.params : {}, view: (isAdmin ? "admin" : me.view) as "advisor" | "supervisor" | "admin" };
         return (
           <div key={m} className="shell-page" hidden={page !== m}>
-            {m === "compliance" && <CompliancePage {...props} />}
-            {m === "marketing" && <MarketingPage {...props} />}
+            {m === "compliance" && (classic || props.view === "supervisor" ? <CompliancePage {...props} /> : <ComplianceGuided subjectId={props.params.case} />)}
+            {m === "marketing" && (classic ? <MarketingPage {...props} /> : <MarketingGuided subjectId={props.params.campaign} />)}
             {m === "research" && (classic || props.view === "supervisor" ? <ResearchPage {...props} /> : <ResearchGuided subjectId={props.params.report} />)}
             {m === "service_qa" && (classic ? <ServiceQaPage {...props} /> : <ServiceQaGuided subjectId={props.params.call} />)}
           </div>

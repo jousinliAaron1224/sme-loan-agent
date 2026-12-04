@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from ..guided import labels
 from ..guided.engine import BaseFlow, GuidedError, Task
-from ..llm.providers import mock_guided
+from ..guided.texts import script as _script
+
+mock_guided = _script()  # 固定文字劇本（不呼叫模型；經 app/guided/texts.py 取用）
 from .types import CONCLUSION_LABEL, CONCLUSIONS
 
 for _k, _v in {

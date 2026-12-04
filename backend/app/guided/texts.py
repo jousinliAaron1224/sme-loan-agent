@@ -12,3 +12,9 @@ from types import ModuleType
 def script() -> ModuleType:
     from ..llm.providers import mock_guided
     return mock_guided
+
+
+def marketing_script() -> ModuleType:
+    """行銷引導頁沿用流程 D 的 mock 劇本（預設客群條件、企劃段落順序、文案改寫規則；純文字與程式，不呼叫模型）。"""
+    from ..llm.providers import mock_marketing
+    return mock_marketing
