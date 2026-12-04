@@ -749,6 +749,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/README變更_20261204_搬到團隊新repo.md` | 第十二份變更：搬到團隊新 repo | 合併進團隊 repo 的操作指示；判斷見 PROGRESS |
 | `docs/changes/README變更_20261204_官網與後台分站.md` | 第十三份變更：官網與後台分站 | `/` 官網（`web/`）、`/staff/` 後台（`frontend/`）；F-220～F-232、T-HN-133～139、鐵律 30～31；計畫 `docs/plan-two-sites.md`；實作中 |
 | `docs/changes/README變更_20261204_UIUX調整.md` | 第十四份變更：UI／UX 調整 | 後台登入頁、首頁、頁尾精簡；知識庫改對話式助理；F-240～F-249；計畫 `docs/plan-uiux.md`；實作中 |
+| `docs/changes/README變更_20261204_UIUX調整_第二份.md` | 第十七份變更：UI／UX 調整第二份 | 官網首頁精簡、後台帳號管理精簡、姓名拿掉「（虛構）」；F-250～F-254、T-HN-180 起；編號對照（小幫手測試 160～170） |
 | `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律順延 33～34；計畫 `docs/plan-guide-agent.md`；實作中 |
 | `docs/changes/README變更_20261204_後台改成引導式工作頁.md` | 第十六份變更：後台六個模組改成引導式工作頁 | F-280～F-319、T-HN-155 起、鐵律順延 35～36；計畫 `docs/plan-guided-staff.md`；實作中 |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
