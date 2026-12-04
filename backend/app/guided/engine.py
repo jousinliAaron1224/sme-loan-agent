@@ -3,8 +3,8 @@
 步驟規則參考 backend/app/partner/steps.py（組員企業端的步驟清單），改成「每個模組一個 Flow 物件、每位行員每個案件一份進度」。
 每個模組只寫自己的 backend/app/<module>/guided.py：`FLOW = XxxFlow()`（繼承 BaseFlow），把事件接到**既有的**引擎、工具、API。
 
-鐵律 34（變更文件寫 34）：狀態裡不放工具英文名、參數、JSON；「AI 做了什麼」由 labels.ai_did_line 組中文句。
-鐵律 35（變更文件寫 35）：AI 只在兩個決定點之間跑（next 時的 prepare）；field／select／answer／accept／reject／goto／back
+鐵律 34：狀態裡不放工具英文名、參數、JSON；「AI 做了什麼」由 labels.ai_did_line 組中文句。
+鐵律 35：AI 只在兩個決定點之間跑（next 時的 prepare）；field／select／answer／accept／reject／goto／back
 不呼叫模型、不新增對話訊息（Flow.on_event 只改 ctx）。
 """
 from __future__ import annotations

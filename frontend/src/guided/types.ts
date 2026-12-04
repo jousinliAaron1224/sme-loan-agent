@@ -1,5 +1,5 @@
 // F-284 引導式工作頁狀態格式（README 23.4／變更文件 8.1）。和 backend/app/guided/types.py 是同一份，改一邊要改另一邊。
-// 鐵律 34（變更文件寫 34）：這份狀態沒有工具英文名、參數、JSON。
+// 鐵律 34：這份狀態沒有工具英文名、參數、JSON。
 
 export type ModuleId = "wealth" | "credit" | "marketing" | "compliance" | "research" | "service_qa";
 export type StepStatus = "current" | "done" | "stale" | "locked" | "stopped";
