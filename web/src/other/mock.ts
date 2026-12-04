@@ -4,7 +4,7 @@
 import type { ChatRequest, EmergencySection, FeatureCard, FeatureEntry, GuideEvent, HandoffRequest, HandoffResponse } from "./types";
 
 const CATALOG: FeatureEntry[] = [
-  { id: "personal.planning", name: "理財規劃", segment: "personal", summary: "了解自己的收支，AI 幫你排出存錢與投資的方向", route: "#/personal", status: "coming_soon" },
+  { id: "personal.planning", name: "理財規劃", segment: "personal", summary: "了解自己的收支，AI 幫您排出存錢與投資的方向", route: "#/personal", status: "coming_soon" },
   { id: "personal.retirement", name: "退休試算", segment: "personal", summary: "算算退休要準備多少錢、每月要存多少", route: "#/personal", status: "coming_soon" },
   { id: "personal.account", name: "帳戶與轉帳", segment: "personal", summary: "查餘額、轉帳、常用帳戶", route: "#/personal", status: "coming_soon" },
   { id: "business.loan_apply", name: "貸款申請", segment: "business", summary: "週轉金、設備等融資，線上先填基本資料", route: "#/business", status: "available" },
@@ -16,7 +16,7 @@ const CATALOG: FeatureEntry[] = [
 const EMERGENCY: { id: string; words: string[]; section: EmergencySection }[] = [
   { id: "EM-01", words: ["卡片不見", "卡掉了", "遺失", "被偷"], section: { rule_id: "EM-01", title: "卡片遺失", lines: ["請立刻打 24 小時客服專線停卡", "示範客服專線 0800-000-000（虛構）"] } },
   { id: "EM-02", words: ["盜刷", "不是我刷的", "莫名扣款"], section: { rule_id: "EM-02", title: "被盜刷", lines: ["請立刻打 24 小時客服專線停卡，再留言給行員協助後續處理", "示範客服專線 0800-000-000（虛構）"] } },
-  { id: "EM-03", words: ["詐騙", "被騙", "解除分期", "分期設定", "ATM", "假客服", "投資群組"], section: { rule_id: "EM-03", title: "懷疑被詐騙", lines: ["撥打 165 反詐騙諮詢專線", "有人要你去 ATM 或網銀「解除設定」「退款」：這是詐騙，請不要操作，掛掉電話"] } },
+  { id: "EM-03", words: ["詐騙", "被騙", "解除分期", "分期設定", "ATM", "假客服", "投資群組"], section: { rule_id: "EM-03", title: "懷疑被詐騙", lines: ["撥打 165 反詐騙諮詢專線", "有人要您去 ATM 或網銀「解除設定」「退款」：這是詐騙，請不要操作，掛掉電話"] } },
   { id: "EM-04", words: ["帳號被盜", "帳戶被盜", "登入我的網銀"], section: { rule_id: "EM-04", title: "帳戶被盜", lines: ["請打客服專線暫停網銀，並盡快更改密碼", "示範客服專線 0800-000-000（虛構）"] } },
 ];
 
@@ -70,7 +70,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
 
   // F-269：敏感資料提醒（劇本 6 第二句）
   if (SENSITIVE.some((r) => r.test(msg))) {
-    say("為了你的安全，請不要在這裡輸入身分證字號、帳號或密碼。你剛剛的內容我已經遮起來了。\n還有什麼我可以幫你？");
+    say("為了您的安全，請不要在這裡輸入身分證字號、帳號或密碼。您剛剛的內容我已經遮起來了。\n還有什麼我可以幫您？");
     return out;
   }
 
@@ -79,7 +79,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
   if (hits.length) {
     out.push({ type: "emergency_card", title: "先處理緊急狀況", sections: hits.map((h) => h.section) });
     if (hits.some((h) => h.id === "EM-03")) {
-      say("這是常見的詐騙手法：銀行和政府機關不會打電話要你去 ATM 或網銀操作「解除分期」「退款」。請先掛掉電話、不要匯款；有疑慮就撥 165，或留言給行員，我們會聯絡你。");
+      say("這是常見的詐騙手法：銀行和政府機關不會打電話要您去 ATM 或網銀操作「解除分期」「退款」。請先掛掉電話、不要匯款；有疑慮就撥 165，或留言給行員，我們會聯絡您。");
     } else {
       say("請先照上面的方式處理。處理好之後，如果還需要協助，可以留言給行員。");
     }
@@ -91,10 +91,10 @@ function plan(c: Conv, msg: string): GuideEvent[] {
   if (c.stage === "ask_amount") {
     c.stage = "start";
     const amount = msg.replace(/[。！!]/g, "").slice(0, 12);
-    say("這兩個服務適合你：");
+    say("這兩個服務適合您：");
     out.push({
       type: "feature_cards",
-      cards: [card("business.loan_apply", "換設備的錢可以申請週轉或設備貸款，線上先填基本資料"), card("business.documents", "申請前先看要準備哪些文件，AI 幫你逐項檢查")],
+      cards: [card("business.loan_apply", "換設備的錢可以申請週轉或設備貸款，線上先填基本資料"), card("business.documents", "申請前先看要準備哪些文件，AI 幫您逐項檢查")],
       summary: `${c.topic ?? "商家需要資金"}，${amount.includes("不確定") ? "金額還不確定" : `資金需求約 ${amount}`}`.slice(0, 80),
     });
     say("還有其他想問的嗎？");
@@ -106,7 +106,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     c.stage = "start";
     const amount = msg.replace(/[。！!]/g, "").slice(0, 12);
     const summary = `想開始存錢理財，每月大約可存 ${amount}，想請理專協助規劃`;
-    say("「理財規劃」很適合你，不過這個功能即將推出。可以先留言給行員，請理專聯絡你。");
+    say("「理財規劃」很適合您，不過這個功能即將推出。可以先留言給行員，請理專聯絡您。");
     out.push({ type: "feature_cards", cards: [card("personal.planning", "先看清楚收支，再排出存錢與投資的方向")], summary });
     out.push({ type: "handoff_form", summary });
     return out;
@@ -114,7 +114,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
 
   // 劇本 5：紅線（不點名商品）
   if (has(msg, ["股票", "基金", "買哪", "哪支", "報明牌"])) {
-    say("我不能推薦特定的股票或基金，適不適合要看你的風險承受度和目標。可以先用「理財規劃」整理自己的狀況，或留言請理專聯絡你。");
+    say("我不能推薦特定的股票或基金，適不適合要看您的風險承受度和目標。可以先用「理財規劃」整理自己的狀況，或留言請理專聯絡您。");
     out.push({ type: "feature_cards", cards: [card("personal.planning", "先了解自己的風險承受度，再談要怎麼投資")], summary: "想了解投資方向，請理專協助" });
     return out;
   }
@@ -122,7 +122,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
   // 劇本 3：進度
   if (has(msg, ["進度", "到哪", "審核到"])) {
     say("可以用「進度追蹤」查已送出的申請：");
-    out.push({ type: "feature_cards", cards: [card("business.tracking", "直接看你送出的申請現在走到哪一步")], summary: "想查詢已送出的貸款申請進度" });
+    out.push({ type: "feature_cards", cards: [card("business.tracking", "直接看您送出的申請現在走到哪一步")], summary: "想查詢已送出的貸款申請進度" });
     return out;
   }
 
@@ -139,13 +139,13 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     else c.topic = c.topic ?? "公司需要資金";
     if (has(msg, ["文件"])) {
       say("申請前可以先用「文件準備」看要準備哪些文件：");
-      out.push({ type: "feature_cards", cards: [card("business.documents", "逐項列出要準備的文件，AI 幫你檢查缺什麼")], summary: "要準備企業貸款申請文件" });
+      out.push({ type: "feature_cards", cards: [card("business.documents", "逐項列出要準備的文件，AI 幫您檢查缺什麼")], summary: "要準備企業貸款申請文件" });
       return out;
     }
     if (msg.trim() === "公司／商家") {
       c.stage = "ask_need";
       c.asked += 1;
-      say("好的！你的公司想處理什麼？");
+      say("好的！您的公司想處理什麼？");
       out.push({ type: "choices", options: ["需要資金", "準備貸款文件", "查申請進度", "其他"] });
       return out;
     }
@@ -158,7 +158,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
 
   if (has(msg, ["貸款文件", "準備文件", "文件"])) {
     say("申請前可以先用「文件準備」看要準備哪些文件：");
-    out.push({ type: "feature_cards", cards: [card("business.documents", "逐項列出要準備的文件，AI 幫你檢查缺什麼")], summary: "要準備企業貸款申請文件" });
+    out.push({ type: "feature_cards", cards: [card("business.documents", "逐項列出要準備的文件，AI 幫您檢查缺什麼")], summary: "要準備企業貸款申請文件" });
     return out;
   }
 
@@ -174,13 +174,13 @@ function plan(c: Conv, msg: string): GuideEvent[] {
 
   if (has(msg, ["退休"])) {
     const summary = "想規劃退休，了解要準備多少錢";
-    say("「退休試算」適合你，不過這個功能即將推出。可以先留言給行員，請理專聯絡你。");
+    say("「退休試算」適合您，不過這個功能即將推出。可以先留言給行員，請理專聯絡您。");
     out.push({ type: "feature_cards", cards: [card("personal.retirement", "算算退休要準備多少、每月要存多少")], summary });
     return out;
   }
 
   if (has(msg, ["帳戶", "轉帳"])) {
-    say("「帳戶與轉帳」即將推出。急著處理的話，可以留言給行員，我們會聯絡你。");
+    say("「帳戶與轉帳」即將推出。急著處理的話，可以留言給行員，我們會聯絡您。");
     out.push({ type: "feature_cards", cards: [card("personal.account", "查餘額、轉帳都在這裡")], summary: "有帳戶或轉帳的問題" });
     return out;
   }
@@ -189,19 +189,19 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     c.segment = "personal";
     c.stage = "ask_need";
     c.asked += 1;
-    say("好的！你想處理什麼？");
+    say("好的！您想處理什麼？");
     out.push({ type: "choices", options: ["開始存錢／理財", "規劃退休", "帳戶、轉帳問題", "其他"] });
     return out;
   }
 
   if (msg.trim() === "我也不確定") {
-    say("沒關係！用一句話說說你遇到的狀況就好，例如「我想開始存錢」或「店裡要週轉」。");
+    say("沒關係！用一句話說說您遇到的狀況就好，例如「我想開始存錢」或「店裡要週轉」。");
     return out;
   }
 
   // 問太多或聽不懂 → 留言（F-263 最多 3 題）
   const summary = msg.slice(0, 80);
-  say("這個我不太確定該帶你去哪裡。可以留言給行員，我會把你的需求整理好轉給他。");
+  say("這個我不太確定該帶您去哪裡。可以留言給行員，我會把您的需求整理好轉給他。");
   out.push({ type: "handoff_form", summary });
   return out;
 }

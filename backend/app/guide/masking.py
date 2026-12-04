@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-REMINDER = "為了你的安全，請不要在這裡輸入身分證字號、帳號或密碼。"
+REMINDER = "為了您的安全，請不要在這裡輸入身分證字號、帳號或密碼。"
 
 _RULES: list[tuple[str, re.Pattern, str]] = [
     # 「密碼是 abc123」「密碼：xxx」「password abc123」；「忘記密碼怎麼辦」「密碼是什麼」不遮（後面沒有英數字）

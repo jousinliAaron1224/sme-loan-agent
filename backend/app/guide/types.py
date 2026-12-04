@@ -56,7 +56,7 @@ class FeatureCard(TypedDict):
     name: str
     segment: Segment
     summary: str
-    reason: str             # 為什麼適合你（≤ 40 字）
+    reason: str             # 為什麼適合您（≤ 40 字）
     route: str
     status: FeatureStatus   # coming_soon：灰卡，按鈕改「留言給行員」
 

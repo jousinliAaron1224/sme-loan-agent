@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { IconArrow, IconChat, IconHourglass, IconPulse, IconTransfer } from "../site/Icons";
 
 const SOON: { icon: ReactNode; title: string; desc: string }[] = [
-  { icon: <IconPulse size={48} />, title: "理財健檢", desc: "看清楚收支、資產與風險，AI 幫你整理重點" },
+  { icon: <IconPulse size={48} />, title: "理財健檢", desc: "看清楚收支、資產與風險，AI 幫您整理重點" },
   { icon: <IconHourglass size={48} />, title: "退休試算", desc: "算算退休要準備多少、現在每月該存多少" },
   { icon: <IconTransfer size={48} />, title: "帳戶與轉帳", desc: "查餘額、看明細、轉帳前再確認一次" },
 ];

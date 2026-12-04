@@ -76,7 +76,7 @@ export function HandoffForm({
         {step === "fill" ? (
           <div className="guide-form">
             <label className="guide-field">
-              <span>怎麼稱呼你</span>
+              <span>怎麼稱呼您</span>
               <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="王先生" />
             </label>
             <div className="guide-field">
@@ -117,7 +117,7 @@ export function HandoffForm({
             </div>
             <label className="guide-field">
               <span>想處理的事</span>
-              <textarea value={summary} maxLength={300} rows={3} onChange={(e) => setSummary(e.target.value)} placeholder="AI 小幫手幫你整理的摘要（可改）" />
+              <textarea value={summary} maxLength={300} rows={3} onChange={(e) => setSummary(e.target.value)} placeholder="AI 小幫手幫您整理的摘要（可改）" />
             </label>
           </div>
         ) : (

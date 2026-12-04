@@ -107,7 +107,7 @@ def create_handoff(body: dict, request: Request) -> dict:
     except handoffs.HandoffError as exc:
         raise _err(400, str(exc))
     return {"id": h["handoff_id"], "handoff_id": h["handoff_id"], "status": h["status"],
-            "message": f"已收到，留言編號 {h['handoff_id']}。行員會在你方便的時段聯絡你。"}
+            "message": f"已收到，留言編號 {h['handoff_id']}。行員會在您方便的時段聯絡您。"}
 
 
 # ---------------------------------------------------------------- 後台（F-274，P1）

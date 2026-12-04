@@ -6,7 +6,7 @@
       "id": "personal.planning",
       "name": "理財規劃",
       "segment": "personal",
-      "summary": "了解自己的收支，AI 幫你排出存錢與投資的方向",
+      "summary": "了解自己的收支，AI 幫您排出存錢與投資的方向",
       "when_to_use": "想開始存錢、理財、投資，或想知道每月可以存多少",
       "keywords": ["存錢", "理財", "投資", "儲蓄", "收支", "預算", "基金", "股票"],
       "route": "#/personal",
