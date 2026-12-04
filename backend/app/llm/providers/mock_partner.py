@@ -88,7 +88,7 @@ def pick(text: str, stage: str) -> tuple[str, dict] | None:
             return "save_fields", a
     if re.search(r"應備文件|待補文件|缺什麼|還缺|要準備什麼|哪些文件|什麼文件|文件清單", text):
         return "list_documents", {}
-    if re.search(r"體檢|待確認|會問什麼|扣分|哪裡不好|問題在哪", text):
+    if re.search(r"體檢|徵信|評估|待確認|會問什麼|扣分|哪裡不好|問題在哪", text):
         return "health_check", {}
     if re.search(r"進度|目前狀態|到哪|下一步|接下來|現在要做什麼", text):
         return "status", {}

@@ -102,7 +102,7 @@ def can_next(step: str) -> bool:
 
 
 def next_error(step: str) -> str:
-    return {"basic": "請完成申貸基本資料", "plans": "請選擇欲申請之方案", "docs": "應備文件尚未備妥", "health": "請先同意查詢聯徵並進行體檢"}[step]
+    return {"basic": "請完成申貸基本資料", "plans": "請選擇欲申請之方案", "docs": "應備文件尚未備妥", "health": "請先同意查詢聯徵並進行初步徵信評估"}[step]
 
 
 def before_next(step: str) -> bool:

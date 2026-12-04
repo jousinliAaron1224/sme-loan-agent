@@ -14,7 +14,7 @@ from .prompts import SYSTEM
 MAX_STEPS = 5
 FALLBACK = "查無相關資料，請預約行員回電。"
 LABEL = {"save_fields": "填寫申貸條件", "render_panel": "開啟工作頁", "focus_field": "說明欄位", "estimate": "試算", "get_product": "查方案", "list_documents": "整理文件清單",
-         "health_check": "體檢", "status": "查進度", "set_terms": "準備調整申請內容", "submit_application": "準備送出", "book_callback": "準備預約回電"}
+         "health_check": "初步徵信評估", "status": "查進度", "set_terms": "準備調整申請內容", "submit_application": "準備送出", "book_callback": "準備預約回電"}
 
 
 def history(chat: list[dict], text: str) -> list[dict]:

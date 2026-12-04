@@ -193,7 +193,7 @@ function ChecklistView({ c, send, focus }: P) {
             </div>))}
         </Fold>;
       })}
-      {d.extras.length > 0 && <Fold open label={<>體檢待補文件<em>{d.extras.filter((x) => x.file).length}／{d.extras.length}</em></>}>
+      {d.extras.length > 0 && <Fold open label={<>評估待補文件<em>{d.extras.filter((x) => x.file).length}／{d.extras.length}</em></>}>
         {d.extras.map((x) => <div key={x.key} className={`doc${hl(focus, x.key)}`} data-f={x.key}><Status s={x.file ? "received" : "missing"} />
           <div className="grow"><b>{x.name}</b>{x.file && <div className="sub">{x.file}</div>}</div>
           {d.editable && <Upload again={!!x.file} done={!!x.file} run={() => send("load_extra", { key: x.key })} />}</div>)}
@@ -216,7 +216,7 @@ interface Health {
 }
 function HealthView({ c, send, focus }: P) {
   const d = c.data as Health;
-  if (!d.consent) return <div className={`center-btn${hl(focus, "consent")}`} data-f="consent"><button className="btn primary lg" disabled={!d.can_check} onClick={() => send("consent")}>同意查詢聯徵並開始體檢</button></div>;
+  if (!d.consent) return <div className={`center-btn${hl(focus, "consent")}`} data-f="consent"><button className="btn primary lg" disabled={!d.can_check} onClick={() => send("consent")}>同意查詢聯徵並開始初步徵信評估</button></div>;
   const max = Math.max(...d.flows.map((f) => f.value));
   return (
     <>

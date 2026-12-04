@@ -9,7 +9,7 @@ const CATALOG: FeatureEntry[] = [
   { id: "personal.account", name: "帳戶與轉帳", segment: "personal", summary: "查餘額、轉帳、常用帳戶", route: "#/personal", status: "coming_soon" },
   { id: "business.loan_apply", name: "貸款申請", segment: "business", summary: "週轉金、設備等融資，線上先填基本資料", route: "#/business", status: "available" },
   { id: "business.documents", name: "文件準備", segment: "business", summary: "申請前要準備哪些文件，AI 逐項檢查", route: "#/business", status: "available" },
-  { id: "business.precheck", name: "送件前體檢", segment: "business", summary: "送件前先看哪裡可能被退件", route: "#/business", status: "available" },
+  { id: "business.precheck", name: "初步徵信評估", segment: "business", summary: "送件前先看哪裡可能被退件", route: "#/business", status: "available" },
   { id: "business.tracking", name: "進度追蹤", segment: "business", summary: "查詢已送出申請的進度", route: "#/business", status: "available" },
 ];
 

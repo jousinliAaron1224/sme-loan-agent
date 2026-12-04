@@ -54,7 +54,7 @@
     },
     {
       "id": "business.precheck",
-      "name": "送件前體檢",
+      "name": "初步徵信評估",
       "segment": "business",
       "summary": "送件前先看哪裡可能被退件",
       "when_to_use": "已經準備要送件，想先知道哪裡可能被退件或要補件；想知道貸不貸得到",

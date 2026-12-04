@@ -142,7 +142,7 @@ def recap(step: str, to: str) -> str:
     """按「下一步」後的一則總結，帶出下一步。"""
     s, f = state.get(), fx.build()
     c = s["product_code"]
-    lead = {"plans": "請選擇欲申請之方案。", "terms": "請確認申請金額與借款期間。", "docs": "請確認應備文件。", "health": "請進行送件前體檢。", "submit": "請確認授信申請書後送出申請。", "basic": ""}[to]
+    lead = {"plans": "請選擇欲申請之方案。", "terms": "請確認申請金額與借款期間。", "docs": "請確認應備文件。", "health": "請進行初步徵信評估。", "submit": "請確認授信申請書後送出申請。", "basic": ""}[to]
     if step == "basic":
         return "依您提供的資料，以下方案符合申請條件，請選擇欲申請之方案。" if to == "plans" else f"申貸基本資料已確認。{lead}"
     if step == "plans":
@@ -154,7 +154,7 @@ def recap(step: str, to: str) -> str:
         return f"應備文件 {checklist()['received']}／{checklist()['total']} 份已備妥" + (f"，{'、'.join(i['plain_name'] for i in old)}需更新（{'、'.join(i['lack'] for i in old)}）" if old else "") + f"。{lead}"
     h = present.health(f)["issues"]
     n = sum(i["light"] == "yellow" for i in h)
-    t = f"送件前體檢完成，待確認 {n} 項、正常 {len(h) - n} 項。"
+    t = f"初步徵信評估完成，待確認 {n} 項、正常 {len(h) - n} 項。"
     if any(i["key"] == "cap" for i in h):
         t += f"申請金額 {f.m('in.amount')}，試算需求 {f.m('n.cap')}，差異 {f.m('d.cap')}（{f.m('d.capp')}），參考額度為 {f.m('n.limit')}。"
     return t + lead
@@ -294,7 +294,7 @@ def load_documents(code: str) -> None:
 
 
 def load_extra(key: str) -> None:
-    """體檢的待補文件。"""
+    """初步徵信評估的待補文件。"""
     s = state.get()
     if not editable():
         raise ActionError("案件處理中，如需補件請預約行員回電")
@@ -306,7 +306,7 @@ def load_extra(key: str) -> None:
     state.audit(OWNER, f"{'重新' if again else ''}上傳文件：{item['need']}", s["extra_docs"][key])
 
 
-# ---------- 體檢 ----------
+# ---------- 初步徵信評估（step id 仍為 health） ----------
 def give_consent() -> None:
     s = state.get()
     items = {i["code"]: i for i in checklist()["items"]} if s["product_code"] else {}
@@ -315,10 +315,10 @@ def give_consent() -> None:
     if s["consent"]:
         return
     s["consent"] = True
-    state.audit(OWNER, "同意查詢聯徵，開始體檢", "聯徵、財報、401、存摺")
+    state.audit(OWNER, "同意查詢聯徵，開始初步徵信評估", "聯徵、財報、401、存摺")
     f = fx.build()
     iss = present.issues(f)
-    state.audit(AI, f"送件前體檢，待確認 {len(iss)} 項", "財報、401、存摺、聯徵")
+    state.audit(AI, f"初步徵信評估，待確認 {len(iss)} 項", "財報、401、存摺、聯徵")
 
 
 # ---------- 送出與進度 ----------
@@ -330,7 +330,7 @@ def submit(confirm: bool = False) -> None:
     if cl["missing"]:
         raise ActionError("待補文件：" + "、".join(i["plain_name"] for i in cl["items"] if i["status"] == "missing"))
     if not s["consent"]:
-        raise ActionError("請先完成送件前體檢")
+        raise ActionError("請先完成初步徵信評估")
     from . import flow
     if flow.frontier() != "submit":
         raise ActionError(f"「{flow.TITLE[flow.frontier()]}」需重新確認")
