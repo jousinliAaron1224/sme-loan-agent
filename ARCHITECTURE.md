@@ -772,7 +772,6 @@ FastAPI  backend/app/main.py ─────────────────
 | 路徑 | 用途 | 重點 |
 |---|---|---|
 | `docs/integration/` | 對接文件 | |
-| `docs/integration/README_大模型串接_企業端.md` | 企業端需要連上大模型的功能（給串接 Bedrock 的組員）：只有對話框會呼叫模型、各模組的工具與提示 | |
 | `docs/integration/customer-contract.md` | 給組員的對接約定 | API 前綴 `/api/partner`、hash 路由、樣式限縮、走 LLM 閘道、不放金鑰、紅白外觀 |
 | `docs/integration/README_大模型串接_企業端.md` | 企業端需要連上大模型的功能說明（組員寫，給串接 Bedrock 的組員） | |
 
