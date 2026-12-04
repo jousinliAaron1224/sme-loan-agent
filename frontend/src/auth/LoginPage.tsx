@@ -205,6 +205,7 @@ export function LoginPage() {
             </div>
           </div>
           <p className="auth-note">忘記密碼請聯絡管理員，在「帳號管理」重設為預設密碼。</p>
+          <p className="auth-note"><a href="/">← 回官方網站</a></p>
         </div>
       </section>
     </div>

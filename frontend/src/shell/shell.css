@@ -177,22 +177,3 @@
 .home-search-t small { font-weight: 400; color: var(--muted); }
 .home-search-t code { margin-left: 8px; font-size: 0.75rem; color: var(--brand); }
 .home-search-s { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
-
-/* F-210 入口頁 */
-.entry { min-height: 100vh; display: flex; flex-direction: column; background: linear-gradient(160deg, var(--brand-dark) 0%, var(--brand) 55%, #e2484e 100%); color: #fff; }
-.entry-head { padding: 18px 32px; background: #fff; }
-.entry-main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 24px; text-align: center; }
-.entry-main h1 { font-size: clamp(1.6rem, 3.4vw, 2.4rem); margin: 0 0 10px; }
-.entry-sub { margin: 0 0 36px; opacity: .9; }
-.entry-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; width: min(860px, 100%); }
-.entry-door { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 28px 30px; border-radius: 20px; background: #fff; color: var(--ink); text-decoration: none; box-shadow: 0 10px 30px rgba(0,0,0,.18); transition: transform .15s; }
-.entry-door:hover { transform: translateY(-3px); }
-.entry-door-k { font-size: 1.6rem; font-weight: 700; color: var(--brand); }
-.entry-door-t { font-weight: 600; }
-.entry-door-d { color: var(--muted); font-size: .92rem; min-height: 2.6em; }
-.entry-door-go { margin-top: 10px; align-self: flex-start; padding: 8px 18px; border-radius: 999px; border: 1px solid var(--brand); color: var(--brand); font-weight: 600; }
-.entry-door-main .entry-door-go { background: var(--brand); color: #fff; }
-.entry-foot { text-align: center; padding: 14px; font-size: .85rem; opacity: .85; }
-.entry-card-wrap { flex: 1; display: flex; align-items: center; justify-content: center; }
-.entry-card { background: #fff; color: var(--ink); padding: 32px 40px; border-radius: 20px; text-align: center; }
-.entry-btn { display: inline-block; margin-top: 12px; padding: 8px 20px; border-radius: 999px; background: var(--brand); color: #fff; text-decoration: none; }

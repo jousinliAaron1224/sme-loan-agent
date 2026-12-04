@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import type { ModuleId } from "./auth/types";
 
-export type RouteName = "entry" | "customer" | "login" | "home" | "wealth" | "credit" | "compliance" | "marketing" | "research" | "service_qa" | "kb" | "account" | "admin_users" | "retail";
+export type RouteName = "login" | "home" | "wealth" | "credit" | "compliance" | "marketing" | "research" | "service_qa" | "kb" | "account" | "admin_users" | "retail";
 
 export interface Route {
   name: RouteName;
@@ -12,8 +12,6 @@ export interface Route {
 
 /** 路由 → 路徑與需要的模組（null＝登入就能進；login 不需要登入） */
 export const ROUTES: Record<RouteName, { path: string; module: ModuleId | null; label: string }> = {
-  entry: { path: "/", module: null, label: "入口" },          // F-210 入口頁（不用登入）
-  customer: { path: "/customer", module: null, label: "客戶端" }, // 客戶端（不用登入；子路徑 /customer/… 也算）
   login: { path: "/login", module: null, label: "登入" },
   home: { path: "/home", module: null, label: "首頁" },
   wealth: { path: "/wealth", module: "wealth", label: "財管建議書" },
@@ -33,9 +31,15 @@ export function parseHash(hash: string = window.location.hash): Route {
   const [path, query = ""] = raw.split("?");
   const params: Record<string, string> = {};
   new URLSearchParams(query).forEach((v, k) => (params[k] = v));
-  const name = path === "/customer" || path.startsWith("/customer/") ? "customer"
-    : (Object.keys(ROUTES) as RouteName[]).find((n) => ROUTES[n].path === path) ?? "home";
+  // F-210 入口頁停用（F-220）：#/ 或空 hash 落到 home（未登入 → 登入頁；已登入 → #/home）
+  const name = (Object.keys(ROUTES) as RouteName[]).find((n) => ROUTES[n].path === path) ?? "home";
   return { name, params, raw };
+}
+
+/** 舊的客戶端 #/customer（含子路徑）已停用：企業端搬到官網 /#/business（F-220、F-228） */
+export function isLegacyCustomer(raw: string): boolean {
+  const path = raw.split("?")[0];
+  return path === "/customer" || path.startsWith("/customer/");
 }
 
 export function href(name: RouteName, params: Record<string, string> = {}): string {

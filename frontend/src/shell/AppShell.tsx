@@ -46,7 +46,7 @@ export function AppShell({ route, fill, flash, onCloseFlash, children }: {
         </div>
       )}
       <main className="shell-main">{children}</main>
-      <footer className="shell-foot">示範系統・所有客戶、案件、文件皆為虛構</footer>
+      <footer className="shell-foot">示範系統・所有客戶、案件、文件皆為虛構・<a href="/">前往官方網站</a></footer>
     </div>
   );
 }

@@ -6,14 +6,12 @@ import { AdminUsersPage } from "./auth/AdminUsersPage";
 import { useAuth } from "./auth/AuthContext";
 import { LoginPage } from "./auth/LoginPage";
 import type { Me } from "./auth/types";
-import { href, navigate, ROUTES, useRoute, type Route, type RouteName } from "./router";
+import { href, isLegacyCustomer, navigate, ROUTES, useRoute, type Route, type RouteName } from "./router";
 import { AppShell } from "./shell/AppShell";
 import { CompliancePage } from "./compliance/CompliancePage";
 import { MarketingPage } from "./marketing/MarketingPage";
 import { ResearchPage } from "./research/ResearchPage";
 import { ServiceQaPage } from "./service_qa/ServiceQaPage";
-import { CustomerRoute } from "./shell/CustomerRoute";
-import { EntryPage } from "./shell/EntryPage";
 import { HomePage } from "./shell/HomePage";
 import { KbPage } from "./shell/KbPage";
 import { needRoleText } from "./shell/nav";
@@ -41,25 +39,27 @@ export default function App() {
   const { me, loading } = useAuth();
   const route = useRoute();
 
+  const legacyCustomer = isLegacyCustomer(route.raw);
+
   useEffect(() => {
-    if (loading) return;
-    if (route.name === "customer") return; // 客戶端不用行員登入
-    if (route.name === "entry") {
-      if (me) window.location.replace(href("home")); // 已登入的行員打開網站仍到首頁
-      return;
-    }
+    // #/customer 已停用：企業端在官網（F-220、F-228）
+    if (legacyCustomer) window.location.replace("/#/business");
+  }, [legacyCustomer]);
+
+  useEffect(() => {
+    if (loading || legacyCustomer) return;
     if (!me) {
-      // 沒登入打任何路由 → 登入頁，登入後回到原本要去的頁
-      if (route.name !== "login") window.location.replace(href("login", route.raw === ROUTES.home.path ? {} : { next: route.raw }));
+      // 沒登入打任何路由 → 登入頁，登入後回到原本要去的頁（#/ 或空 hash 不帶 next；F-210 入口頁已停用）
+      const plain = route.raw === "/" || route.raw === ROUTES.home.path;
+      if (route.name !== "login") window.location.replace(href("login", plain ? {} : { next: route.raw }));
       return;
     }
     // 已登入還在登入頁 → ?next= 指的頁或首頁
     if (route.name === "login") window.location.replace(`#${safeNext(route.params.next)}`);
-  }, [me, loading, route]);
+  }, [me, loading, route, legacyCustomer]);
 
-  if (route.name === "customer") return <CustomerRoute />; // F-213：客戶端（組員程式，partner/）
+  if (legacyCustomer) return <div className="shell-loading">前往官方網站…</div>;
   if (loading) return <div className="shell-loading">載入中…</div>;
-  if (route.name === "entry" && !me) return <EntryPage />; // F-210 入口頁
   if (!me) return <LoginPage />;
   // 換人登入 → 整個工作區重建（工作台的對話、session 不帶到下一個人）
   return <Workspace key={me.user_id} me={me} route={route} />;
