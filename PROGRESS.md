@@ -52,6 +52,7 @@
 - 組員的 README、CLAUDE.md、PROGRESS 整份放 `docs/enterprise/`；CLAUDE.md 的企業端規則併進本 repo CLAUDE.md 最後一節；他的 docs、`reference/`、`scripts/make_source_docs.py` 保留原位（腳本的資料路徑改成 `data/partner/`）。
 - `.gitignore`、`.dockerignore`、`.env.example` 取聯集（加 `BANK_MODE`、`BANK_TOKEN`、`reference`、`data/partner/runtime`）。
 - compose 專案名、port 3300、子網域不改（組員原本是 `ai-banking-partner`／3400，不用）。
+- `reference/old-backend/`、`reference/old-frontend-styles.css` 是組員從本專案複製的舊版片段（原版就在同一個 repo），裡面的舊模型 provider 會觸發 T-HN-002／030；Brian 同意刪掉複本，只留 `reference/README.md` 對照表。
 
 ### 企業端（組員）的紀錄
 

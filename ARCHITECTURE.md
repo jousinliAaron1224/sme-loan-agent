@@ -681,11 +681,6 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plans/` | 企業端的實作計畫（組員） |  |
 | `docs/reference/` | 組員參考用的舊專案文件 |  |
 | `reference/` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
 | `docs/changes/.gitkeep` | 空資料夾標記 |  |
 | `docs/changes/README變更_20261204_搬到團隊新repo.md` | 第十二份變更：搬到團隊新 repo | 合併進團隊 repo 的操作指示；判斷見 PROGRESS |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
@@ -706,37 +701,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/指引_20261204_個人理財模組.md` | 企業端規格（組員） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
 | `docs/指引_20261204_銀行內部文件格式.md` | 企業端規格（組員） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
 | `docs/整合介面_銀行端.md` | 企業端規格（組員） | `指引_20261204_AI金融夥伴.md` 是企業端主規格 |
-| `reference/README.md` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/config.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/compliance.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/crossval.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/documents.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/financials.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/masking.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/need.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/report.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/credit/scoring.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/__init__.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/chunker.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/citations.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/golden.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/index.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/loader.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/rrf.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/search.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/text.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/kb/vectors.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/__init__.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/gateway.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/__init__.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/anthropic_provider.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/bedrock_provider.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/mock_credit.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/mock_provider.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/providers/mock_wealth.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/llm/types.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-backend/loop.py` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
-| `reference/old-frontend-styles.css` | 組員帶來的舊專案程式片段（只供參考，不 import，組員 CLAUDE.md 第 7 條） |  |
+| `reference/README.md` | 組員的參考片段說明 | 12/4 合併後刪掉複本（原版在 `backend/app/`），只留這份對照表 |  |
 | `scripts/.gitkeep` | 空資料夾標記 |  |
 | `scripts/make_source_docs.py` | 產生企業端憑證圖（組員，F-40） | Pillow；資料路徑改成 `data/partner/`；輸出 `data/partner/demo/sources/` |
 

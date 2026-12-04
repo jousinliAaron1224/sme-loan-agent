@@ -1,3 +1,5 @@
+> **12/4 合併進主 repo 後**：`old-backend/` 與 `old-frontend-styles.css` 是從「金融 AI 工作台」複製來的舊版片段，原版就在同一個 repo（`backend/app/llm/`、`backend/app/kb/`、`backend/app/credit/`、`backend/app/agent/loop.py`、`frontend/src/styles.css`），已刪除這份複本，要參考直接看原版。下表保留作為對照。
+
 # reference：舊專案程式片段（只供參考）
 
 從舊專案「金融 AI 工作台」複製來的程式，邏輯已驗證過，可以抄來改寫。**不要直接 import**：它們依賴舊專案的 `app.credit.store`、`app.config` 等模組。
