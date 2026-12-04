@@ -128,30 +128,55 @@ def compliance_answer(text: str, ctx: dict) -> str:
 
 # ── 投研報告（F-294）──
 ASK["research"] = {
-    "highlights": ("本月要重點談哪些？", []),
-    "views": ("請逐類選擇觀點。", []),
-    "draft": ("草稿是否進入審稿？", ["進入審稿"]),
-    "review": ("請逐則處理審稿意見。", []),
-    "client": ("", []),
-    "publish": ("是否送研究主管發布？", ["送出"]),
+    "highlights": ("本月有 {moves} 則顯著變動，要重點談哪些？", []),
+    "views": ("請逐類選擇本月觀點，這是研究員的判斷。", []),
+    "draft": ("草稿已完成 {sections} 段，是否進入審稿？", ["進入審稿", "先修改段落"]),
+    "review": ("審稿員提出 {questions} 則意見，請逐則處理。", []),
+    "client": ("客戶版已產生並送法遵檢核。", []),
+    "publish": ("是否送研究主管發布？", ["送出", "再檢查一次"]),
 }
-RECAP["research"] = {}
+RECAP["research"] = {
+    "highlights": "已選 {picked} 則重點。",
+    "views": "觀點已記錄，開始起草。",
+    "draft": "草稿進入審稿。",
+    "review": "{handled} 則審稿意見已處理。",
+    "client": "客戶版與法遵已確認。",
+}
 
 
 def research_answer(text: str, ctx: dict) -> str:
-    return ""
+    t = text or ""
+    if "觀點" in t:
+        return "觀點由研究員逐類決定；變更觀點需附理由與至少 2 個資料依據。"
+    if "法遵" in t or "客戶版" in t:
+        return "客戶版會拿掉理專面談重點，送法遵核決後才能發布。"
+    if "審稿" in t:
+        return "審稿員只提問不改稿；高嚴重度意見處理完才能發布。"
+    return "已收到問題，請參考目前步驟的內容。"
 
 
 # ── 客服品質（F-295）──
 ASK["service_qa"] = {
-    "batch": ("", []),
-    "pending": ("從哪一通開始？", []),
-    "handle": ("請逐項處理。", []),
-    "coaching": ("是否送出輔導？", ["送出"]),
-    "daily": ("", []),
+    "batch": ("今日 {total} 通通話待品檢，按下一步開始逐通評分與 AI 判讀。", []),
+    "pending": ("{pending} 通需處理、{normal} 通正常。從哪一通開始？", []),
+    "handle": ("請逐通選擇處理方式。", []),
+    "coaching": ("{coach} 張輔導卡已備妥，是否送出輔導？", ["送出", "先修改再送出"]),
+    "daily": ("今日摘要如下，確認後完成今日品檢。", []),
 }
-RECAP["service_qa"] = {}
+RECAP["service_qa"] = {
+    "batch": "{scored} 通品檢完成，平均 {avg} 分。",
+    "pending": "已排定處理順序。",
+    "handle": "處理完成：{coach} 通送輔導、{escalate} 件轉法遵。",
+    "coaching": "輔導卡 {sent} 張已送出。",
+}
 
 
 def service_qa_answer(text: str, ctx: dict) -> str:
-    return ""
+    t = text or ""
+    if "分數" in t or "評分" in t:
+        return "分數由程式依評分表權重加總，AI 判讀只補充發現，不改分數。"
+    if "法遵" in t or "推銷" in t:
+        return "有不當推銷或禁用語的通話可轉法遵，送出的逐字稿節錄已遮罩。"
+    if "回電" in t:
+        return f"客訴風險高的通話列入需回電清單，目前 {ctx.get('callbacks', 0)} 位。"
+    return "已收到問題，請參考目前步驟的內容。"
