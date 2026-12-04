@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { AgentEvent } from "../types";
 
-// 右側「Agent 步驟面板」（F-05）：把每一輪的事件逐步畫出來，讓評審看出 Agent 在辦事
+// 右側「AI 做了什麼」（原 F-05 Agent 步驟面板；F-280 起只顯示中文名稱與結果句）
 
 export const TOOL_LABELS: Record<string, string> = {
   get_account_balance: "查帳戶餘額",
@@ -42,50 +42,9 @@ export const TOOL_LABELS: Record<string, string> = {
   update_credit_case: "記下 RM 改的條件",
 };
 
-// F-35 服務標籤：每個工具用到哪些服務（模型類的看 LLM provider，AWS 類的看 cloud 模式）
-const TOOL_SERVICES: Record<string, string[]> = {
-  search_bank_docs: ["資料檢索"],
-  check_compliance: ["規則檢查", "Guardrails"],
-  write_section: ["規則檢查"],
-  transcribe_meeting: ["Transcribe", "Guardrails"],
-  summarize_meeting: ["Bedrock · Claude", "Comprehend"],
-  extract_document: ["Bedrock · 看圖", "Guardrails"],
-  check_credit_compliance: ["規則檢查", "Guardrails"],
-  request_ai_review: ["Bedrock · Claude"],
-};
-const AWS_SERVICES = new Set(["Transcribe", "Guardrails", "Comprehend", "S3"]);
-const MODEL_SERVICES = new Set(["Bedrock · Claude", "Bedrock · 看圖"]);
-
 export interface Demo {
   llm: string;      // bedrock／anthropic／mock
   cloud: string;    // aws／mock
-}
-
-function ServiceTags({ tool, demo, result }: { tool: string; demo: Demo; result?: Record<string, unknown> | null }) {
-  const services = TOOL_SERVICES[tool];
-  if (!services) return null;
-  return (
-    <span className="svc-tags">
-      {services.map((s) => {
-        let label = s;
-        let isDemo = false;
-        if (MODEL_SERVICES.has(s)) {
-          if (demo.llm === "anthropic") label = s === "Bedrock · 看圖" ? "Claude 看圖" : "Claude（Anthropic API）";
-          isDemo = demo.llm === "mock";
-        } else if (AWS_SERVICES.has(s)) {
-          const mode = (result?.mode as string | undefined) ?? demo.cloud;
-          isDemo = mode !== "aws";
-        }
-        const fallback = typeof result?.fallback === "string";
-        return (
-          <span key={s} className={`svc-tag${fallback && AWS_SERVICES.has(s) ? " svc-fallback" : ""}`}>
-            {label}
-            {isDemo ? "・示範" : ""}
-          </span>
-        );
-      })}
-    </span>
-  );
 }
 
 export interface Turn {
@@ -94,32 +53,17 @@ export interface Turn {
   events: AgentEvent[];
 }
 
-function Step({ event, results, demo }: { event: AgentEvent; results: Map<string, Extract<AgentEvent, { type: "tool_result" }>>; demo: Demo }) {
+// F-280（鐵律 35）：模組頁不顯示工具英文名、參數 JSON、模型名稱、思考文字；只列中文名稱＋結果句。
+function Step({ event, results }: { event: AgentEvent; results: Map<string, Extract<AgentEvent, { type: "tool_result" }>> }) {
   switch (event.type) {
-    case "turn_start":
-      return <div className="step step-meta">模型：{event.provider} / {event.model}</div>;
-    case "thought":
-      return (
-        <div className="step step-thought">
-          <span className="badge">想做什麼</span>
-          <p>{event.text}</p>
-        </div>
-      );
     case "tool_call": {
       const result = results.get(event.call_id);
       return (
         <div className={`step step-tool ${result ? (result.ok ? "ok" : "fail") : "running"}`}>
-          <span className="badge">呼叫工具</span>
-          <strong>{TOOL_LABELS[event.tool] ?? event.tool}</strong> <code>{event.tool}</code>
-          <ServiceTags tool={event.tool} demo={demo} result={(result?.result as Record<string, unknown> | undefined) ?? null} />
+          <strong>{TOOL_LABELS[event.tool] ?? "處理中"}</strong>
           {event.requires_confirmation && <span className="badge badge-warn">需確認</span>}
-          {event.tool === "search_bank_docs" ? (
-            <div className="step-query">查詢：「{String(event.input.query ?? "")}」</div>
-          ) : (
-            <pre>{JSON.stringify(event.input, null, 1)}</pre>
-          )}
           <div className="step-result">
-            {result ? `→ ${result.summary}` : event.requires_confirmation ? "→ 等待使用者確認…" : "→ 執行中…"}
+            {result ? result.summary : event.requires_confirmation ? "等待確認" : "執行中"}
           </div>
         </div>
       );
@@ -128,13 +72,7 @@ function Step({ event, results, demo }: { event: AgentEvent; results: Map<string
       return (
         <div className="step step-confirm">
           <span className="badge badge-warn">等待確認</span>
-          <p>{event.card.title}：已暫停，使用者按「確認」才會執行</p>
-        </div>
-      );
-    case "message":
-      return (
-        <div className="step step-message">
-          <span className="badge">回覆使用者</span>
+          <p>{event.card.title}：按「確認」後才會執行</p>
         </div>
       );
     case "error":
@@ -149,15 +87,16 @@ function Step({ event, results, demo }: { event: AgentEvent; results: Map<string
   }
 }
 
-export function StepsPanel({ turns, demo = { llm: "mock", cloud: "mock" } }: { turns: Turn[]; demo?: Demo }) {
+/** demo 參數保留給既有呼叫端，畫面不再顯示服務與模型（F-280） */
+export function StepsPanel({ turns }: { turns: Turn[]; demo?: Demo }) {
   const bottom = useRef<HTMLDivElement>(null);
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [turns]);
   return (
     <aside className="steps">
-      <h2>Agent 步驟</h2>
-      {turns.length === 0 && <p className="muted">送出問題後，這裡會即時顯示 Agent 每一步：想做什麼、呼叫哪個工具、參數與結果。</p>}
+      <h2>AI 做了什麼</h2>
+      {turns.length === 0 && <p className="muted">尚無紀錄</p>}
       {turns.map((turn) => {
         const results = new Map<string, Extract<AgentEvent, { type: "tool_result" }>>();
         turn.events.forEach((e) => e.type === "tool_result" && results.set(e.call_id, e));
@@ -165,7 +104,7 @@ export function StepsPanel({ turns, demo = { llm: "mock", cloud: "mock" } }: { t
           <section key={turn.id} className="turn">
             <div className="turn-q">「{turn.question}」</div>
             {turn.events.map((e, i) => (
-              <Step key={i} event={e} results={results} demo={demo} />
+              <Step key={i} event={e} results={results} />
             ))}
           </section>
         );

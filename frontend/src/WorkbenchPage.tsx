@@ -1,10 +1,9 @@
 // 模組頁的工作台（F-90）：原本 App.tsx 的工作台整段搬過來。流程由導覽決定（workflowId）、視角由登入決定（role）。
-// 客戶清單、對話、右側分頁、確認卡、AWS 狀態列、主管覆核、審查部畫面全部照舊。
+// 客戶清單、對話、右側分頁、確認卡、主管覆核、審查部畫面照舊；服務狀態列、LLM、重置、檢視身分移到管理員選單（F-280、F-281）。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, streamEvents } from "./api";
 import { ChatPanel } from "./components/ChatPanel";
 import { CitationDrawer } from "./components/CitationDrawer";
-import { CloudStatusBar } from "./components/CloudStatusBar";
 import { CompliancePanel } from "./components/CompliancePanel";
 import { CreditCaseList } from "./components/CreditCaseList";
 import { CreditDeptPanel } from "./components/CreditDeptPanel";
@@ -286,10 +285,7 @@ export default function WorkbenchPage({ workflowId, role, onRoleChange, initialC
         role={role}
         onRole={onRoleChange}
       />
-      {ws && (
-        <CloudStatusBar status={cloud} health={health} busy={busy}
-          onRefresh={() => api.cloudRefresh().then(setCloud).catch(() => undefined)} />
-      )}
+      {/* F-280：服務狀態列移到管理員選單「系統狀態」（F-281） */}
       <nav className="tabs">
         <button className={tab === "chat" ? "active" : ""} onClick={() => setTab("chat")}>
           {ws ? "工作台" : "對話"}

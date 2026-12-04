@@ -21,6 +21,7 @@ from .api_research import router as research_router
 from .api_marketing import router as marketing_router
 from .partner.api import router as partner_router
 from .api_credit import router as credit_router
+from .guided.api import router as guided_router
 from .auth.deps import ensure_workflow, request_actor, require_login, require_roles
 from .auth.roles import WEALTH_REVIEW_ROLES
 from .bank.store import BankError, BankStore
@@ -50,6 +51,7 @@ app.include_router(compliance_router)  # 流程 C 法遵檢核 API（F-100～F-1
 app.include_router(service_qa_router)  # 流程 F 客服品質 API（F-190～F-198）
 app.include_router(research_router)  # 流程 E 投研報告 API（F-160～F-174）
 app.include_router(marketing_router)  # 流程 D 行銷企劃 API（F-130～F-143）
+app.include_router(guided_router)  # 後台引導式工作頁共用 API（F-284，/api/{module}/guided/*）
 app.include_router(partner_router)  # 客戶端（組員程式照抄，/api/partner/*，不用行員登入；README 第 19 節）
 
 
