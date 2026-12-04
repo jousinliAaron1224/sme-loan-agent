@@ -107,12 +107,14 @@
   background: linear-gradient(135deg, var(--brand-dark) 0%, var(--brand) 100%);
   color: #fff; display: flex; align-items: center; justify-content: center; padding: 48px;
 }
-.auth-login-brand-in { width: min(440px, 100%); display: flex; flex-direction: column; gap: 40px; }
-.auth-login-logo { display: flex; align-items: center; gap: 16px; }
-.auth-login-logo b { display: block; font-size: 30px; font-weight: 700; letter-spacing: .02em; }
-.auth-login-logo span { display: block; font-size: 12px; letter-spacing: 2px; opacity: .85; margin-top: 4px; }
-.auth-login-motto { margin: 0; font-size: 22px; line-height: 1.8; font-weight: 500; }
-.auth-login-foot p { margin: 0; font-size: 14px; line-height: 1.8; opacity: .85; }
+.auth-login-brand-in { width: min(560px, 100%); display: flex; flex-direction: column; gap: 40px; }
+/* F-240：「華南銀行 行員專用」純文字（不用華南 logo），字放大（README 21.1 工程預設） */
+.auth-login-bank { font-size: 22px; font-weight: 600; letter-spacing: .04em; margin-bottom: -16px; }
+.auth-login-logo { display: flex; align-items: center; gap: 20px; }
+.auth-login-logo b { display: block; font-size: 52px; font-weight: 700; letter-spacing: .02em; line-height: 1.15; white-space: nowrap; }
+.auth-login-logo span { display: block; font-size: 18px; letter-spacing: 2px; opacity: .85; margin-top: 6px; white-space: nowrap; }
+.auth-login-logo .auth-logo { flex: none; }
+.auth-login-motto { margin: 0; font-size: 32px; line-height: 1.7; font-weight: 500; }
 .auth-login-side { display: flex; align-items: center; justify-content: center; padding: 48px 24px; }
 .auth-login-card {
   width: min(420px, 100%); background: #fff; border-radius: 16px; box-shadow: var(--card-shadow);
@@ -125,21 +127,30 @@
 .auth-demo-list { display: flex; flex-wrap: wrap; gap: 8px; }
 .auth-login-card .auth-note { margin-top: 14px; }
 
+/* 1280px 筆電：左半約 640px，產品名 52px 放得下；再窄一點先縮小 */
+@media (max-width: 1200px) {
+  .auth-login-brand { padding: 40px 32px; }
+  .auth-login-logo b { font-size: 42px; }
+  .auth-login-logo span { font-size: 15px; }
+  .auth-login-logo .auth-logo { width: 72px; height: 72px; }
+  .auth-login-motto { font-size: 26px; }
+}
 @media (max-width: 900px) {
   .auth-login { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
-  .auth-login-brand { padding: 14px 20px; justify-content: flex-start; }
-  .auth-login-brand-in { width: 100%; flex-direction: row; align-items: center; justify-content: space-between; gap: 16px; }
-  .auth-login-logo { gap: 10px; }
-  .auth-login-logo .auth-logo { width: 36px; height: 36px; }
-  .auth-login-logo b { font-size: 18px; }
-  .auth-login-logo span { font-size: 10px; letter-spacing: 1px; }
-  .auth-login-motto { display: none; }
-  .auth-login-foot { text-align: right; }
-  .auth-login-foot p { font-size: 12px; line-height: 1.5; }
+  .auth-login-brand { padding: 20px; justify-content: flex-start; }
+  .auth-login-brand-in { width: 100%; gap: 14px; }
+  .auth-login-bank { font-size: 16px; margin-bottom: 0; }
+  .auth-login-logo { gap: 12px; }
+  .auth-login-logo .auth-logo { width: 52px; height: 52px; }
+  .auth-login-logo b { font-size: 32px; white-space: normal; }
+  .auth-login-logo span { font-size: 12px; letter-spacing: 1px; white-space: normal; }
+  .auth-login-motto { font-size: 18px; line-height: 1.6; }
   .auth-login-side { align-items: flex-start; padding: 24px 16px; }
 }
 @media (max-width: 520px) {
-  .auth-login-foot { display: none; }
+  .auth-login-logo b { font-size: 26px; }
+  .auth-login-logo .auth-logo { width: 44px; height: 44px; }
+  .auth-login-motto { font-size: 16px; }
   .auth-login-card { padding: 24px 20px; }
 }
 

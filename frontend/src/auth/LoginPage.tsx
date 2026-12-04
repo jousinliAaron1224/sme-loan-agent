@@ -1,4 +1,4 @@
-// F-86 登入頁（README 14.4）。介面約定：沒有 props；登入成功後導到 ?next= 指的頁（或被踢回登入前的那頁），否則 #/home。
+// F-86 登入頁（README 14.4；F-240 精簡＋標明華南銀行，README 21.1）。介面約定：沒有 props；登入成功後導到 ?next= 指的頁（或被踢回登入前的那頁），否則 #/home。
 // 行為照法巴版 auth.js 的 renderLogin 逐行改寫：記住上次的 Email、顯示／隱藏密碼、錯誤訊息在按鈕上方、
 // 被鎖定時倒數（存在 localStorage，重新整理也接著倒數）、錯誤後選取密碼欄。本機模式、語言切換不搬。
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -115,8 +115,10 @@ export function LoginPage() {
     <div className="auth-login">
       <section className="auth-login-brand">
         <div className="auth-login-brand-in">
+          {/* F-240：純文字標明給華南銀行用，不放華南 logo／字標 */}
+          <div className="auth-login-bank">華南銀行 行員專用</div>
           <div className="auth-login-logo">
-            <Logo size={56} variant="inverse" />
+            <Logo size={88} variant="inverse" />
             <div>
               <b>金融 AI 工作台</b>
               <span>AI WORKBENCH FOR BANKING</span>
@@ -127,10 +129,6 @@ export function LoginPage() {
             <br />
             合規由規則查、決定由人做。
           </p>
-          <div className="auth-login-foot">
-            <p>銀行內部系統・僅限授權行員使用</p>
-            <p>示範系統，所有資料皆為虛構</p>
-          </div>
         </div>
       </section>
 
@@ -195,7 +193,6 @@ export function LoginPage() {
           </form>
 
           <div className="auth-demo">
-            <span className="auth-demo-label">示範帳號：</span>
             <div className="auth-demo-list">
               {DEMO_ACCOUNTS.map((d) => (
                 <button key={d.email} type="button" className="auth-chip" title={d.email} onClick={() => pickDemo(d.email)}>
@@ -204,7 +201,6 @@ export function LoginPage() {
               ))}
             </div>
           </div>
-          <p className="auth-note">忘記密碼請聯絡管理員，在「帳號管理」重設為預設密碼。</p>
           <p className="auth-note"><a href="/">← 回官方網站</a></p>
         </div>
       </section>

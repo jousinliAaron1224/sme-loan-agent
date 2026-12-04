@@ -1,4 +1,5 @@
-// F-81 網站外框：白色導覽列（logo、首頁／財管建議書／授信報告／知識庫／帳號管理〔管理員〕、使用者按鈕）＋頁尾
+// F-81 網站外框：白色導覽列（logo、首頁／財管建議書／授信報告／知識庫／帳號管理〔管理員〕、使用者按鈕）。
+// F-242：頁尾拿掉（「前往官方網站」移到使用者選單），底部留白改由 .shell-main 的 padding-bottom 留
 import type { ReactNode } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { LogoLockup } from "../auth/Logo";
@@ -46,7 +47,6 @@ export function AppShell({ route, fill, flash, onCloseFlash, children }: {
         </div>
       )}
       <main className="shell-main">{children}</main>
-      <footer className="shell-foot">示範系統・所有客戶、案件、文件皆為虛構・<a href="/">前往官方網站</a></footer>
     </div>
   );
 }

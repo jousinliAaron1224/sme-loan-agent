@@ -33,8 +33,9 @@
 }
 .shell-flash button { border: 0; background: none; color: var(--warn); font-size: 1rem; }
 
-.shell-foot { flex: none; text-align: center; color: var(--muted); font-size: 13px; padding: 20px 16px; border-top: 1px solid var(--line); background: var(--panel); }
-.shell-fill .shell-foot { padding: 3px 16px; font-size: 11px; }
+/* F-242：頁尾拿掉，頁面最下方留 32px（工程預設）；一個畫面高的工作台頁留小一點，避免內容貼到視窗底邊 */
+.shell-main { padding-bottom: 32px; }
+.shell-fill .shell-main { padding-bottom: 8px; }
 
 /* ---------- 模組頁副標列（原本的 CustomerBar） ---------- */
 .shell-workbench.app { height: auto; flex: 1; min-height: 0; }
@@ -45,13 +46,45 @@
 .shell-kb { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .shell-kb .shell-back { margin-left: auto; }
 
+/* ---------- 知識庫助理（F-245，README 21.4）：左對話約 45%、右文件約 55% ---------- */
+.kba-actions { margin-left: auto; display: flex; gap: 8px; }
+.kba { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 45fr) minmax(0, 55fr); }
+.kba-chat { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); background: var(--bg); }
+.kba-turn { display: flex; flex-direction: column; gap: 8px; }
+.kba-trace { align-self: flex-start; font-size: 0.85rem; color: var(--muted); }
+.kba-trace summary { cursor: pointer; }
+.kba-trace ul { margin: 4px 0 0; padding-left: 1.4em; line-height: 1.9; }
+.kba-hello { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px 24px; }
+.kba-hello h2 { margin: 0; font-size: 28px; font-weight: 700; color: var(--ink); }
+.kba-ask { display: flex; gap: 8px; width: min(560px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 18px; box-shadow: var(--card-shadow); }
+.kba-ask input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 1rem; outline: none; padding: 8px 0; }
+.kba-ask button { border: 0; background: var(--brand); color: #fff; border-radius: 999px; padding: 8px 22px; }
+.kba-ask button:hover:not(:disabled) { background: var(--brand-dark); }
+.kba-samples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(560px, 100%); }
+.kba-samples button { border: 1px solid var(--brand); background: #fff; color: var(--brand); border-radius: 999px; padding: 5px 14px; font-size: 0.9rem; }
+.kba-samples button:hover:not(:disabled) { background: var(--brand-tint); }
+.kba-doc { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.kba-doc .kb-doc { flex: 1; min-height: 0; }
+.kba-doc .kb-doc h2 { margin: 0 0 6px; font-size: 1.15rem; }
+.kba-others { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px 24px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.kba-empty { flex: 1; display: grid; place-items: center; background: #f7f8f9; color: #c9cfd4; }
+.kba-empty svg { width: 96px; height: 96px; }
+@media (max-width: 900px) {
+  /* 手機：對話在上、文件在下，整頁一起捲；點引用膠囊捲到文件區 */
+  .kba { display: block; overflow-y: auto; }
+  .kba-chat { height: 75vh; border-right: 0; border-bottom: 1px solid var(--line); }
+  .kba-doc { min-height: 60vh; }
+  .kba-doc .kb-doc { padding: 16px; overflow: visible; }
+  .kba-hello h2 { font-size: 22px; }
+}
+
 @media (max-width: 900px) {
   .shell-nav { gap: 12px; padding: 0 12px; }
   .shell-brand-text small { display: none; }
   .shell-brand-text b { font-size: 16px; }
   .shell-links a { padding: 0 8px; font-size: 14px; }
 }
-@media print { .shell-nav, .shell-foot, .shell-flash { display: none !important; } .shell.shell-fill { height: auto; overflow: visible; } }
+@media print { .shell-nav, .shell-flash { display: none !important; } .shell.shell-fill { height: auto; overflow: visible; } .shell-main { padding-bottom: 0; } }
 
 /* ---------- 首頁：滿版輪播海報（照法巴 js/home.js 的版面，顏色換紅） ---------- */
 .home { display: flex; flex-direction: column; padding-bottom: 48px; }

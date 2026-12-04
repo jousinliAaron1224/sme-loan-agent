@@ -90,6 +90,12 @@ export function UserMenu() {
             </div>
           )}
           <div className="um-menu">
+            {/* F-242：原本頁尾的「前往官方網站」移到這裡 */}
+            <a role="menuitem" href="/" onClick={close}>
+              前往官方網站
+            </a>
+          </div>
+          <div className="um-menu">
             <button
               type="button"
               role="menuitem"

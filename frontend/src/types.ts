@@ -290,6 +290,7 @@ export type AgentEvent =
   | { type: "proposal_updated"; proposal_id: string; changed: string[]; proposal: Proposal }
   | { type: "compliance_result"; proposal_id: string; result: ComplianceResult }
   | { type: "review_questions"; proposal_id: string; questions: ReviewQuestion[] }
+  | { type: "doc_opened"; doc_id: string; section_id?: string | null } // F-244：open_bank_doc 打開文件，知識庫頁右邊跟著換
   | { type: "error"; message: string }
   | { type: "done"; status: "completed" | "awaiting_confirmation" | "error" };
 
