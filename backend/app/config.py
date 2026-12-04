@@ -25,10 +25,14 @@ class Settings:
     data_dir: Path
     kb_dir: Path
     kb_cache_dir: Path
-    static_dir: Path
+    static_dir: Path          # 停用（F-226 起改用 staff_static_dir；保留欄位，值與 staff_static_dir 相同）
+    staff_static_dir: Path    # 後台（frontend/）build 位置，掛在 /staff（F-226）
+    web_static_dir: Path      # 官網（web/）build 位置，掛在 /（F-226）
 
 
 def load_settings() -> Settings:
+    # STAFF_STATIC_DIR 沒填時沿用舊的 STATIC_DIR（別名），都沒填 = frontend/dist
+    staff = Path(_env("STAFF_STATIC_DIR", _env("STATIC_DIR", str(REPO_ROOT / "frontend" / "dist"))))
     return Settings(
         llm_provider=_env("LLM_PROVIDER", "mock").lower(),
         anthropic_model=_env("ANTHROPIC_MODEL", "claude-opus-5-5"),
@@ -39,5 +43,7 @@ def load_settings() -> Settings:
         data_dir=Path(_env("DATA_DIR", str(REPO_ROOT / "data" / "seed"))),
         kb_dir=Path(_env("KB_DIR", str(REPO_ROOT / "data" / "kb"))),
         kb_cache_dir=Path(_env("KB_CACHE_DIR", str(REPO_ROOT / "data" / "kb_cache"))),
-        static_dir=Path(_env("STATIC_DIR", str(REPO_ROOT / "frontend" / "dist"))),
+        static_dir=staff,
+        staff_static_dir=staff,
+        web_static_dir=Path(_env("WEB_STATIC_DIR", str(REPO_ROOT / "web" / "dist"))),
     )

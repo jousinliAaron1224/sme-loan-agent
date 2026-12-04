@@ -1,7 +1,7 @@
 """驗證依賴（鐵律 17：登入後才能用，權限在後端檢查）。
 
-- `require_login`：掛在 `FastAPI(dependencies=[...])`，所有路由統一檢查一次。除了 `GET /api/health`、
-  `POST /api/auth/login`，所有 `/api/*` 都要 `Authorization: Bearer <token>`；沒帶、竄改、過期、帳號不存在 → 401。
+- `require_login`：掛在 `FastAPI(dependencies=[...])`，所有路由統一檢查一次。除了公開 API 白名單（`is_public`，
+  鐵律 30／F-229），所有 `/api/*` 都要 `Authorization: Bearer <token>`；沒帶、竄改、過期、帳號不存在 → 401。
   通過後把使用者（dict，不含 pw、含 logins）放在 `request.state.user`（其他 router 讀這個，是約定）。
   例外：`GET /api/uploads/{file_id}` 另外接受 `?access_token=`（`<audio>` 不能帶標頭；計畫第 1 節）。
 - `require_roles(*roles)`：角色限定的 API（覆核、審查部決定）。
@@ -16,8 +16,22 @@ from . import store, tokens
 from .roles import MODULE_WORKFLOW, ROLE_MODULES, role_name, workflows_for
 
 PUBLIC_ROUTES = {("GET", "/api/health"), ("POST", "/api/auth/login")}
-# 客戶端（組員的 AI 金融夥伴，README 第 19 節）不需要行員登入：鐵律 17 的例外（鐵律 29）
-PUBLIC_PREFIXES = ("/api/partner/",)
+# 公開 API 白名單（鐵律 30、F-229）：結尾是 / 的是前綴（/api/partner/ 企業端、/api/public/ 個人端）；
+# 沒有結尾 / 的只允許完全相同的路徑＋PUBLIC_ROUTES 裡的方法（擋掉 /api/healthX、GET /api/auth/login 這類）
+PUBLIC_PREFIXES = ("/api/health", "/api/auth/login", "/api/partner/", "/api/public/")
+
+
+def is_public(method: str, path: str) -> bool:
+    """這個 (方法, 路由路徑) 不用行員登入？非 /api/* 一律不歸這裡管（回 False）。"""
+    method = "GET" if method == "HEAD" else method
+    for p in PUBLIC_PREFIXES:
+        if p.endswith("/"):
+            if path.startswith(p):
+                return True
+        elif path == p:
+            return (method, path) in PUBLIC_ROUTES
+    return False
+
 QUERY_TOKEN_ROUTES = {("GET", "/api/uploads/{file_id}")}
 
 
@@ -63,7 +77,7 @@ def user_from_token(token: str) -> dict | None:
 
 def require_login(request: Request) -> dict | None:
     key = _route_key(request)
-    if not key[1].startswith("/api/") or key in PUBLIC_ROUTES or key[1].startswith(PUBLIC_PREFIXES):
+    if not key[1].startswith("/api/") or is_public(*key):
         return None
     user = user_from_token(_token(request, key in QUERY_TOKEN_ROUTES))
     if user is None:

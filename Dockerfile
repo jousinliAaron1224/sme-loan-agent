@@ -1,10 +1,20 @@
-# 多階段 build：先用 node 把前端打包，再放進 Python 映像檔，由 FastAPI 一起提供（只開一個 port）
+# 多階段 build：先用 node 把兩個前端打包（後台 frontend/、官網 web/；F-227），再放進 Python 映像檔，
+# 由 FastAPI 一起提供（只開一個 port；/staff 後台、/ 官網，F-226）
 
-FROM node:22-alpine AS frontend
+# 後台（原本的 frontend 階段改名）
+FROM node:22-alpine AS staff_web
 WORKDIR /build
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
+RUN npm run build
+
+# 官網
+FROM node:22-alpine AS public_web
+WORKDIR /build
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
 RUN npm run build
 
 FROM python:3.12-slim AS app
@@ -26,7 +36,8 @@ COPY data/partner data/partner
 COPY data/auth data/auth
 # 帳號檔、帳號稽核、自動產生的 token 密鑰寫在 data/runtime/（不進 git；容器以 root 執行，可寫）
 RUN mkdir -p data/runtime
-COPY --from=frontend /build/dist frontend/dist
+COPY --from=staff_web /build/dist frontend/dist
+COPY --from=public_web /build/dist web/dist
 WORKDIR /srv/backend
 EXPOSE 3300
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
