@@ -101,6 +101,7 @@ TOOLS: dict[str, tuple[str, str]] = {
     "request_ai_review": ("AI 審查員", "模擬審查部提問"),
     "submit_credit_case": ("送審查部", "送出審查"),
     "update_credit_case": ("更新條件", "記錄調整後的條件"),
+    "write_credit_section": ("撰寫報告", "撰寫授信報告段落"),   # 引導頁用（write_section 的授信版名稱）
     # ── 行銷企劃 ──
     # ── 法遵檢核 ──
     # ── 投研報告 ──

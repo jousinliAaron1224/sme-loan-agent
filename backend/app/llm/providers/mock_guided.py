@@ -55,19 +55,44 @@ def wealth_answer(text: str, ctx: dict) -> str:
 
 
 # ── 授信報告（F-291）──
+# 句型參數由 credit/guided.py 的 _fmt 帶入；疑點問句與預備回覆在 credit/guided_mock.py
 ASK["credit"] = {
-    "documents": ("文件已齊全，是否開始分析？", ["開始"]),
-    "external": ("外部查核結果如下，請確認。", []),
-    "doubts": ("請逐題確認疑點。", []),
-    "terms": ("建議額度與承諾條件是否採用？", ["採用", "調整"]),
-    "review": ("請逐題回覆審查員提問。", []),
-    "submit": ("是否送審查部？", ["送審"]),
+    "documents": ("文件已齊全，是否開始分析？", ["開始分析", "查看文件清單"]),
+    "documents_missing": ("缺 {n_missing} 份文件（{missing_codes}），流程暫停。是否產生補件通知？", ["產生補件通知", "退回申請"]),
+    "external": ("外部查核{ext_result}，是否進入疑點確認？", ["進入疑點確認", "查看查核結果"]),
+    "external_stop": ("利害關係人不得承作無擔保授信，請選擇處理方式。", ["改為十足擔保（定存質押）", "退回申請"]),
+    "external_rejected": ("借戶為拒絕往來戶，本案不能承作。", ["退回申請", "查看查核結果"]),
+    "doubts_none": ("交叉驗證未發現疑點，是否進入額度試算？", ["進入額度試算", "查看分析結果"]),
+    "terms": ("建議額度 {amount}、附 {n_commit} 項承諾條件，是否採用？", ["採用", "調整"]),
+    "review": ("AI 審查員提出 {n_q} 題（high {n_high} 題），請逐題回覆。", []),
+    "submit": ("報告已依回覆更新，合規檢查無 BLOCK。是否送審查部？", ["送審", "再看一次報告"]),
+    "compliance_block": ("合規檢查有 BLOCK（{blocks}），請回到額度與條件調整。", ["回到額度與條件", "查看合規結果"]),
+    "returned": ("已退回申請，本案不再往下處理。", []),
+    "submitted": ("已送審查部，案件狀態：待審查部審查。", []),
 }
-RECAP["credit"] = {}
+RECAP["credit"] = {
+    "documents": "文件{summary}。",
+    "external": "外部查核：{summary}。",
+    "doubts": "{summary}。",
+    "terms": "{summary}。",
+    "review": "審查員提問 {summary}。",
+}
+
+CREDIT_ASK = [
+    (("額度", "上限", "週轉金"), "建議額度依營運週期試算，週轉金建議上限 {wc_cap}；超過上限 1.5 倍不得承作。"),
+    (("利害關係人", "擔保", "定存"), "依 KB-CR-05，本行利害關係人只能承作擔保授信，條件不得優於同類對象。"),
+    (("401", "營收", "疑點", "交叉"), "三流交叉驗證比對財報營收、401 銷項與本行入帳，差異超過門檻列為疑點。"),
+    (("文件", "補件", "缺"), "應備文件依 KB-CR-03 清單檢查；缺件時流程暫停，可產生補件通知。"),
+    (("審查員", "high"), "AI 審查員獨立審查報告；high 問題須由 RM 回覆後才能送審。"),
+    (("核決", "層級"), "核決層級依 KB-CR-04 核決權限表，依金額、擔保與評等決定。"),
+]
 
 
 def credit_answer(text: str, ctx: dict) -> str:
-    return ""
+    for words, reply in CREDIT_ASK:
+        if any(w in text for w in words):
+            return reply.format_map(_Blank(ctx or {}))
+    return "已收到問題。本案資料與規定請見各步驟的「依據」，目前步驟不變。"
 
 
 # ── 行銷企劃（F-292）──
