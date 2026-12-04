@@ -59,7 +59,7 @@ def _ctx(cid: str = "MK-001", role: str = "marketing_planner"):
     from app.main import store
     from app.tools.registry import ToolContext
     s = Session(session_id="t", customer_id=cid, workflow_id="marketing_campaign")
-    s.actor = {"user_id": "MK01", "name": "蔡企劃（虛構）", "role": role}
+    s.actor = {"user_id": "MK01", "name": "蔡企劃", "role": role}
     return ToolContext(store=store, customer_id=cid, session=s)
 
 
@@ -156,7 +156,7 @@ def test_T_HN_101_submit_to_compliance_and_revision(wired, monkeypatch):
     i = next(n for n, p in enumerate(pages) if p.startswith("【LINE】"))
     pages[i] = pages[i] + "（法遵修訂）"
     get_store().add_version(case.case_id, pages, "revise")
-    case.opinion.chosen, case.opinion.signed_by, case.status = "conditional", "許主管（虛構）", "signed"
+    case.opinion.chosen, case.opinion.signed_by, case.status = "conditional", "許主管", "signed"
     pub = mw.campaign_public("MK-001")
     assert pub["copies"]["line"]["text"].endswith("（法遵修訂）") and pub["copies"]["line"]["by"] == "compliance"
     assert pub["compliance"]["status"] == "conditional" and pub["status"] == "approval"

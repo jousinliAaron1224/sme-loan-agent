@@ -8,11 +8,12 @@ interface P { c: Component; send: Send; focus: string; live?: unknown }
 const hl = (focus: string, k: string) => (focus === k ? " hl" : "");
 
 // ---------- ba_form：文字、數字（萬元）、選項 ----------
-interface Field { key: string; label: string; mark: string; kind: "text" | "number" | "choice"; value: any; src: string; options: string[]; unit: string }
+interface Field { key: string; label: string; mark: string; kind: "text" | "number" | "choice"; value: any; src: string; options: string[]; unit: string; scale?: number }
 export function BaForm({ c, send, focus }: P) {
-  const d = c.data as { fields: Field[]; consent: boolean | null; locked: boolean };
+  const d = c.data as { fields: Field[]; consent: boolean | null; locked: boolean; lines?: string[] };
   return (
     <>
+      {d.lines?.map((l) => <p key={l}><Txt t={l} /></p>)}
       {d.consent === false && !d.locked && <div className="row consent"><span className="grow">本行依個人資料保護法蒐集貴公司提供之資料，僅用於本次開戶。</span>
         <button className="btn primary" onClick={() => send("consent")}>同意</button></div>}
       {d.fields.map((f) => <Row key={f.key} f={f} locked={d.locked} send={send} focus={focus} />)}
@@ -20,7 +21,7 @@ export function BaForm({ c, send, focus }: P) {
   );
 }
 function Row({ f, locked, send, focus }: { f: Field; locked: boolean; send: Send; focus: string }) {
-  const scale = f.kind === "number" ? 10000 : 1;
+  const scale = f.kind === "number" ? f.scale ?? 10000 : 1;
   const shown = f.value == null ? "" : f.kind === "number" ? String(f.value / scale) : String(f.value);
   const [t, setT] = useState(shown);
   useEffect(() => setT(shown), [shown]);

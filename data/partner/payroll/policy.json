@@ -1,0 +1,10 @@
+{
+ "note": "薪資轉帳示範內規（黑客松示範值，非華南銀行實際規定）",
+ "own_bank": "008",
+ "single_max": 500000,
+ "memo_max": 7,
+ "deduct_time": "撥薪日前一營業日 15:00 前存足",
+ "channel": "企業網路銀行上傳",
+ "progress_seconds": {"accept": 4, "build": 8, "onboard": 8, "perm": 5, "first": 4},
+ "banned_phrases": ["保證", "一定可以", "優惠利率"]
+}

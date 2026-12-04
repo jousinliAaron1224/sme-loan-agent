@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`f260a0b`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`606a76f`
 
 ## 1. 鳥瞰
 
@@ -145,7 +145,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/auth/tokens.py` | token | HMAC-SHA256，`v1.<payload>.<簽章>`；payload 只有 user_id 與到期；一般 12 小時、記住我 7 天；`AUTH_SECRET` 沒填 → 隨機產生存 `AUTH_SECRET_FILE`（預設 `data/runtime/auth_secret`） |
 | `backend/app/auth/clock.py` | 可替換時鐘 | `set_clock`、`reset_clock`、`now_iso`（台灣時間）；鎖定與過期測試用 |
 | `backend/app/auth/lockout.py` | 登入鎖定 | 同一 Email 錯 5 次鎖 30 秒，記憶體（重啟就解鎖） |
-| `backend/app/auth/store.py` | 帳號檔 | `ACCOUNTS_FILE`（預設 `data/runtime/accounts.json`，不進 git）；沒檔案時依 `data/auth/demo_accounts.json` 建 5 個示範帳號（預設密碼）；寫檔「暫存檔＋`os.replace`」；登入紀錄最近 10 筆；`list_accounts()`、`get()`、`all_users()`、`pub()`（去掉 pw） |
+| `backend/app/auth/store.py` | 帳號檔 | `ACCOUNTS_FILE`（預設 `data/runtime/accounts.json`，不進 git）；沒檔案時依 `data/auth/demo_accounts.json` 建 5 個示範帳號（預設密碼）；載入既有帳號檔時把姓名結尾的「（虛構）」／「(虛構)」去掉並寫回（F-254 一次性轉換，log「已轉換 N 個帳號姓名」）；寫檔「暫存檔＋`os.replace`」；登入紀錄最近 10 筆；`list_accounts()`、`get()`、`all_users()`、`pub()`（去掉 pw） |
 | `backend/app/auth/audit.py` | 帳號稽核（只增不改） | `AUTH_AUDIT_LOG`（預設 `data/runtime/auth_audit.jsonl`）；改角色、改權限、改姓名（管理員）、重設密碼；沒有修改或刪除函式 |
 | `backend/app/auth/deps.py` | 驗證依賴 | `require_login`（全站；`is_public(method, path)`：`PUBLIC_PREFIXES`＝`/api/health`、`/api/auth/login`〔這兩個完全比對且方法要對〕、`/api/partner/`、`/api/public/`，鐵律 30）、`require_roles(*roles)`、`require_admin`、`current_user(request)`、`ensure_workflow(request, wf)`、`api_error(status, code, msg)`、`actor_of(user, fallback)`／`request_actor(request, fallback)`（F-94 稽核的操作者姓名與 user_id） |
 
@@ -232,6 +232,16 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/biz_account/tools.py` | Agent 工具：`save_answer`、`set_shareholders`、`answer_question`（中途問答，不改步驟）、`status`、`book_callback`；模組提示 `PROMPT`、`snapshot` | |
 | `backend/app/partner/modules/biz_account/mock.py` | 離線劇本：從回答取值（統編、公司名、代表人、資本額、設立、地址、股東持股…）、判斷發問或回答 | `mock_partner.py` 看到模組提示時轉來這裡 |
 | `backend/app/partner/modules/biz_account/handler.py` | 接到模組對照表的介面；表單 `FORMS`、文件說明 `document()` | |
+| `backend/app/partner/modules/payroll/` | 薪資轉帳（Chris 範圍，`docs/指引_20261204_進出口開狀與薪轉代發.md` 第 3 節） | 狀態放 `state["m"]["payroll"]`；員工身分證與帳號在畫面與 API 一律遮罩 |
+| `backend/app/partner/modules/payroll/__init__.py` | 套件標記 | |
+| `backend/app/partner/modules/payroll/engine.py` | 引擎（純函式）：身分證／居留證檢查碼、名單檢核（格式、帳號與證號重複、金額）、示範固定長度媒體檔（cp950，每列 80 位元組）、遮罩 | 讀 `data/partner/payroll/` |
+| `backend/app/partner/modules/payroll/service.py` | 狀態與動作：欄位、問句（指引 3.6 逐字）、存值驗證、上傳示範名單、修正名單、送出開辦（需確認＋稽核）、F-41 節點、回電 | |
+| `backend/app/partner/modules/payroll/flow.py` | 工作頁：六個步驟接共用 `partner/steps.py`、元件資料（`ba_form`、`roster_table`、`doc_preview`、`payfile`）、事件（確認約定書需確認）、出處 facts | 最後一步按鈕「送出開辦申請」 |
+| `backend/app/partner/modules/payroll/forms.py` | 薪資轉帳約定書（簡表 `PR-CON`），帳號遮罩 | |
+| `backend/app/partner/modules/payroll/tools.py` | Agent 工具：`save_answer`、`roster_status`、`answer_question`、`status`、`book_callback`；`PROMPT`、`snapshot`（帳號遮罩） | |
+| `backend/app/partner/modules/payroll/mock.py` | 離線劇本：撥薪帳戶、帳號、統編、撥薪日、人數、總額、手續費、經辦與放行 | `mock_partner.py` 看到模組提示時轉來這裡 |
+| `backend/app/partner/modules/payroll/dispatch.py` | 和企業貸款「發薪」關鍵字衝突時的判斷（句中無借貸字眼才進薪資轉帳） | `registry.dispatch` 先呼叫 |
+| `backend/app/partner/modules/payroll/handler.py` | 接到模組對照表的介面；約定書 `FORMS`、媒體檔下載 `media_file()` | `GET /api/partner/payroll/media` |
 | `backend/app/partner/__init__.py` | package 標記 | 照抄 |
 | `backend/app/partner/api.py` | 客戶端 API（原組員 `main.py`）：`router`（前綴 `/api/partner`，自訂 `route_class` 維持原本錯誤形狀 400 `{error}`／404／409 `{confirm}`）：health、demo/reset、modules、customer（狀態）、customer/chat、customer/event、customer/callback、customer/estimate、customer/forms/{code}、products/{code}、documents/{code}、sources、source-images/{檔名}（防路徑穿越）、bank/case、bank/events；`reset()` | 整合時改過 |
 | `backend/app/partner/bank.py` | 銀行端模式（auto 逐站自動通過／external） | 照抄 |
@@ -293,6 +303,18 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guide/tools.py` | 小幫手工具（只推薦目錄內功能） | |
 | `backend/app/guide/llm.py` | 經 LLM 閘道；mock 模式走 `mock_gateway()`、真模型失敗退回劇本 | |
 | `backend/app/guide/agent.py` | 對話迴圈 → NDJSON 事件 | |
+### backend/app/guided/
+
+這個資料夾做什麼：後台引導式工作頁共用層（F-282～F-284，README 第 23 節、鐵律 35～36）。各模組只寫自己的 `<module>/guided.py`（`FLOW`），說明見 `docs/guided-module-howto.md`。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `backend/app/guided/` | 引導式工作頁共用層 | |
+| `backend/app/guided/__init__.py` | package 標記 | |
+| `backend/app/guided/types.py` | `GuidedState` 狀態格式（23.4.1） | 前端 `frontend/src/guided/types.ts` 同一份；元件白名單 `COMPONENT_TYPES` |
+| `backend/app/guided/labels.py` | 中文對照表：六個模組的步驟 id／標題、工具 → 進度軸名稱與「正在做什麼」 | 沒對照 → 「處理中」＋log；每模組一段 |
+| `backend/app/guided/engine.py` | 步驟引擎：`BaseFlow`、`Task`、`Session`（current／done／stale／locked／stopped）、next／back／goto／submit／restart、進度事件 | 只有 `prepare` 跑 AI；field／select／answer 不呼叫模型；mock 每段停 1.2 秒（`GUIDED_DELAY`） |
+| `backend/app/guided/api.py` | 共用 router `/api/{module}/guided/{subject_id}`（GET、`/event`、`/chat`，NDJSON） | 依 `{module}` 找 `app.<module>.guided.FLOW`，沒有 → 404；權限 `modules_for` |
 
 ### backend/app/agent/
 
@@ -363,6 +385,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/llm/providers/mock_research.py` | 流程 E 離線劇本（F-174） | RS-2026-11：快照 → 顯著變動（MV-01 多重資產 +2.25σ、MV-02 全球公債 +2.01σ）→ 新聞與總經 → 觀點 → 寫段落 → 檢查（R-RS04、R-RS06 BLOCK → 修正）→ 審稿員 ≥3 題含 high（CPI 矛盾）→ 客戶版送法遵 → 發布確認卡；`dispatch()` 在 `MockProvider.complete` 最前面 |
 | `backend/app/llm/providers/mock_marketing.py` | 流程 D 離線劇本（F-143） | MK-001：讀活動 → 查知識庫 → 客群（35～64 歲、60 天內定存到期、現金比例 >40%）→ 漏斗 367 → 最終 225 → 預估 → 企劃書 → 文案（LINE「穩穩領息」被 R-CP01 擋、簡訊漏拒收說明被 R-MK10 擋，改寫通過）→ 送法遵 → 主管核准 → 派發（周理專 40 位含 W006）；`mock_provider.py` 看工具清單有 `draft_copy` 分派 |
 | `backend/app/llm/providers/mock_partner.py` | 客戶端離線劇本（組員的 mock） | `PartnerMockProvider`、`complete()`、`is_partner(tools)`（工具清單有 `save_fields`／`focus_field`）；`mock_provider.py` 最前面分派 |
+| `backend/app/llm/providers/mock_guided.py` | 引導式工作頁 mock 文字：每模組 `ASK`（提問＋選項）、`RECAP`（總結句）、`<module>_answer` | 每模組一段，子代理只改自己的 |
 | `backend/app/llm/providers/mock_kb_assistant.py` | 知識庫助理離線劇本（F-249） | K1～K3＋其他問題打開第一名；`is_kb_assistant(tools)`（工具清單有 `open_bank_doc`）；`mock_provider.py` 最前面分派 |
 | `backend/app/llm/providers/mock_guide.py` | AI 小幫手離線劇本（F-272） | 劇本 1～6；`is_guide(system, tools)` |
 
@@ -602,11 +625,14 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_marketing_flow.py` | T-HN-092、099～105 | 權限、MK-001 斷網端到端（漏斗、文案被擋再改、三張確認卡、行銷專員確認 403、派發任務）、加回客戶規則 |
 | `backend/tests/test_partner_engine.py` | 客戶端計算（照搬組員測試） | |
 | `backend/tests/test_partner_flow.py` | 客戶端流程（照搬＋新增） | 斷網 mock 諮詢 → 送出 → 撥款、憑證圖防路徑穿越、錯誤回應形狀、mock 分派 |
+| `backend/tests/test_payroll.py` | 薪資轉帳：檢查碼、示範名單剛好 3 筆錯誤、媒體檔固定長度與檔尾、遮罩、分派、從空白走到送出、修正名單不影響上傳步驟、中途問答 8 題、未開戶擋下 | 一律 mock |
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
+| `backend/tests/test_guided_engine.py` | T-HN-157、158（引擎部分） | 假模組走狀態機：必填、回上一步保留值、stale、stopped、改值不跑 AI、送出、重新開始 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
+| `backend/tests/test_uiux_second.py` | T-HN-180～184 | UI／UX 第二份：官網首頁導覽／精簡／頁尾、帳號管理精簡（原始碼靜態檢查；畫面由瀏覽器驗收）、行員姓名沒有「（虛構）」＋舊帳號檔一次性轉換 |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
 | `backend/tests/test_auth_login.py` | T-HN-058～061、068 | 從路由表自動列出所有 `/api/*`，沒 token 都 401；5 個示範帳號登入與 `/api/me`；鎖定（可替換時鐘）；token 竄改、過期、別的 secret；登入紀錄 10 筆 |
 | `backend/tests/test_auth_account.py` | T-HN-062～064、067 | 改密碼各種錯誤碼；個人資料；帳號管理（403、改角色、重設密碼、最後一位管理員 409、稽核只增不改）；帳號持久與重置 Demo 不影響帳號 |
@@ -662,6 +688,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/partner/demo/sources/` | 憑證圖 [整批] | `GET /api/partner/source-images/{檔名}` |
 | `data/partner/kb/` | 授信知識 [整批] | |
 | `data/partner/products/` | 貸款方案 [整批] | |
+| `data/partner/payroll/` | 薪資轉帳資料：`policy.json`、`media_format.json`（示範媒體檔格式）、`sample_roster.csv`（12 筆虛構員工，含 3 筆錯誤）、`faq.json`、`kb/KB-PR-01` [整批] | 身分證字號為通過檢查碼的虛構號碼 |
 | `data/partner/biz-account/` | 企業開戶資料：`policy.json`（UBO 門檻、示範計分、分行與時段、進度秒數、禁用詞）、`documents.json`（BA01～BA13）、`faq.json`（中途問答）、`kb/KB-BA-01` 第三、四條 [整批] | 示範值 |
 | `data/partner/templates/` | 銀行表單欄位摘要 [整批] | |
 | `data/partner/templates/download_templates.sh` | 組員下載公開表單的腳本（照抄，執行時不需要） | |
@@ -695,6 +722,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、2 個子代理分工 |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
+| `docs/guided-module-howto.md` | 模組接引導式工作頁的做法 | `guided.py` 要實作的方法、元件 data 格式、前端 `guided.tsx` 設定、測試 |
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
 
@@ -843,8 +871,26 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/auth/device.ts` | 裝置字串（F-86） | `device()` →「Chrome・macOS」格式（照法巴 auth.js 逐行改寫） |
 | `frontend/src/auth/LoginPage.tsx` | 登入頁（F-86） | 左紅色品牌區（反白 logo、pitch 一句）、右登入卡：Email、密碼顯示／隱藏、記住我（預設勾）、錯誤在按鈕上方、「登入中…」、429 鎖定倒數（存 localStorage，重新整理接著倒數）、`expiredMessage`；5 個示範帳號膠囊帶入 Email＋預設密碼不自動送出；成功後導到 `?next=`、或原本的 hash、或首頁 |
 | `frontend/src/auth/AccountPage.tsx` | 個人帳戶（F-87，`#/account`） | 個人資料（姓名、職稱、聯絡 Email、分機、頭像色 6 選 1；角色、部門、權限唯讀；存檔 `setMe()`）、修改密碼（`PasswordForm`；預設密碼提示）、登入紀錄 10 筆；`?section=password` 捲到修改密碼 |
-| `frontend/src/auth/AdminUsersPage.tsx` | 帳號管理（F-88，`#/admin/users`） | 帳號列表（頭像、姓名、Email、角色下拉、權限下拉、上次登入、預設密碼／已自訂、重設〔確認對話框〕）；後端錯誤（409 最後一位管理員）直接顯示；分頁「操作紀錄」（F-95，`api.adminAudit()`） |
+| `frontend/src/auth/AdminUsersPage.tsx` | 帳號管理（F-88，`#/admin/users`） | 帳號列表（F-253：頭像＋姓名、Email、角色下拉〔只顯示角色名〕、權限下拉、「重設密碼」〔確認對話框〕；上次登入與預設密碼標籤不顯示，API 照回；無副標與說明小字）；後端錯誤（409 最後一位管理員）直接顯示；分頁「操作紀錄」（F-95，`api.adminAudit()`） |
 | `frontend/src/auth/UserMenu.tsx` | 使用者按鈕與選單（F-87） | 紅色膠囊（頭像＋姓名＋▾）；選單：姓名、角色、部門、個人帳戶、修改密碼（對話框）、登出；管理員多帳號管理、其他示範 › 流程 R；點外面或 Esc 關閉 |
+| `frontend/src/auth/AdminTools.tsx` | F-281 管理員工具：「檢視身分」（財管、授信頁切 `?view=`）、「系統狀態」彈窗（模型＋服務狀態列）、「重置 Demo」確認框（重置後重新整理） | 只有管理員的選單會放 |
+
+### frontend/src/guided/
+
+這個資料夾做什麼：後台引導式工作頁共用前端（F-283，README 23.1～23.4）。元件從 `web/src/business/` 複製（檔頭寫來源與改動），不 import `web/`。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `frontend/src/guided/` | 引導式工作頁共用前端 | |
+| `frontend/src/guided/types.ts` | 狀態格式 | 同 `backend/app/guided/types.py` |
+| `frontend/src/guided/guidedApi.ts` | `/api/{module}/guided/*` 呼叫與 NDJSON 解析 | |
+| `frontend/src/guided/GuidedPage.tsx` | 版型（對話型 240｜360｜工作頁；文件型 清單｜文件｜步驟 400＋問 AI 抽屜）、兩層清單、重新開始 | 模組傳 `GuidedConfig` |
+| `frontend/src/guided/StepList.tsx` | 步驟清單（複製自 Panels `StepView`） | 停止原因＋按鈕、AI 做了什麼／依據、回上一步／下一步／送出 |
+| `frontend/src/guided/ProgressAxis.tsx` | 進度軸（複製自 Progress.tsx） | 跑完收成一行 |
+| `frontend/src/guided/ChatColumn.tsx` | 對話欄：訊息＋選項按鈕、修改、打字發問 | |
+| `frontend/src/guided/Fold.tsx` | 收合區、「AI 做了什麼」「依據」 | 依據點了開知識庫 |
+| `frontend/src/guided/components.tsx` | 白名單元件 form／choice／lights／cards／slider／calc_card／checklist／qa／finding／doc_preview | 白名單外不畫、console 記一筆 |
+| `frontend/src/guided/guided.css` | 樣式（`g-` 前綴、後台色票） | |
 
 ### frontend/src/shell/
 
@@ -947,11 +993,11 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/brand/brand.css` | 色票 | 同 F-80，另有 `--site-nav-h` |
 | `web/src/brand/Logo.tsx` | Logo | 複製自 `frontend/src/auth/Logo.tsx` |
 | `web/src/site/` | 外框（F-225） | |
-| `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業分頁、回首頁、窄螢幕漢堡選單；頁尾「示範系統…」＋「行員後台 →」（`/staff/`） |
+| `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業／其他分頁、回首頁、窄螢幕漢堡選單（F-250：首頁 `#/` 不顯示分頁、回首頁、漢堡）；頁尾只有「行員後台 →」（`/staff/`，F-252） |
 | `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |
 | `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
 | `web/src/pages/` | 頁面 | |
-| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260） | 大標、副標、個人／企業／其他三張一樣大的卡片、三個特色 |
+| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | 大標（64px／手機 34px）＋個人／企業／其他三張一樣大的卡片，垂直置中；副標與三個特色已刪 |
 | `web/src/pages/PersonalPage.tsx` | 個人端骨架（F-224） | 三張灰色「即將推出」卡片 |
 | `web/src/other/` | 官網「其他」：AI 小幫手（F-260～F-275） | 呼叫 `/api/public/guide/*`（不帶 token） |
 | `web/src/other/OtherPage.tsx` | `#/other` 頁 | |
@@ -977,6 +1023,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
 | `web/src/business/modules/` | 各模組自己的工作頁元件 | |
 | `web/src/business/modules/biz-account/` | 企業開戶元件 | |
+| `web/src/business/modules/payroll/` | 薪資轉帳元件 | |
+| `web/src/business/modules/payroll/Payroll.tsx` | `roster_table`（上傳、名單表格、檢核結果與行內修正）、`payfile`（筆數與總金額核對、遮罩預覽、下載示範檔） | 樣式在 `business.css` 尾端 |
 | `web/src/business/modules/biz-account/BizAccount.tsx` | `ba_form`（文字／萬元／選項欄位＋個資同意）、`ubo_table`（股東名冊與實質受益人結果）、`booking`（分行、日期、時段、辦理人） | 在 `components/Panels.tsx` 的 VIEWS 登記 |
 | `web/src/business/pages/` | 頁面 | |
 | `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾） |

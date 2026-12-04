@@ -128,7 +128,8 @@ def test_first_message_grows_panel_with_prefill(client):
     s = say(client, FIRST)["state"]
     assert s["started"] and s["module"] == "企業貸款"
     f = {x["key"]: x for x in panel(s, "basic")["components"][0]["data"]["fields"]}
-    assert f["purpose"]["value"] == "working_capital" and f["amount"]["value"] == 5_000_000 and f["amount"]["src"] == "ai"
+    assert "purpose" not in f and state.get()["answers"]["purpose"] == "working_capital"  # 資金用途只在對話問，工作頁不重複
+    assert f["amount"]["value"] == 5_000_000 and f["amount"]["src"] == "ai"
     assert f["years"]["value"] == 5 and f["collateral"]["value"] is None
     ev(client, "next", status=400)  # 還有一格沒填
 
@@ -685,7 +686,7 @@ def test_facts_formula_inputs_exist(client):
         assert used(v["formula"]) <= set(f.d) and set(v["inputs"]) <= set(f.d), k
 
 
-@pytest.mark.parametrize("first", [*service.OPTIONS["purpose"], "因年底訂單增加，擬申請 500 萬元購置木料"])
+@pytest.mark.parametrize("first", [*(o for o in service.OPTIONS["purpose"] if not o.endswith("：")), "其他：償還供應商貨款", "因年底訂單增加，擬申請 500 萬元購置木料"])
 def test_opening_options_and_placeholder_work(client, first):
     s = say(client, first)["state"]
     assert s["started"] and state.get()["answers"].get("purpose")
@@ -758,3 +759,18 @@ def test_partner_mock_dispatch_helper():
     assert mock_partner.is_partner(specs) and not mock_partner.is_partner([ToolSpec("search_bank_docs", "", {})])
     r = mock_partner.complete("x", [{"role": "user", "content": [{"type": "text", "text": "我想找真人"}]}], specs)
     assert r.tool_calls[0].name == "book_callback"
+
+
+def test_other_purpose_free_text(client):
+    """資金用途選「其他」自行輸入：存客戶原文，比對方案時對不到類別就以營運週轉評估。"""
+    assert service.OPTIONS["purpose"][-1] == "其他："
+    s = say(client, "其他：償還供應商貨款")["state"]
+    a = state.get()["answers"]
+    assert s["started"] and a["purpose"] == "other" and a["purpose_note"] == "償還供應商貨款"
+    say(client, "500 萬元")
+    say(client, "無擔保品")
+    assert service.short_purpose() == "償還供應商貨款" and state.get()["purpose_text"] == "償還供應商貨款"
+    assert service.profile()["purpose"] == "working_capital" and service.recommend()
+    s = ev(client, "next")["state"]
+    assert s["at"] == "plans" and "償還供應商貨款" in next(x for x in s["steps"] if x["panel_id"] == "basic")["summary"]
+    ev(client, "field", key="purpose", value="other", status=400)  # 沒有輸入內容不收

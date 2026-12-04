@@ -162,6 +162,19 @@ def form(code: str):
         return {"form": out, "facts": clean(f.public(used(out)))}
 
 
+@router.get("/payroll/media")
+def payroll_media():
+    """薪資轉帳的示範媒體檔下載（完整內容只在這裡提供；畫面與其他 API 一律遮罩）。"""
+    with state.LOCK:
+        if state.get()["module"] != "payroll":
+            raise ActionError("查無此檔案")
+        try:
+            body = handlers.get().media_file()
+        except ValueError as exc:
+            raise ActionError(str(exc)) from exc
+    return Response(body, media_type="text/plain; charset=cp950", headers={"Content-Disposition": 'attachment; filename="payroll-demo.txt"'})
+
+
 @router.get("/products/{code}")
 def product(code: str):
     p = store.product(code)

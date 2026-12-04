@@ -51,7 +51,7 @@ def test_T_HN_093_counts_and_fictional():
     for c in custs:
         assert "（虛構）" in c["name"]
     for a in items(MK, "advisors"):
-        assert "（虛構）" in a["name"]
+        assert "虛構" not in a["name"]   # F-254：行員姓名不加「（虛構）」
 
 
 def test_T_HN_093_wealth_clients_consistent():

@@ -8,6 +8,7 @@ WHITELIST: dict[str, set[str]] = {
     "form": {"fields"}, "slider": set(), "checklist": set(), "calc_card": set(), "product_cards": set(), "health_lights": set(),
     "question_answer": set(), "doc_preview": {"code"},
     "ba_form": {"fields"}, "ubo_table": set(), "booking": set(),  # 企業開戶
+    "roster_table": {"mode"}, "payfile": set(),  # 薪資轉帳
 }
 BINDS = {"slider": {"case.requested_amount", "case.tenor_months"}}
 

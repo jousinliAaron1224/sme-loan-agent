@@ -6,7 +6,7 @@ import re
 MODULES = [
     {"id": "sme-loan", "name": "企業貸款", "audience": "企業", "roles": ["customer"], "status": "active",
      "steps": [("basic", "申貸基本資料"), ("plans", "推薦方案"), ("terms", "金額與期間"), ("docs", "應備文件"), ("health", "送件前體檢"), ("submit", "送出申請")],
-     "keywords": r"借|貸|購料|薪資|備貨|資金|週轉|周轉|缺錢|缺.{0,6}萬|買.{0,4}料|備料|進貨|設備|機器|廠房|發薪|薪水|訂單|大單|創業|融資|信保|太陽能|節能"},
+     "keywords": r"^其他：|借|貸|購料|薪資|備貨|資金|週轉|周轉|缺錢|缺.{0,6}萬|買.{0,4}料|備料|進貨|設備|機器|廠房|發薪|薪水|訂單|大單|創業|融資|信保|太陽能|節能"},
     # Chris 範圍（docs/指引_20261204_企業開戶與企業主理財.md、docs/指引_20261204_進出口開狀與薪轉代發.md）；planned＝還不會被分派到
     {"id": "biz-account", "name": "企業開戶", "audience": "企業", "roles": ["customer"], "status": "active",
      "steps": [("company", "公司基本資料"), ("ubo", "實質受益人辨識"), ("purpose", "開戶目的與往來"),
@@ -16,7 +16,7 @@ MODULES = [
      "steps": [("deal", "交易基本資料"), ("import", "輸入規定檢核"), ("terms", "信用狀條件"),
                ("docs", "應提示單據"), ("limit", "額度與保證金"), ("submit", "申請書確認")],
      "keywords": r"信用狀|開狀|L/?C|進口|出口|國外供應商|貿易條件|FOB|CIF|押匯"},
-    {"id": "payroll", "name": "薪資轉帳", "audience": "企業", "roles": ["customer"], "status": "planned",
+    {"id": "payroll", "name": "薪資轉帳", "audience": "企業", "roles": ["customer"], "status": "active",
      "steps": [("account", "撥薪帳戶與條件"), ("roster", "員工名單"), ("check", "名單檢核"),
                ("onboard", "員工開戶安排"), ("contract", "約定書與權限"), ("file", "首次撥薪檔")],
      "keywords": r"薪轉|薪資轉帳|代發|發薪|撥薪|員工薪資|薪資帳戶"},
@@ -31,6 +31,9 @@ def active() -> list[dict]:
 
 def dispatch(text: str) -> tuple[str | None, bool]:
     """(模組 id, 是否明確是別的業務)。"""
+    from .payroll.dispatch import wants_payroll
+    if wants_payroll(text) and any(m["id"] == "payroll" for m in active()):  # 和企業貸款的「發薪」衝突時的判斷（payroll/dispatch.py）
+        return "payroll", False
     for m in active():
         if re.search(m["keywords"], text) and not re.search(OTHER, text):
             return m["id"], False

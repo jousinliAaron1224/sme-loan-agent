@@ -6,6 +6,7 @@ import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question, St
 import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
 import { FactsProvider, useEvidence } from "./Evidence";
 import { BaForm, Booking, UboTable } from "../modules/biz-account/BizAccount";
+import { PayFile, RosterTable } from "../modules/payroll/Payroll";
 
 export type Send = (event: string, value?: Record<string, unknown>) => Promise<void>;
 interface P { c: Component; send: Send; focus: string; live: Live; }
@@ -181,9 +182,10 @@ function ChecklistView({ c, send, focus }: P) {
           {list.map((i) => (
             <div key={i.code} className={`doc${hl(focus, i.code)}`} data-f={i.code}>
               <Status s={i.status} />
-              <div className="grow"><b>{i.plain_name}</b><span className="desc">（{i.desc}）</span> <Code c={i.code} />
+              <div className="grow"><span className="tip" tabIndex={0} aria-describedby={`tip-${i.code}`}><b>{i.plain_name}</b>
+                <span className="bubble" role="tooltip" id={`tip-${i.code}`}>{i.desc}{i.status === "missing" && <><br />取得管道：{i.where}</>}</span></span>
                 {i.file && !i.form ? <div><button className="link sm" onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
-                {i.status === "expired" ? <div className="sub">{i.todo}</div> : i.status === "missing" ? <div className="sub">取得管道：{i.where}</div> : null}</div>
+                {i.status === "expired" ? <div className="sub">{i.todo}</div> : null}</div>
               {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>檢視表單</button>}
               {d.editable && (i.prefill ? i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>確認文件</button>
                 : <Upload again={!!i.file} done={i.status === "received"} run={() => send("load", { code: i.code })} />)}
@@ -277,4 +279,5 @@ function PreviewView({ c, send }: P) {
 const VIEWS: Record<string, (p: P) => React.ReactNode> = {
   form: FormView, slider: SliderView, calc_card: CalcView, product_cards: CardsView, checklist: ChecklistView, health_lights: HealthView, question_answer: QaView, doc_preview: PreviewView,
   ba_form: BaForm, ubo_table: UboTable, booking: Booking, // 企業開戶
+  roster_table: RosterTable, payfile: PayFile, // 薪資轉帳
 };

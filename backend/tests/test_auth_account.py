@@ -85,7 +85,7 @@ def test_T_HN_063_profile_validation(anon_client):
         assert r.status_code == 403 and code_of(r) == "forbidden"
         assert r.json()["detail"]["detail"] == "這個操作需要「管理員」權限。"
     me = anon_client.get("/api/me").json()
-    assert (me["name"], me["role"], me["perm"]) == ("周理專（虛構）", "advisor", "member")
+    assert (me["name"], me["role"], me["perm"]) == ("周理專", "advisor", "member")
 
 
 # ---------------------------------------------------------------- T-HN-064

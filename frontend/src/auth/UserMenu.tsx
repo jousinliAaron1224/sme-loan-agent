@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { href, navigate } from "../router";
 import { useAuth } from "./AuthContext";
+import { AdminDialogs, AdminMenuItems } from "./AdminTools";
 import { Avatar } from "./Avatar";
 import { Modal } from "./Modal";
 import { PasswordForm } from "./PasswordForm";
@@ -15,6 +16,7 @@ export function UserMenu() {
   const [open, setOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
   const [pwDone, setPwDone] = useState(false);
+  const [adminDlg, setAdminDlg] = useState<"reset" | "status" | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
   // 點外面或按 Esc 關閉
@@ -89,6 +91,14 @@ export function UserMenu() {
               </a>
             </div>
           )}
+          {isAdmin && (
+            <AdminMenuItems
+              onPick={(w) => {
+                close();
+                setAdminDlg(w);
+              }}
+            />
+          )}
           <div className="um-menu">
             {/* F-242：原本頁尾的「前往官方網站」移到這裡 */}
             <a role="menuitem" href="/" onClick={close}>
@@ -110,6 +120,8 @@ export function UserMenu() {
           </div>
         </div>
       )}
+
+      <AdminDialogs open={adminDlg} onClose={() => setAdminDlg(null)} />
 
       {pwOpen && (
         <Modal title="修改密碼" onClose={() => setPwOpen(false)}>

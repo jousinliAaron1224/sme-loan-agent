@@ -199,11 +199,33 @@ export function ChatLog({ list, busy, editable, edit, pick }: { list: Msg[]; bus
   return (
     <div className="log" aria-live="polite">
       {list.map((m) => <div key={m.id} className={`msg ${m.who === "owner" ? "me" : "agent"}`}><div className="bub"><Txt t={m.text} facts={m.facts} /></div>
-        {m.options?.length > 0 && m === list[list.length - 1] && !busy && <div className="chips">{m.options.map((o) => <button key={o} className="chip" onClick={() => pick(o)}>{o}</button>)}</div>}
+        {m.options?.length > 0 && m === list[list.length - 1] && !busy && <Chips options={m.options} pick={pick} />}
         {editable.has(m.step) && m === list.filter((x) => x.step === m.step).pop() && <button className="link sm" onClick={() => edit(m.step)}>修改</button>}</div>)}
       {busy && <div className="msg agent"><div className="bub dots"><i /><i /><i /></div></div>}
       <div ref={end} />
     </div>
+  );
+}
+
+// 對話選項。結尾是全形冒號的選項（例如「其他：」）點了不直接送出，改出現輸入框由客戶自行輸入，送出「其他：（輸入內容）」
+export function Chips({ options, pick }: { options: string[]; pick: (t: string) => void }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const [t, set] = useState("");
+  const free = (o: string) => o.endsWith("：");
+  const send = () => { if (open && t.trim()) { pick(open + t.trim()); set(""); setOpen(null); } };
+  return (
+    <>
+      <div className="chips">{options.map((o) => (
+        <button key={o} className={open === o ? "chip on" : "chip"} aria-pressed={free(o) ? open === o : undefined}
+          onClick={() => (free(o) ? setOpen(open === o ? null : o) : pick(o))}>{free(o) ? o.slice(0, -1) : o}</button>))}</div>
+      {open && (
+        <div className="composer other">
+          <input value={t} placeholder="請簡述具體用途" aria-label={open.slice(0, -1)} maxLength={30} autoFocus onChange={(e) => set(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) send(); }} />
+          <button className="btn primary" disabled={!t.trim()} onClick={send}>送出</button>
+        </div>
+      )}
+    </>
   );
 }
 

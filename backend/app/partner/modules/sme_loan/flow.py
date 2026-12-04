@@ -19,7 +19,7 @@ STEPS = registry.steps(MODULE)
 IDS = [k for k, _ in STEPS]
 TITLE = dict(STEPS)
 COMPONENTS = {
-    "basic": [{"type": "form", "id": "basic", "props": {"fields": service.FIELDS}}],
+    "basic": [{"type": "form", "id": "basic", "props": {"fields": service.FORM_FIELDS}}],
     "plans": [{"type": "product_cards", "id": "cards"}],
     "terms": [{"type": "slider", "id": "amount", "bind": "case.requested_amount"}, {"type": "slider", "id": "months", "bind": "case.tenor_months"}, {"type": "calc_card", "id": "calc"}],
     "docs": [{"type": "checklist", "id": "docs"}],
@@ -37,7 +37,7 @@ NEED = {"form": "basic", "slider": "terms", "calc_card": "terms", "checklist": "
 
 
 def validate(spec) -> dict:
-    return panels.validate(spec, set(service.FIELDS), set(forms.FORMS))
+    return panels.validate(spec, set(service.FORM_FIELDS), set(forms.FORMS))
 
 
 def drafting() -> bool:
@@ -49,7 +49,7 @@ def inputs(step: str) -> list:
     """這一步的結果取決於哪些值；和確認當時不同就要重新確認。"""
     s = state.get()
     a = s["answers"]
-    base = [a.get("purpose"), s["requested_amount"], a.get("years"), a.get("collateral")]
+    base = [a.get("purpose"), a.get("purpose_note"), s["requested_amount"], a.get("years"), a.get("collateral")]
     term = [s["product_code"], s["requested_amount"], s["tenor_months"]]
     file = lambda *cs: [[c, (s["docs"].get(c) or {}).get("file")] for c in cs]
     if step == "basic":
@@ -57,10 +57,10 @@ def inputs(step: str) -> list:
     if step == "plans":
         return base + [s["product_code"]]
     if step == "terms":
-        return term + [a.get("purpose")]
+        return term + [a.get("purpose"), a.get("purpose_note")]
     if step == "docs":
         return term + file(*sorted(s["docs"]))
-    return term + [a.get("purpose"), s["consent"]] + file("D04", "D05")
+    return term + [a.get("purpose"), a.get("purpose_note"), s["consent"]] + file("D04", "D05")
 
 
 _M = sys.modules[__name__]
