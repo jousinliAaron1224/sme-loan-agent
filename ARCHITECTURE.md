@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`8282701`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`3bcf885`
 
 ## 1. 鳥瞰
 
@@ -1065,7 +1065,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/other/OtherPage.tsx` | `#/other` 頁 | |
 | `web/src/other/GuideChat.tsx` | 對話畫面 | `#/other` 與浮動抽屜共用；吃 `text_delta`、`choices`、`feature_cards`、`emergency_card`、`handoff_form`、`done`、`error` |
 | `web/src/other/HandoffForm.tsx` | 留言單（F-268） | 填寫 → 確認卡 → 送出 |
-| `web/src/other/GuideFab.tsx` | 浮動按鈕＋側邊抽屜（F-275） | |
+| ~~`web/src/other/GuideFab.tsx`~~ | 已移除（2026-12-04）：浮動「問 AI 小幫手」按鈕＋側邊抽屜（F-275 停用） | |
 | `web/src/other/api.ts` | API | catalog、chat（NDJSON）、reset、handoffs |
 | `web/src/other/types.ts` | 型別 | 功能目錄、串流事件、留言單 |
 | `web/src/other/mock.ts` | 假資料（`?demo=1`） | 劇本 1～6 |

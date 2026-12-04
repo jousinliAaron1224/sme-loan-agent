@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { CustomerApp } from "./business/CustomerApp";
 import { GuideHandoffBar } from "./business/GuideHandoffBar";
-import { GuideFab } from "./other/GuideFab";
 import { OtherPage } from "./other/OtherPage";
 import { BusinessPage } from "./pages/BusinessPage";
 import { HomePage } from "./pages/HomePage";
@@ -32,8 +31,6 @@ export function App() {
       ) : (
         <HomePage />
       )}
-      {/* F-275：個人、企業頁右下角「問 AI 小幫手」 */}
-      {(route.name === "personal" || route.name === "business") && <GuideFab key={route.name} page={route.name} />}
     </SiteShell>
   );
 }

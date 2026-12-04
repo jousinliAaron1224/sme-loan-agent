@@ -133,20 +133,6 @@
 .guide-err { margin: 12px 0 0; color: var(--err); font-size: 14px; }
 .guide-modal .guide-row { margin-top: 18px; }
 
-/* ---- F-275 浮動按鈕與抽屜 ---- */
-.guide-fab {
-  position: fixed; right: 22px; bottom: 22px; z-index: 40;
-  display: inline-flex; align-items: center; gap: 8px; height: 56px; padding: 0 18px 0 15px;
-  border: 0; border-radius: 999px; background: var(--brand); color: #fff;
-  box-shadow: 0 8px 22px rgba(200, 22, 29, .32); font-size: 15px; font-weight: 600;
-}
-.guide-fab:hover { background: var(--brand-dark); }
-.guide-drawer-scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, .25); }
-.guide-drawer {
-  position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100vw);
-  background: var(--panel); box-shadow: -10px 0 30px rgba(0, 0, 0, .15);
-}
-
 /* ---- F-265 企業端上方的需求摘要條 ---- */
 .guide-handoff-bar {
   --guide-bar-h: 46px;
@@ -172,9 +158,6 @@
   .guide-head-btn svg { display: none; }
   .guide-log { padding: 14px 10px 8px; }
   .guide-bub, .guide-text { font-size: 15px; }
-  .guide-fab { right: 14px; bottom: 14px; height: 52px; padding: 0 14px; }
-  .guide-fab-label { display: none; }
-  .guide-fab { width: 52px; justify-content: center; padding: 0; }
   .guide-contact { flex-direction: column; }
   .guide-seg { align-self: flex-start; }
   .guide-seg button { padding: 6px 14px; }
