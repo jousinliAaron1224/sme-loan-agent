@@ -30,6 +30,10 @@
 
 **產品方向（12/4 中午）**：主產品改成給華南客戶（個人與企業）用的客戶端，組員正在改；流程 A～F 保留為「加分項」的行員後台。C～F 的位置要照組員的新結構接（組員的改動還沒推到 GitHub，到 12:10 為止 origin 最新是 f3bccd8）。指令：[docs/changes/ClaudeCode指令_20261204_接續完成流程C到F.md](docs/changes/ClaudeCode指令_20261204_接續完成流程C到F.md)。
 
+
+### 2026-12-04 官網白畫面（F-357）
+
+- 組員 7098260 修了官網 `web/src/App.tsx` 的 `useEffect(() => window.scrollTo(...))`（跟後台 F-324 同一個原因：新版 Chrome 的 scrollTo 回傳 Promise，被 React 當 cleanup 呼叫）。主代理另外加官網錯誤邊界 `web/src/site/ErrorBoundary.tsx`（F-357，比照後台 F-324），之後任何一頁出錯都不會整個白掉。F-357 是第五份編號更正後的第一個零星修正號；下一個從 F-358 起。
 ### 中斷子代理盤點與結果（12:10 盤點，12:30 全部完成）
 
 | 流程 | 子代理 | 狀態 | 還缺什麼 |

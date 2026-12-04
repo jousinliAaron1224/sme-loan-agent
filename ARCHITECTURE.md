@@ -1074,6 +1074,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/site/` | 外框（F-225） | |
 | `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業／其他分頁、回首頁、窄螢幕漢堡選單（F-250：首頁 `#/` 不顯示分頁、回首頁、漢堡）；頁尾只有「行員後台 →」（`/staff/`，F-252） |
 | `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |
+| `web/src/site/ErrorBoundary.tsx` | 錯誤邊界（F-357） | `main.tsx` 最外層包住 App；任何一頁丟錯只顯示「這個頁面暫時無法顯示」＋回首頁／重新載入，換頁（hashchange）自動清掉錯誤，技術訊息只進 console |
 | `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
 | `web/src/pages/` | 頁面 | |
 | `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | Banking AI Agent 大標與個人、企業、其他三張服務卡片 |

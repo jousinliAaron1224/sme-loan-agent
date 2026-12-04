@@ -137,3 +137,8 @@
   .site-svc { min-height: 0; padding: 30px 24px 26px; }
   .site-svc-title { font-size: 23px; }
 }
+
+/* F-357 官網錯誤邊界 */
+.site-error{min-height:60vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;font-size:17px;color:#333}
+.site-error-btns{display:flex;gap:12px}
+.site-error-btns a,.site-error-btns button{padding:10px 20px;border-radius:999px;border:1px solid #c8102e;color:#c8102e;background:#fff;font-size:16px;cursor:pointer;text-decoration:none}
