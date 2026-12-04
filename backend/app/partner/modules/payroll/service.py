@@ -175,6 +175,8 @@ def finish(confirm: bool) -> None:
     state.audit(OWNER, "送出薪資轉帳開辦申請", f"{c['count']} 筆")
     s["progress"] = nodes()
     progress.start(s["progress"])
+    from ....intake.hook import submitted as intake_submitted  # 後台收件掛勾（app/intake）
+    intake_submitted(ID)
     s["panels"] = []
     say("薪資轉帳開辦申請已送出。辦理進度顯示於工作頁。")
 

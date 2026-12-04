@@ -341,6 +341,8 @@ def submit(confirm: bool = False) -> None:
     state.audit(OWNER, "送出申請", f"文件 {cl['total']} 份")
     s["progress"] = build_progress(p, cl)
     progress.start(s["progress"])
+    from ....intake.hook import submitted as intake_submitted  # 後台收件掛勾（app/intake）
+    intake_submitted("sme-loan")
     flow.collapse()
     say("申請已送出。辦理進度顯示於工作頁。")
 

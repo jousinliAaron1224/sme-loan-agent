@@ -1,0 +1,49 @@
+/* 後台收件（IntakePage）：class 前綴 ik-，用 styles.css 的 CSS 變數 */
+.ik-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.ik-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+.ik-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr); }
+.ik-left { overflow-y: auto; padding: 12px; background: var(--panel); border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.ik-main { overflow-y: auto; padding: 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.ik-main h2 { margin: 0; font-size: 1.2rem; }
+.ik-main h3 { margin: 0 0 8px; font-size: 1rem; display: flex; align-items: center; gap: 6px; }
+.ik-muted { color: var(--muted); }
+.ik-err { color: var(--err); background: var(--err-soft); padding: 2px 8px; border-radius: 6px; }
+.ik-ok { color: var(--ok); font-weight: 600; }
+.ik-bad b { color: var(--err); }
+
+.ik-row { text-align: left; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; }
+.ik-row:hover { border-color: var(--brand); }
+.ik-row-on { border-color: var(--brand); background: var(--brand-soft); }
+.ik-row small { color: var(--muted); }
+
+.ik-tag { align-self: flex-start; font-size: 0.72rem; padding: 0 8px; border-radius: 999px; background: #eef2f7; color: #2F5D8A; font-weight: 600; }
+.ik-tag-internal { background: var(--warn-soft); color: var(--warn); }
+
+.ik-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 999px; padding: 5px 14px; font-size: 0.9rem; cursor: pointer; }
+.ik-btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+.ik-btn:disabled { opacity: 0.5; cursor: default; }
+.ik-btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+.ik-btn-primary:hover:not(:disabled) { background: var(--brand-dark); color: #fff; }
+
+.ik-nodes { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.ik-node { display: flex; flex-direction: column; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: #fff; min-width: 120px; }
+.ik-node small { color: var(--muted); font-size: 0.72rem; }
+.ik-node-done { background: var(--ok-soft); border-color: var(--ok); }
+.ik-node-cur { border-color: var(--brand); border-width: 2px; font-weight: 600; }
+.ik-node-todo { color: var(--muted); }
+
+.ik-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: #fff; }
+.ik-internal { border-color: var(--warn); background: var(--warn-soft); }
+.ik-credit { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; border-color: var(--brand); }
+.ik-stats { display: flex; gap: 24px; }
+.ik-stats div { display: flex; flex-direction: column; }
+.ik-stats small { color: var(--muted); }
+.ik-stats b { font-size: 1.3rem; }
+
+.ik-kv { margin: 0; display: grid; gap: 4px; }
+.ik-kv > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: 8px; }
+.ik-kv dt { color: var(--muted); }
+.ik-kv dd { margin: 0; }
+.ik-list { margin: 0; padding-left: 18px; }
+.ik-table { border-collapse: collapse; font-size: 0.85rem; }
+.ik-table th, .ik-table td { border: 1px solid var(--line); padding: 2px 8px; text-align: left; }
