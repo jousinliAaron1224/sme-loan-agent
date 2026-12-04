@@ -115,7 +115,7 @@ function ProfileCard({ me }: { me: Me }) {
             <input id="acExt" type="text" inputMode="numeric" maxLength={6} placeholder="1234" value={form.ext} onChange={(e) => set("ext")(e.target.value)} />
           </div>
         </div>
-        <table className="acct-kv">
+        <table className="acct-kv" title="角色、部門與權限由管理員在「帳號管理」設定">
           <tbody>
             <tr>
               <th scope="row">登入 Email</th>
@@ -135,7 +135,6 @@ function ProfileCard({ me }: { me: Me }) {
             </tr>
           </tbody>
         </table>
-        <p className="auth-note">角色、部門與權限由管理員在「帳號管理」設定。</p>
         <p className="auth-err" role="alert">
           {err}
         </p>
@@ -193,7 +192,7 @@ function LoginsCard({ me }: { me: Me }) {
   return (
     <section className="acct-card">
       <h2>登入紀錄</h2>
-      <p className="auth-muted">最近 10 次登入的時間與裝置。看到不認得的紀錄，請立刻修改密碼並通知管理員。</p>
+      <p className="auth-muted">看到不認得的紀錄，請立刻修改密碼並通知管理員。</p>
       {err && <p className="auth-err">{err}</p>}
       {rows.length === 0 ? (
         <p className="auth-muted">還沒有登入紀錄。</p>

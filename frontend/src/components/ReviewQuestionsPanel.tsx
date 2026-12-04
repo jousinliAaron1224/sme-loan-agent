@@ -75,7 +75,7 @@ export function ReviewQuestionsPanel({ proposal, onChanged }: {
   if (!proposal || qs.length === 0)
     return (
       <div className="panel-pad muted">
-        AI 審查員還沒有提問。報告的合規檢查沒有 BLOCK 之後，Agent 會請 AI 審查員（獨立、只讀）審查，題目會出現在這裡。
+        AI 審查員還沒有提問。
       </div>
     );
   const highLeft = qs.filter((q) => q.severity === "high" && !q.answer).length;
@@ -83,7 +83,6 @@ export function ReviewQuestionsPanel({ proposal, onChanged }: {
     <div className="panel-pad">
       <div className={`review-note${highLeft ? " review-returned" : " review-approved"}`}>
         AI 審查員提出 {qs.length} 題；{highLeft ? `還有 ${highLeft} 題 high 沒回覆，回覆完才能送審。` : "high 問題都已回覆。"}
-        <div className="muted">審查員只讀報告與分析結果，看不到撰寫 Agent 的對話；回覆只能由 RM 填寫。</div>
       </div>
       {qs.map((q) => (
         <QuestionCard key={`${q.question_id}-${q.answer ?? ""}`} q={q} proposal={proposal} onChanged={onChanged} />

@@ -68,7 +68,7 @@ export function ReviewPanel({ onOpenCitation, onOpenDoc, onDecided }: {
     <div className="review-layout">
       <aside className="client-list">
         <h2>待覆核</h2>
-        {rows.length === 0 && <p className="muted">目前沒有送出的建議書。切回「理專」身分，請 Agent 做一份建議書並送出覆核。</p>}
+        {rows.length === 0 && <p className="muted">目前沒有送出的建議書。</p>}
         {rows.map((r) => (
           <button key={r.proposal_id} className={`client-item${r.proposal_id === selected ? " active" : ""}`}
             onClick={() => load(r.proposal_id)}>
@@ -111,7 +111,7 @@ export function ReviewPanel({ onOpenCitation, onOpenDoc, onDecided }: {
         <CompliancePanel proposal={proposal} onOpenDoc={onOpenDoc} />
         {audit.length > 0 && (
           <div className="panel-pad">
-            <h3>稽核紀錄（只增不改）</h3>
+            <h3>稽核紀錄</h3>
             <ul className="audit-list">
               {audit.map((a, i) => (
                 <li key={i}>

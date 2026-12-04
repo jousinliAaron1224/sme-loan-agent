@@ -1,6 +1,7 @@
 // 留言單（F-268，變更文件 6.4）：稱呼、聯絡方式（電話或 Email 二擇一）、方便時段、需求摘要（可改）。
 // 兩步：填寫 → 確認卡 →「確認送出」才呼叫 POST /api/public/guide/handoffs（confirmed: true）。不收身分證字號、帳號、密碼。
 import { useState } from "react";
+import { displayText } from "../lib/displayText";
 import { createHandoff } from "./api";
 import { TIME_SLOTS, type HandoffRequest, type TimeSlot } from "./types";
 
@@ -132,7 +133,7 @@ export function HandoffForm({
             <dd>{summary.trim()}</dd>
           </dl>
         )}
-        {err && <p className="guide-err">{err}</p>}
+        {err && <p className="guide-err">{displayText(err)}</p>}
         <div className="guide-row end">
           {step === "fill" ? (
             <>

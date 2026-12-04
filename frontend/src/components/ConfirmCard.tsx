@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { displayText } from "../lib/displayText";
 import type { EditableRow, PendingCard } from "../types";
 
 // 動作確認卡（F-06）：會動到錢的工具一律先停在這裡，使用者按確認才執行
@@ -39,12 +40,12 @@ export function ConfirmCard({
 
   return (
     <div className={`confirm-card${editable ? " confirm-wide" : ""}`} role="dialog" aria-label={card.title}>
-      <div className="confirm-title">{card.title}</div>
+      <div className="confirm-title">{displayText(card.title)}</div>
       <dl>
         {card.fields.map((f) => (
           <div key={f.label} className="confirm-row">
             <dt>{f.label}</dt>
-            <dd>{f.value}</dd>
+            <dd>{displayText(f.value)}</dd>
           </div>
         ))}
       </dl>
@@ -84,7 +85,7 @@ export function ConfirmCard({
           <div className="confirm-hint">黃色格子是模型看不清楚或沒把握的欄位，請對照原始文件核對；按確認後以表格上的值為準。</div>
         </div>
       )}
-      {card.notice && <div className="confirm-notice">⚠ {card.notice}</div>}
+      {card.notice && <div className="confirm-notice">⚠ {displayText(card.notice)}</div>}
       <div className="confirm-actions">
         <button className="btn-cancel" disabled={busy} onClick={() => onDecide(false)}>
           取消

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { ChatItem, Citation, EditableRow, PendingCard } from "../types";
+import { displayBody } from "../lib/displayText";
 import { CitedText } from "./CitedText";
 import { ConfirmCard } from "./ConfirmCard";
 
@@ -37,10 +38,9 @@ export function ChatPanel({ items, pending, busy, isBusiness, onSend, onDecide, 
   return (
     <main className="chat">
       <div className="messages">
-        {items.length === 0 && <p className="muted">直接用中文告訴 Agent 你想辦什麼事，或點下面的範例。</p>}
         {items.map((m) => (
           <div key={m.id} className={`bubble bubble-${m.role}`}>
-            {m.role === "assistant" ? <CitedText text={m.text} citations={m.citations ?? []} onOpen={onOpenCitation} /> : m.text}
+            {m.role === "assistant" ? <CitedText text={displayBody(m.text)} citations={m.citations ?? []} onOpen={onOpenCitation} /> : m.text}
           </div>
         ))}
         {pending.map((card) => (

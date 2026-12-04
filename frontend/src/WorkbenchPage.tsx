@@ -58,7 +58,7 @@ const ROUTE_OF: Record<WorkflowId, { name: RouteName; param: string }> = {
 function subtitle(workflowId: WorkflowId, role: ViewRole): string {
   if (workflowId === "wealth_proposal") return `財管建議書 ／ ${role === "supervisor" ? "主管覆核" : "理專工作台"}`;
   if (workflowId === "credit_memo") return `授信報告 ／ ${role === "supervisor" ? "審查部" : "RM 工作台"}`;
-  return "流程 R 個人銀行示範 ／ AI 銀行代理";
+  return "個人銀行 ／ AI 銀行代理";
 }
 
 export interface WorkbenchProps {
@@ -375,7 +375,7 @@ export default function WorkbenchPage({ workflowId, role, onRoleChange, initialC
           {ws && sideTab === "proposal" && (
             <div className="side-scroll">
               <ProposalPanel proposal={proposal} onOpenCitation={setCitation}
-                emptyText={credit ? "還沒有授信報告。選一個案件，請 Agent「幫我做這件的授信報告」。" : undefined}
+                emptyText={credit ? "還沒有授信報告。" : undefined}
                 onChanged={(p, msg) => { setProposal(p); setNotice(msg); }} />
             </div>
           )}

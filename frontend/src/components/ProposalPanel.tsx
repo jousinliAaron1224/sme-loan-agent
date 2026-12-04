@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api";
+import { displayName } from "../lib/displayText";
 import type { Citation, Proposal, ProposalSection } from "../types";
 import { CitedText } from "./CitedText";
 import { DataView } from "./DataView";
@@ -83,10 +84,10 @@ function SectionView({ s, proposal, onOpenCitation, onChanged, readOnly }: {
 const cssText = (s: string) => `"${s.replace(/["\\\n]/g, " ")}"`;
 function printPageStyle(p: Proposal): string {
   const credit = p.kind === "credit";
-  const head = `示範銀行 ${credit ? "授信報告" : "投資建議書"}・${p.client_name}・文件編號 ${p.proposal_id}・${p.status_label}`;
+  const head = `本行 ${credit ? "授信報告" : "投資建議書"}・${displayName(p.client_name)}・文件編號 ${p.proposal_id}・${p.status_label}`;
   const foot = credit
-    ? "本授信報告由 AI 輔助產生，經 RM 審閱；內容為建議，不代表核貸決定。資料皆為虛構的模擬資料。"
-    : "本建議書由 AI 輔助產生，經理財專員審閱。投資有風險，過去績效不代表未來表現。資料皆為虛構的示範資料。";
+    ? "本授信報告由 AI 輔助產生，經 RM 審閱；內容為建議，不代表核貸決定。"
+    : "本建議書由 AI 輔助產生，經理財專員審閱。投資有風險，過去績效不代表未來表現。";
   return `@page { @top-left { content: ${cssText(head)}; font-size: 9pt; color: #444; }
     @bottom-left { content: ${cssText(foot)}; font-size: 8pt; color: #666; } }`;
 }
@@ -129,7 +130,7 @@ function ReviewNote({ proposal }: { proposal: Proposal }) {
     return (
       <div className="review-note review-returned">
         <b>主管退回</b>（{r.reviewer}，{r.reviewed_at?.replace("T", " ")}）：{r.comment}
-        <div className="muted">請依意見修改（可以直接改段落，或請 Agent 修改），重新合規檢查後再送出。</div>
+        <div className="muted">請依意見修改，重新合規檢查後再送出。</div>
       </div>
     );
   if (proposal.status === "approved")
@@ -144,7 +145,7 @@ function ReviewNote({ proposal }: { proposal: Proposal }) {
 }
 
 export function ProposalPanel({ proposal, onOpenCitation, onChanged, readOnly,
-  emptyText = "還沒有建議書。選一位客戶，請 Agent「幫我準備這位客戶下週面談的建議書」。" }: {
+  emptyText = "還沒有建議書。" }: {
   readOnly?: boolean;
   emptyText?: string;
   proposal: Proposal | null;

@@ -29,6 +29,6 @@ export function LoanCashflow({ comparison }: { comparison: LoanComparison }) {
         </>}
       </tbody>
     </table></div>
-    <p>節省方案每月預估少支出 {money(comparison.savings)}。申請草稿採用您確認的現況收支。</p>
+    <p>節省方案每月預估少支出 {money(comparison.savings)}。</p>
   </details>;
 }

@@ -43,7 +43,7 @@ export const MODULE_NAME: Record<ModuleId, string> = {
   kb: "知識庫",
   account: "個人帳戶",
   admin: "帳號管理",
-  retail: "流程 R 個人銀行示範",
+  retail: "個人銀行",
 };
 
 /** 示範帳號（README 14.3.2，工程預設）：登入頁的 5 個膠囊 */

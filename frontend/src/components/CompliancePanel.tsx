@@ -5,7 +5,7 @@ import type { ComplianceResult, Proposal } from "../types";
 export function CompliancePanel({ proposal, onOpenDoc }: { proposal: Proposal | null; onOpenDoc: (docId: string) => void }) {
   const history = proposal?.compliance_history ?? [];
   const latest: ComplianceResult | undefined = history[history.length - 1];
-  if (!latest) return <div className="panel-pad muted">還沒有合規檢查結果。Agent 寫完初稿會自動檢查。</div>;
+  if (!latest) return <div className="panel-pad muted">還沒有合規檢查結果。</div>;
   const failed = latest.results.filter((r) => r.status === "fail");
   const passed = latest.results.filter((r) => r.status !== "fail");
   const addressed = new Set(proposal?.sections.flatMap((s) => s.addresses) ?? []);
@@ -18,7 +18,6 @@ export function CompliancePanel({ proposal, onOpenDoc }: { proposal: Proposal | 
           </span>
         ))}
       </div>
-      <p className="muted">規則版本 {latest.rule_version ?? "—"}・純程式規則，不經 AI（鐵律 {latest.case_id ? 16 : 9}）</p>
       {failed.map((r) => (
         <div key={r.rule_id} className={`rule rule-${r.severity.toLowerCase()}`}>
           <div className="rule-head">

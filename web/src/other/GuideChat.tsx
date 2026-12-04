@@ -1,6 +1,8 @@
 // AI 小幫手對話視窗（F-261；變更文件 6.2～6.4）。#/other 整頁用，個人／企業頁的抽屜（F-275）也用同一個元件。
+// F-361：畫面上的字一律經過 displayText（不顯示「示範／虛構」）；送回後端的值用原文。
 // 只導覽、不辦事：畫推薦卡（F-264）、帶摘要跳頁（F-265）、緊急卡（F-267）、留言單（F-268）。
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { displayText } from "../lib/displayText";
 import { IconAlert, IconArrow, IconChat, IconClose, IconHeadset, IconRefresh } from "../site/Icons";
 import { fetchCatalog, newConversationId, resetConversation, streamChat, writeHandoff } from "./api";
 import { HandoffForm } from "./HandoffForm";
@@ -254,10 +256,10 @@ export function GuideChat({
       <div key={c.id} className={soon ? "guide-card soon" : "guide-card"}>
         <div className="guide-card-head">
           <span className="guide-card-seg">{c.segment === "business" ? "企業" : "個人"}</span>
-          <b>{c.name}</b>
+          <b>{displayText(c.name)}</b>
           {soon && <span className="guide-card-badge">即將推出</span>}
         </div>
-        <p>{c.reason || c.summary}</p>
+        <p>{displayText(c.reason || c.summary)}</p>
         {soon ? (
           <button className="guide-btn ghost" onClick={() => setForm({ summary })}>
             留言給行員
@@ -303,7 +305,7 @@ export function GuideChat({
           if (it.who === "error")
             return (
               <div key={it.id} className="guide-msg err">
-                <div className="guide-bub">{it.text}</div>
+                <div className="guide-bub">{displayText(it.text)}</div>
               </div>
             );
           const active = it.id === lastId && !busy;
@@ -316,11 +318,11 @@ export function GuideChat({
                 {it.blocks.map((b, i) => {
                   switch (b.k) {
                     case "text": {
-                      const t = b.text.trim();
+                      const t = displayText(b.text).trim();
                       return t ? <p key={i} className="guide-text">{t}</p> : null;
                     }
                     case "notice":
-                      return <p key={i} className="guide-text guide-notice">{b.text}</p>;
+                      return <p key={i} className="guide-text guide-notice">{displayText(b.text)}</p>;
                     case "choices":
                       return (
                         <div key={i} className="guide-chips">
@@ -331,7 +333,7 @@ export function GuideChat({
                               disabled={!active || !!b.picked}
                               onClick={() => pick(it.id, i, o, b.send?.[j] ?? o)}
                             >
-                              {o}
+                              {displayText(o)}
                             </button>
                           ))}
                         </div>
@@ -346,13 +348,13 @@ export function GuideChat({
                       return (
                         <div key={i} className="guide-emergency" role="alert">
                           <div className="guide-emergency-head">
-                            <IconAlert size={20} /> {b.title || "先處理緊急狀況"}
+                            <IconAlert size={20} /> {displayText(b.title) || "先處理緊急狀況"}
                           </div>
                           {b.sections.map((s) => (
                             <div key={s.rule_id} className="guide-emergency-sec">
-                              {s.title && <b>{s.title}</b>}
+                              {s.title && <b>{displayText(s.title)}</b>}
                               {s.lines.map((l) => (
-                                <p key={l}>{l}</p>
+                                <p key={l}>{displayText(l)}</p>
                               ))}
                             </div>
                           ))}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { displayText } from "../lib/displayText";
 import { fetchCheckup, money, personalHref, review, savePlan, type Checkup, type Goal, type GoalResult, type Plan, type Scope } from "./finance";
 import "./personal.css";
 
@@ -70,10 +71,10 @@ export function CheckupPage({ scope }: { scope: Scope }) {
     <div className="site-page personal-finance">
       <div className="pf-heading">
         <div><a href="#/personal">個人金融</a><h1>理財健檢</h1>
-          {report && <p>{report.account} · {report.scope.start} 至 {report.scope.end}</p>}</div>
+          {report && <p>{displayText(report.account)} · {report.scope.start} 至 {report.scope.end}</p>}</div>
         {report && <a className="pf-secondary" href={personalHref("accounts", report.scope)}>回帳本</a>}
       </div>
-      {error && <p className="pf-error" role="alert">{error}</p>}
+      {error && <p className="pf-error" role="alert">{displayText(error)}</p>}
       {(!report || !plan) && !error && <p role="status">正在計算收支</p>}
       {report && plan && <>
         <section className="pf-grid" aria-label="月底收支預估">
@@ -87,7 +88,7 @@ export function CheckupPage({ scope }: { scope: Scope }) {
             <h2>月底支出怎麼算</h2>
             <button type="button" className="pf-secondary" disabled={saving || explaining} onClick={explain}>請 AI 解釋結果</button>
           </div>
-          {explanation && <p className="pf-insight" role="status">{explanation}</p>}
+          {explanation && <p className="pf-insight" role="status">{displayText(explanation)}</p>}
           <dl className="pf-categories">
             <div><dt>已發生的支出</dt><dd>{money(report.forecast.incurred)}</dd></div>
             <div><dt>月底前尚未扣的固定支出</dt><dd>{money(report.forecast.unpaid_fixed)}</dd></div>
@@ -178,7 +179,7 @@ function GoalForm({ goal, onSave }: { goal: Goal | null; onSave: (goal: Goal) =>
       <label>已存金額（元）<input type="number" min={0} max={100_000_000} step={1} required value={draft.saved} onChange={(e) => setDraft({ ...draft, saved: e.target.value })} /></label>
       <label>期限（月）<input type="number" min={1} max={600} step={1} required value={draft.months} onChange={(e) => setDraft({ ...draft, months: e.target.value })} /></label>
       <button className="pf-secondary">試算目標</button>
-      <button type="button" className="pf-link" onClick={() => onSave(demo)}>帶入 3 萬元示範目標</button>
+      <button type="button" className="pf-link" onClick={() => onSave(demo)}>帶入 3 萬元目標</button>
     </form>
   );
 }

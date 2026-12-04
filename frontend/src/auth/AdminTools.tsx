@@ -67,7 +67,7 @@ export function AdminDialogs({ open, onClose }: { open: "reset" | "status" | nul
   return (
     <Modal title="重置 Demo" onClose={onClose}>
       <div className="auth-stack">
-        <p>清除所有示範資料與對話，回到初始狀態。</p>
+        <p>清除所有資料與對話，回到初始狀態。</p>
         <div className="auth-actions">
           <button type="button" className="auth-btn" onClick={onClose}>
             取消

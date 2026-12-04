@@ -1,4 +1,5 @@
 import type { Citation } from "../types";
+import { displayName } from "../lib/displayText";
 import { Markdown } from "./Markdown";
 
 // 右側出處抽屜（F-13）：文件名、版本、生效日、章節路徑與那一段原文（標亮）
@@ -23,7 +24,7 @@ export function CitationDrawer({
       </div>
       {p ? (
         <>
-          <h3>{p.title}</h3>
+          <h3>{displayName(p.title)}</h3>
           <dl className="drawer-meta">
             <dt>文件</dt>
             <dd>{p.doc_id}</dd>
@@ -39,10 +40,9 @@ export function CitationDrawer({
           <button className="link-button" onClick={() => onOpenDoc(p.doc_id, p.id)}>
             看整份文件 →
           </button>
-          <p className="muted">示範銀行文件，內容皆為虛構。</p>
         </>
       ) : (
-        <p className="muted">這一輪沒有搜到這個出處，可能是模型寫錯了 ID。</p>
+        <p className="muted">找不到這個出處。</p>
       )}
     </div>
   );

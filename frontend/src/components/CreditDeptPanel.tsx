@@ -70,7 +70,7 @@ export function CreditDeptPanel({ onOpenCitation, onDecided }: {
     <div className="review-layout">
       <aside className="client-list">
         <h2>待審案件</h2>
-        {rows.length === 0 && <p className="muted">目前沒有送審的授信報告。切回「RM」身分，請 Agent 做一份授信報告並送審。</p>}
+        {rows.length === 0 && <p className="muted">目前沒有送審的授信報告。</p>}
         {rows.map((r) => (
           <button key={r.report_id} className={`client-item${r.report_id === selected ? " active" : ""}`}
             onClick={() => load(r.report_id)}>
@@ -86,7 +86,7 @@ export function CreditDeptPanel({ onOpenCitation, onDecided }: {
       </aside>
       <div className="side-scroll review-doc">
         <ProposalPanel proposal={report} readOnly onOpenCitation={onOpenCitation} onChanged={() => undefined}
-          emptyText="選左邊的案件查看授信報告。" />
+          emptyText="" />
       </div>
       <div className="side-scroll review-side">
         {report && (
@@ -118,7 +118,7 @@ export function CreditDeptPanel({ onOpenCitation, onDecided }: {
         <ReviewQuestionsPanel proposal={report && { ...report, locked: true }} onChanged={() => undefined} />
         {audit.length > 0 && (
           <div className="panel-pad">
-            <h3>稽核紀錄（只增不改）</h3>
+            <h3>稽核紀錄</h3>
             <ul className="audit-list">
               {audit.map((a, i) => (
                 <li key={i}>

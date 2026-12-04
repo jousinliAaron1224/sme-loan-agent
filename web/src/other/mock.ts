@@ -14,10 +14,10 @@ const CATALOG: FeatureEntry[] = [
 ];
 
 const EMERGENCY: { id: string; words: string[]; section: EmergencySection }[] = [
-  { id: "EM-01", words: ["卡片不見", "卡掉了", "遺失", "被偷"], section: { rule_id: "EM-01", title: "卡片遺失", lines: ["請立刻打 24 小時客服專線停卡", "示範客服專線 0800-000-000（虛構）"] } },
-  { id: "EM-02", words: ["盜刷", "不是我刷的", "莫名扣款"], section: { rule_id: "EM-02", title: "被盜刷", lines: ["請立刻打 24 小時客服專線停卡，再留言給行員協助後續處理", "示範客服專線 0800-000-000（虛構）"] } },
+  { id: "EM-01", words: ["卡片不見", "卡掉了", "遺失", "被偷"], section: { rule_id: "EM-01", title: "卡片遺失", lines: ["請立刻打 24 小時客服專線停卡", "客服專線 0800-000-000"] } },
+  { id: "EM-02", words: ["盜刷", "不是我刷的", "莫名扣款"], section: { rule_id: "EM-02", title: "被盜刷", lines: ["請立刻打 24 小時客服專線停卡，再留言給行員協助後續處理", "客服專線 0800-000-000"] } },
   { id: "EM-03", words: ["詐騙", "被騙", "解除分期", "分期設定", "ATM", "假客服", "投資群組"], section: { rule_id: "EM-03", title: "懷疑被詐騙", lines: ["撥打 165 反詐騙諮詢專線", "有人要您去 ATM 或網銀「解除設定」「退款」：這是詐騙，請不要操作，掛掉電話"] } },
-  { id: "EM-04", words: ["帳號被盜", "帳戶被盜", "登入我的網銀"], section: { rule_id: "EM-04", title: "帳戶被盜", lines: ["請打客服專線暫停網銀，並盡快更改密碼", "示範客服專線 0800-000-000（虛構）"] } },
+  { id: "EM-04", words: ["帳號被盜", "帳戶被盜", "登入我的網銀"], section: { rule_id: "EM-04", title: "帳戶被盜", lines: ["請打客服專線暫停網銀，並盡快更改密碼", "客服專線 0800-000-000"] } },
 ];
 
 const SENSITIVE = [/[A-Z][12]\d{8}/i, /\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}/, /密碼/, /\d{10,14}/];
@@ -106,7 +106,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     c.stage = "start";
     const amount = msg.replace(/[。！!]/g, "").slice(0, 12);
     const summary = `想開始存錢理財，每月大約可存 ${amount}，想請理專協助規劃`;
-    say("可到理財健檢試算月底結餘及存款目標。");
+    say("這個服務適合您：");
     out.push({ type: "feature_cards", cards: [card("personal.planning", "算出每月結餘，以及多久能達到存款目標")], summary });
     out.push({ type: "handoff_form", summary });
     return out;
@@ -185,7 +185,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
   }
 
   if (has(msg, ["帳戶", "餘額", "支出", "花費", "訂閱"])) {
-    say("可從帳戶與支出查看示範帳本。");
+    say("可從帳戶與支出查看帳本。");
     out.push({ type: "feature_cards", cards: [card("personal.account", "查看餘額、每日花費與固定扣款")], summary: msg.slice(0, 80) });
     return out;
   }

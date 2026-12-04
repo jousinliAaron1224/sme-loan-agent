@@ -24,7 +24,7 @@ export const ROUTES: Record<RouteName, { path: string; module: ModuleId | null; 
   account: { path: "/account", module: "account", label: "個人帳戶" },
   admin_users: { path: "/admin/users", module: "admin", label: "帳號管理" },
   intake: { path: "/intake", module: "credit", label: "企業端收件" }, // 交接：企業端送件（RM、審查部、管理員）
-  retail: { path: "/retail", module: "retail", label: "流程 R 個人銀行示範" },
+  retail: { path: "/retail", module: "retail", label: "個人銀行" },
 };
 
 export function parseHash(hash: string = window.location.hash): Route {

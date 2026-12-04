@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
+import { displayText } from "../lib/displayText";
 import type { AgentEvent } from "../types";
 
-// 右側「AI 做了什麼」（原 F-05 Agent 步驟面板；F-280 起只顯示中文名稱與結果句）
+// 右側「步驟」（原 F-05 Agent 步驟面板；F-280 起只顯示中文名稱與結果句；F-362 標題由「AI 做了什麼」改「步驟」、結果句套顯示過濾）
 
 export const TOOL_LABELS: Record<string, string> = {
   get_account_balance: "查帳戶餘額",
@@ -27,7 +28,7 @@ export const TOOL_LABELS: Record<string, string> = {
   get_credit_case: "讀授信案件",
   get_borrower_profile: "讀借戶概況",
   check_documents: "文件齊備檢查",
-  get_external_checks: "查聯徵與外部資料（模擬）",
+  get_external_checks: "查聯徵與外部資料",
   analyze_financials: "財務分析",
   analyze_bank_relationship: "往來實績",
   cross_validate: "三流交叉驗證",
@@ -37,7 +38,7 @@ export const TOOL_LABELS: Record<string, string> = {
   propose_terms: "授信條件建議",
   check_credit_compliance: "授信合規檢查",
   request_ai_review: "AI 審查員審查",
-  answer_review_question: "回覆審查員（只有 RM 能回覆）",
+  answer_review_question: "回覆審查員",
   submit_credit_case: "送審查部",
   update_credit_case: "記下 RM 改的條件",
 };
@@ -63,7 +64,7 @@ function Step({ event, results }: { event: AgentEvent; results: Map<string, Extr
           <strong>{TOOL_LABELS[event.tool] ?? "處理中"}</strong>
           {event.requires_confirmation && <span className="badge badge-warn">需確認</span>}
           <div className="step-result">
-            {result ? result.summary : event.requires_confirmation ? "等待確認" : "執行中"}
+            {result ? displayText(result.summary) : event.requires_confirmation ? "等待確認" : "執行中"}
           </div>
         </div>
       );
@@ -72,7 +73,7 @@ function Step({ event, results }: { event: AgentEvent; results: Map<string, Extr
       return (
         <div className="step step-confirm">
           <span className="badge badge-warn">等待確認</span>
-          <p>{event.card.title}：按「確認」後才會執行</p>
+          <p>{displayText(event.card.title)}</p>
         </div>
       );
     case "error":
@@ -95,14 +96,14 @@ export function StepsPanel({ turns }: { turns: Turn[]; demo?: Demo }) {
   }, [turns]);
   return (
     <aside className="steps">
-      <h2>AI 做了什麼</h2>
+      <h2>步驟</h2>
       {turns.length === 0 && <p className="muted">尚無紀錄</p>}
       {turns.map((turn) => {
         const results = new Map<string, Extract<AgentEvent, { type: "tool_result" }>>();
         turn.events.forEach((e) => e.type === "tool_result" && results.set(e.call_id, e));
         return (
           <section key={turn.id} className="turn">
-            <div className="turn-q">「{turn.question}」</div>
+            <div className="turn-q">「{displayText(turn.question)}」</div>
             {turn.events.map((e, i) => (
               <Step key={i} event={e} results={results} />
             ))}

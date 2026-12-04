@@ -246,7 +246,6 @@ function AuditTab() {
           ))}
         </tbody>
       </table>
-      <p className="auth-note">操作紀錄只增不改，新的在上面。</p>
     </div>
   );
 }

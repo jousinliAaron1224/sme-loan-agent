@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { displayName, displayText } from "../lib/displayText";
 import type { CustomerDetail, CustomerSummary, Health } from "../types";
 
 // 模組頁的副標列（F-90）：模組名／視角、示範客戶切換與帳戶餘額（流程 R）、目前用哪個模型、重置（F-08）、
@@ -29,19 +30,19 @@ export function CustomerBar({ customers, customerId, detail, health, busy, onSwi
       {!(wealth || credit) && (
       <>
       <label className="picker">
-        示範客戶
+        客戶
         <select value={customerId} disabled={busy} onChange={(e) => onSwitch(e.target.value)}>
           <optgroup label="個人">
             {customers.filter((c) => c.type === "individual").map((c) => (
               <option key={c.customer_id} value={c.customer_id}>
-                {c.customer_id} {c.name}・{c.subtitle}
+                {c.customer_id} {displayName(c.name)}・{displayText(c.subtitle)}
               </option>
             ))}
           </optgroup>
           <optgroup label="中小企業">
             {customers.filter((c) => c.type === "business").map((c) => (
               <option key={c.customer_id} value={c.customer_id}>
-                {c.customer_id} {c.name}・{c.subtitle}
+                {c.customer_id} {displayName(c.name)}・{displayText(c.subtitle)}
               </option>
             ))}
           </optgroup>
@@ -59,10 +60,12 @@ export function CustomerBar({ customers, customerId, detail, health, busy, onSwi
       {/* F-280／F-281：「LLM：…」「重置 Demo」「檢視身分」只留在流程 R 示範頁；財管、授信改到管理員的使用者選單 */}
       {!(wealth || credit) && (
         <>
-          <div className="provider" title={health?.llm_error ?? ""}>
-            LLM：{health ? `${health.llm_provider}${health.model ? ` (${health.model})` : ""}` : "…"}
-            {health?.llm_error && <span className="badge badge-err">設定錯誤</span>}
-          </div>
+          {/* F-362：「LLM：…」模型名稱拿掉（系統內部資訊，只在管理員「系統狀態」看）；設定錯誤照樣提示 */}
+          {health?.llm_error && (
+            <div className="provider" title={health.llm_error}>
+              <span className="badge badge-err">設定錯誤</span>
+            </div>
+          )}
           <button className="btn-reset" disabled={busy} onClick={onReset}>
             重置 Demo
           </button>

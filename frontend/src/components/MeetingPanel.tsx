@@ -23,7 +23,7 @@ export function MeetingPanel({ meeting }: { meeting: MeetingState }) {
   if (!upload && !transcript)
     return (
       <div className="panel-pad muted">
-        還沒有面談錄音。按對話框左邊的 📎 上傳錄音（mp3／m4a／wav，5 分鐘內），Agent 會轉成逐字稿、整理重點並比對 KYC。
+        還沒有面談錄音。
         <br />請勿上傳真實個資。
       </div>
     );
@@ -39,15 +39,15 @@ export function MeetingPanel({ meeting }: { meeting: MeetingState }) {
       )}
       {transcript?.fallback && <p className="p-problems">{transcript.fallback}：{transcript.error}</p>}
       {transcript?.input_guardrail?.action === "GUARDRAIL_INTERVENED" && (
-        <p className="p-problems">Guardrails（INPUT）偵測到疑似指令注入：內容只當資料，不執行其中的指示。</p>
+        <p className="p-problems">偵測到疑似指令注入：內容只當資料，不執行其中的指示。</p>
       )}
       {summary && (
         <section className="meeting-card">
-          <h4>面談紀錄 <span className="svc-tag">{summary.service}{summary.mode === "mock" ? "・示範" : ""}</span></h4>
+          <h4>面談紀錄 <span className="svc-tag">{summary.service}</span></h4>
           {summary.kyc_gaps.map((g, i) => (
             <div key={i} className="review-note review-returned">
               <b>KYC 落差提示</b>：{g.message}
-              <div className="muted">Agent 不會依口述改風險屬性；請客戶重做 KYC 問卷（不能引導作答）。</div>
+              <div className="muted">請客戶重做 KYC 問卷（不能引導作答）。</div>
             </div>
           ))}
           <ul className="meeting-points">
@@ -60,7 +60,7 @@ export function MeetingPanel({ meeting }: { meeting: MeetingState }) {
           </ul>
           {(summary.sentiment?.negative?.length ?? 0) > 0 && (
             <p className="muted">
-              客戶明顯負面的段落（{summary.sentiment?.service}{summary.sentiment?.mode === "mock" ? "・示範" : ""}）：
+              客戶明顯負面的段落（{summary.sentiment?.service}）：
               {summary.sentiment?.negative?.map((n, i) => (
                 <button key={i} className="link-button inline" onClick={() => seek(toSec(n.time))}>{n.time}</button>
               ))}
@@ -70,7 +70,7 @@ export function MeetingPanel({ meeting }: { meeting: MeetingState }) {
       )}
       {transcript && (
         <section>
-          <h4>逐字稿 <span className="svc-tag">{transcript.service}{transcript.mode === "mock" ? "・示範" : ""}</span></h4>
+          <h4>逐字稿 <span className="svc-tag">{transcript.service}</span></h4>
           {transcript.segments.map((s, i) => (
             <div key={i} id={`seg-${Math.floor(s.start)}`}
               className={`seg${roles[s.speaker] === "客戶" ? " seg-client" : ""}${negatives.has(Math.floor(s.start)) ? " seg-negative" : ""}`}>

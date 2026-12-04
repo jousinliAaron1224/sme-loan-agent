@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { displayText } from "../lib/displayText";
 import { classify, fetchLedger, money, personalHref, review, type Ledger, type Recurring, type Review, type Scope, type Transaction } from "./finance";
 import "./personal.css";
 
@@ -67,10 +68,10 @@ export function AccountsPage({ initialScope }: { initialScope: Scope }) {
   return (
     <div className="site-page personal-finance">
       <div className="pf-heading">
-        <div><a href="#/personal">個人金融</a><h1>帳戶與支出</h1>{book && <p>{book.source} · 資料日期 {book.as_of}</p>}</div>
+        <div><a href="#/personal">個人金融</a><h1>帳戶與支出</h1>{book && <p>{displayText(book.source)} · 資料日期 {book.as_of}</p>}</div>
         {book && <a className="pf-primary" href={personalHref("checkup", book.scope)}>用這段資料做健檢</a>}
       </div>
-      {error && <p className="pf-error" role="alert">{error}</p>}
+      {error && <p className="pf-error" role="alert">{displayText(error)}</p>}
       {!book && !error && <p role="status">正在讀取帳本</p>}
       {book && <>
         <section className="pf-grid" aria-label="帳戶餘額">
@@ -111,7 +112,7 @@ export function AccountsPage({ initialScope }: { initialScope: Scope }) {
         <section className="pf-card">
           <div className="pf-section-title"><h2>每日花費</h2><button type="button" className="pf-secondary" disabled={busy} onClick={analyze}>請 AI 核對交易</button></div>
           {analysis && <div className="pf-insight" aria-live="polite">
-            <p>{analysis.text}</p>
+            <p>{displayText(analysis.text)}</p>
             {analysis.possible.length > 0 && <><h3>可能的固定扣款</h3><RecurringList rows={analysis.possible} /></>}
           </div>}
           {appliedCategory && <p>交易類別：{appliedCategory}</p>}

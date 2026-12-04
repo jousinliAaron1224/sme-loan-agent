@@ -16,17 +16,16 @@ export function CloudStatusBar({ status, health, busy, onRefresh }: {
       <span className={`cloud-item light-${llmLight}`} title={health?.llm_error ?? health?.model ?? ""}>
         <i className="light" />
         {LLM_LABELS[health?.llm_provider ?? "mock"] ?? health?.llm_provider}
-        {health?.llm_provider === "mock" && <small>示範</small>}
       </span>
       {(status?.services ?? []).map((s) => (
         <span key={s.service} className={`cloud-item light-${s.light}`} title={`${s.state_label}：${s.message}`}>
           <i className="light" />
           {s.label}
-          {s.mode === "mock" ? <small>示範</small> : s.light === "red" ? <small>{s.state_label}</small> : null}
+          {s.light === "red" ? <small>{s.state_label}</small> : null}
         </span>
       ))}
       <span className="cloud-mode muted">
-        {status ? (status.mode === "aws" ? `AWS ${status.region}` : "CLOUD_MODE=mock（離線示範）") : "讀取中…"}
+        {status ? (status.mode === "aws" ? `AWS ${status.region}` : "離線模式") : "讀取中…"}
       </span>
       <button className="link-button inline" disabled={busy} onClick={onRefresh}>重新檢查</button>
     </div>
