@@ -111,8 +111,8 @@ function ProductView({ code, close }: { code: string; close: () => void }) {
     <FactsProvider value={r.facts}>
       <div className="eyebrow">{p.code}</div>
       <h2>{p.name}</h2>
-      <p><Txt t={p.plain_summary} /></p>
-      <dl className="kv" onClick={(e) => { if ((e.target as HTMLElement).closest(".n")) close(); }}>
+      <p onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(close); }}><Txt t={p.plain_summary} /></p>
+      <dl className="kv" onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(close); }}>
         {rows.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></Fragment>)}
         <dt>應備文件</dt><dd>{p.documents.map((d) => <div key={d.code}><Code c={d.code} /> {d.plain_name}</div>)}</dd>
         <dt>出處</dt><dd><a href={p.source} target="_blank" rel="noreferrer">國發會公開資料</a></dd>
@@ -154,7 +154,7 @@ function FormModal({ code, onClose }: { code: string; onClose: () => void }) {
       <div className="formbar" onClick={(e) => e.stopPropagation()}>
         <button className="btn" onClick={() => window.print()}>列印表單</button><button className="btn" onClick={onClose}>關閉</button>
       </div>
-      <div onClick={(e) => { e.stopPropagation(); if ((e.target as HTMLElement).closest(".n")) onClose(); }}>{r && <FactsProvider value={r.facts}><Sheet f={r.form} /></FactsProvider>}</div>
+      <div onClick={(e) => e.stopPropagation()} onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(onClose); }}>{r && <FactsProvider value={r.facts}><Sheet f={r.form} /></FactsProvider>}</div>
     </div>
   );
 }

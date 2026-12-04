@@ -14,6 +14,7 @@ from app.modules.sme_loan import facts as fx
 from app.modules.sme_loan import flow, service
 
 ROOT = Path(__file__).resolve().parents[2]
+UPLOADS = ["D02", "D03", "D04", "D05", "D10"]
 FIRST = "我做家具的，年底接了大單，想借500萬買木料"
 
 
@@ -56,8 +57,7 @@ def to_terms(c):
 def to_health(c, d05=True):
     to_terms(c)
     ev(c, "next")
-    ev(c, "load")
-    for d in ["D10", "D01", "D07", "D09"] + (["D05"] if d05 else []):
+    for d in UPLOADS + ["D01", "D07", "D09"] + (["D05"] if d05 else []):
         ev(c, "load", code=d)
     return ev(c, "next")["state"]
 
@@ -119,7 +119,7 @@ def test_edits_never_add_chat_only_next_does(client):
     ev(client, "next")
     assert len(state.get()["chat"]) == n + 1
     assert re.search(r"已確認申請金額 390 萬元、借款期間 24 個月，月付金約 [\d.]+～[\d.]+ 萬元。請確認應備文件。", last(client))
-    ev(client, "load")
+    ev(client, "load", code="D04")
     ev(client, "load", code="D10")
     assert len(state.get()["chat"]) == n + 1
     ev(client, "terms", status=400, amount=99_000_000)
@@ -587,7 +587,8 @@ def test_field_validation(client):
 
 def test_credit_bureau_only_after_consent(client):
     to_terms(client)
-    ev(client, "load")
+    for d in UPLOADS:
+        ev(client, "load", code=d)
     assert not any(k.startswith("jcic") for k in fx.build().d)
     ev(client, "consent")
     assert any(k.startswith("jcic") for k in fx.build().d)
@@ -689,3 +690,18 @@ def test_opening_options_and_placeholder_work(client, first):
     assert s["chat"][-1]["options"] == service.OPTIONS["collateral"]
     say(client, "無擔保品")
     assert state.get()["answers"]["collateral"] is False and "下一步" in last(client)
+
+
+def test_reupload(client):
+    to_terms(client)
+    ev(client, "next")
+    item = lambda s, c: next(i for i in panel(s, "docs")["components"][0]["data"]["items"] if i["code"] == c)
+    ev(client, "load", status=400)  # 沒有一次載入全部
+    i = item(ev(client, "load", code="D05")["state"], "D05")
+    assert i["status"] == "expired" and "5-8月" in i["file"]
+    i = item(ev(client, "load", code="D05")["state"], "D05")
+    assert i["status"] == "received" and "7-10月" in i["file"]
+    assert item(ev(client, "load", code="D05")["state"], "D05")["status"] == "received"  # 還可以再上傳
+    assert state.get()["audit"][-1]["action"].startswith("重新上傳文件")
+    ev(client, "load", code="D02")
+    assert item(ev(client, "load", code="D02")["state"], "D02")["status"] == "received"

@@ -285,7 +285,7 @@ def _checklist(c, f):
         i["form"] = i["code"] in forms.FORMS
         i["source"] = source_of(i["code"], s["docs"].get(i["code"]))
     extras = [{"key": i["key"], "name": i["need"], "file": s["extra_docs"].get(i["key"])} for i in (present.issues(f) if s["consent"] else [])]
-    return cl | {"editable": service.editable(), "fresh": not any(i["file"] for i in cl["items"]), "groups": ["記帳士或會計師", "公司自備", "銀行表格"], "extras": extras}
+    return cl | {"editable": service.editable(), "groups": ["記帳士或會計師", "公司自備", "銀行表格"], "extras": extras}
 
 
 def source_of(code: str, doc: dict | None) -> list[str]:
@@ -353,7 +353,7 @@ def event(name: str, value: dict, confirm: bool) -> dict | None:
     elif name == "terms":
         service.set_terms(value.get("amount"), value.get("months"))
     elif name == "load":
-        service.load_documents(value.get("code"))
+        service.load_documents(str(value.get("code")))
     elif name == "load_extra":
         service.load_extra(str(value.get("key")))
     elif name == "consent":

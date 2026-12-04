@@ -169,11 +169,10 @@ function CardsView({ c, send }: P) {
 function ChecklistView({ c, send, focus }: P) {
   const ui = useUi();
   const ev = useEvidence();
-  const d = c.data as { items: DocItem[]; received: number; total: number; editable: boolean; fresh: boolean; groups: string[]; extras: { key: string; name: string; file: string | null }[] };
+  const d = c.data as { items: DocItem[]; received: number; total: number; editable: boolean; groups: string[]; extras: { key: string; name: string; file: string | null }[] };
   return (
     <>
-      <div className="row sum"><b className="count">{d.received}<small>／{d.total}</small></b><span className="meter"><i style={{ width: `${(d.received / d.total) * 100}%` }} /></span>
-        {d.editable && d.fresh && <button className="btn primary" onClick={() => send("load")}>載入文件</button>}</div>
+      <div className="row sum"><b className="count">{d.received}<small>／{d.total}</small></b><span className="meter"><i style={{ width: `${(d.received / d.total) * 100}%` }} /></span></div>
       {d.groups.map((g) => {
         const list = d.items.filter((i) => i.group === g);
         return list.length > 0 && <Fold key={g} open label={<>{g}<em>{list.filter((i) => i.status === "received").length}／{list.length}</em></>}>
@@ -184,17 +183,24 @@ function ChecklistView({ c, send, focus }: P) {
                 {i.file && !i.form ? <div><button className="link sm" onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
                 {i.status === "expired" ? <div className="sub">{i.todo}</div> : i.status === "missing" ? <div className="sub">取得管道：{i.where}</div> : null}</div>
               {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>檢視表單</button>}
-              {d.editable && i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>{i.prefill ? "確認文件" : "上傳文件"}</button>}
+              {d.editable && (i.prefill ? i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>確認文件</button>
+                : <Upload again={!!i.file} done={i.status === "received"} run={() => send("load", { code: i.code })} />)}
             </div>))}
         </Fold>;
       })}
       {d.extras.length > 0 && <Fold open label={<>體檢待補文件<em>{d.extras.filter((x) => x.file).length}／{d.extras.length}</em></>}>
         {d.extras.map((x) => <div key={x.key} className={`doc${hl(focus, x.key)}`} data-f={x.key}><Status s={x.file ? "received" : "missing"} />
           <div className="grow"><b>{x.name}</b>{x.file && <div className="sub">{x.file}</div>}</div>
-          {d.editable && !x.file && <button className="btn sm primary" onClick={() => send("load_extra", { key: x.key })}>上傳文件</button>}</div>)}
+          {d.editable && <Upload again={!!x.file} done={!!x.file} run={() => send("load_extra", { key: x.key })} />}</div>)}
       </Fold>}
     </>
   );
+}
+
+function Upload({ again, done, run }: { again: boolean; done: boolean; run: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const go = async () => { setBusy(true); await new Promise((r) => setTimeout(r, 500)); await run(); setBusy(false); };
+  return <button className={done ? "btn sm" : "btn sm primary"} disabled={busy} onClick={go}>{busy ? "上傳中" : again ? "重新上傳" : "上傳文件"}</button>;
 }
 
 // ---------- health_lights ----------

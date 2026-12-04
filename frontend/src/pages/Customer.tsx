@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import { EvidenceProvider, FactsProvider } from "../components/Evidence";
+import { FactsProvider } from "../components/Evidence";
 import Panels, { type Send } from "../components/Panels";
 import Progress from "../components/Progress";
 import type { Confirm, Focus, State } from "../types";
 import { ChatLog, Composer, useAct, useUi } from "../ui";
 
-export default function Customer() {
+export default function Customer({ viewer }: { viewer: React.ReactNode }) {
   const ui = useUi();
   const act = useAct();
   const [s, set] = useState<State | null>(null);
@@ -54,7 +54,6 @@ export default function Customer() {
   const goto = async (panel: string, component: string, field: string) => { await send("open", { panel }); setFocus({ panel, component, field }); };
 
   return (
-    <EvidenceProvider>{(viewer) => (
       <div className="app">
         <Header module={s.module}>
           {s.parked.map((x) => <button key={x.index} className="btn" onClick={() => send("resume", { index: x.index })}>{x.label}</button>)}
@@ -81,7 +80,6 @@ export default function Customer() {
         )}
         {call_ && <Callback s={s} close={() => setCall(false)} pick={(slot) => track(() => act("/customer/callback", { slot }, (r) => { apply(r.state); setCall(false); }))} />}
       </div>
-    )}</EvidenceProvider>
   );
 }
 

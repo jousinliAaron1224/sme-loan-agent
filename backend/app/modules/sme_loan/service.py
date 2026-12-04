@@ -250,30 +250,27 @@ def checklist() -> dict:
     return assess.doc_list(fx.effective(), docs)
 
 
-def load_documents(code: str | None = None) -> None:
+def load_documents(code: str) -> None:
+    """上傳一份文件（示範：帶入 uploads.json 的檔案）。已有檔案就是重新上傳，帶入下一個版本。"""
     s = state.get()
     if not s["product_code"]:
         raise ActionError("請先選擇方案")
     if not editable():
         raise ActionError("案件處理中，如需補件請預約行員回電")
     up = store.load("demo/uploads.json")
-    items = {i["code"]: i for i in checklist()["items"]}
-    if code is None:
-        loaded = [c for c in up["bulk"] if c in items and items[c]["status"] == "missing"]
-        for c in loaded:
-            s["docs"][c] = dict(up["bulk"][c])
+    item = next((i for i in checklist()["items"] if i["code"] == code), None)
+    if item is None:
+        raise ActionError("本案無須此文件")
+    again = code in s["docs"]
+    if code in PREFILL:
+        s["docs"][code] = {"file": f"{PREFILL[code]}.pdf", "date": state.DEMO_DATE, "prefilled": True} | ({"sig": _terms_sig()} if code != "D07" else {})
+        verb = "確認文件"
     else:
-        if code not in items:
-            raise ActionError("本案無須此文件")
-        if code in PREFILL:
-            s["docs"][code] = {"file": f"{PREFILL[code]}.pdf", "date": state.DEMO_DATE, "prefilled": True} | ({"sig": _terms_sig()} if code != "D07" else {})
-        else:
-            src = up["next"].get(code) or up["bulk"].get(code) or {"file": f"{items[code]['name']}.pdf"}
-            s["docs"][code] = {**src, **({"periods": documents.latest_vat_periods(state.DEMO_DATE, 2)} if code == "D05" else {})}
-        loaded = [code]
-    if not loaded:
-        return
-    state.audit(OWNER, ("確認文件：" if code in PREFILL else "上傳文件：") + "、".join(items[c]["plain_name"] for c in loaded), "、".join(s["docs"][c]["file"] for c in loaded))
+        order = ("next", "first") if again else ("first", "next")
+        src = next((up[k][code] for k in order if code in up[k]), {"file": f"{item['name']}.pdf"})
+        s["docs"][code] = dict(src)
+        verb = "重新上傳文件" if again else "上傳文件"
+    state.audit(OWNER, f"{verb}：{item['plain_name']}", s["docs"][code]["file"])
 
 
 def load_extra(key: str) -> None:
@@ -284,8 +281,9 @@ def load_extra(key: str) -> None:
     item = next((i for i in present.issues(fx.build()) if i["key"] == key), None) if s["consent"] else None
     if item is None:
         raise ActionError("本案無須此文件")
+    again = key in s["extra_docs"]
     s["extra_docs"][key] = store.load("demo/uploads.json")["extra"].get(key, f"{item['need']}.pdf")
-    state.audit(OWNER, f"上傳文件：{item['need']}", s["extra_docs"][key])
+    state.audit(OWNER, f"{'重新' if again else ''}上傳文件：{item['need']}", s["extra_docs"][key])
 
 
 # ---------- 體檢 ----------
