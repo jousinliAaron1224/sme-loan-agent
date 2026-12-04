@@ -119,6 +119,17 @@
     "external",
     "company_credit"
    ]
+  },
+  {
+   "code": "S11",
+   "name": "調整申請金額",
+   "plain_name": "調整申請金額",
+   "kind": "amount",
+   "where": "直接調整",
+   "ask": "請把申請金額調整到 {limit}以下",
+   "for": [
+    "cap"
+   ]
   }
  ]
 }

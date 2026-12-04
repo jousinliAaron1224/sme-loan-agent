@@ -71,7 +71,7 @@ def base_texts(case_id: str) -> dict[str, str]:
     ind = kb.docs().get(b.get("industry_doc") or "")
     outlook = ""
     if ind:
-        outlook = ind["body"].split("展望：", 1)[-1].strip() if "展望：" in ind["body"] else ""
+        outlook = "產業展望" + ind["body"].split("展望：", 1)[-1].strip() if "展望：" in ind["body"] else ""
     others = sum(o["balance"] for o in jc["other_bank_loans"])
     findings = "；".join(f"{c['title']}：{c['a']['label']} {health.num(c['a']['value'], c['unit'])}、{c['b']['label']} "
                         f"{health.num(c['b']['value'], c['unit'])}（{health.diff_text(c)}），原因待 RM 確認" for c in cv["findings"])
@@ -150,7 +150,7 @@ def credit_report(case_id: str) -> dict:
 
 def _answer(s: dict, issue: dict) -> str:
     done = [x for x in s["todos"] if x["done"] and x["code"] in issue["supplements"]]
-    return "；".join(x["reply"].lstrip("・").replace("\n・", "；") if x["kind"] == "answer" else f"已補 {x['rm_title']}" for x in done)
+    return "；".join(x["reply"].lstrip("・").replace("\n・", "；") if x["kind"] != "doc" else f"已補 {x['rm_title']}" for x in done)
 
 
 def supplement_notice(case_id: str) -> dict | None:

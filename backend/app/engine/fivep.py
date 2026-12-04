@@ -94,7 +94,7 @@ def score(case: dict, borrower: dict, jcic: dict, external: dict, fin_rows: list
     ind = policy["industries"].get(borrower["industry_code"], {"outlook_score": 50})
     rg = last["revenue_growth"]
     parts["perspective"] = [
-        _i("industry", "產業展望", round(ind["outlook_score"] * .6), 60, f"{borrower['industry_label']}展望分數 {ind['outlook_score']}",
+        _i("industry", "產業展望", round(ind["outlook_score"] * .6), 60, f"{borrower['industry_label']}景氣{'樂觀' if ind['outlook_score'] >= 65 else '中性' if ind['outlook_score'] >= 55 else '保守'}",
            "產業概況"),
         _i("trend", "營收趨勢", 40 if rg >= .1 else 30 if rg >= 0 else 15 if rg >= -.1 else 5, 40, f"{last['year']} 年營收成長 {pct(rg)}",
            "財報")]

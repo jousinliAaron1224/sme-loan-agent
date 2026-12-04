@@ -41,6 +41,13 @@ def test_main_line(client):
     for t in s["todos"]:
         post(c, "todo", id=t["id"], text="年底出貨，發票隔年才開")
     post(c, "submit", confirm=True)
+    assert "150%" in post(c, "review", "rm", status=400)["error"]  # 額度超過內規上限
+    post(c, "return", "rm", codes=["S11"], confirm=True)
+    t = c.get("/api/customer").json()["todos"][0]
+    assert t["title"] == "請把申請金額調整到 383 萬以下"
+    post(c, "todo", id=t["id"], text="500", status=400)
+    post(c, "todo", id=t["id"], text="380")
+    post(c, "submit", confirm=True)
     assert "confirm" in post(c, "review", "rm", status=409)
     post(c, "review", "rm", confirm=True)
     assert c.get("/api/customer").json()["stage"] == "in_review"

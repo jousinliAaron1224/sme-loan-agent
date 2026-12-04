@@ -2,6 +2,7 @@
 寫入動作不在這裡執行，只回 confirm，由使用者按確認後走 service。"""
 from __future__ import annotations
 
+import re
 from typing import Any, Callable
 
 from .. import service, state
@@ -170,7 +171,8 @@ def _kb(case_id, a):
     if not hits:
         return {"say": "內規查不到這個問題。", "data": []}
     h = hits[0]
-    return {"say": f"{h['text'][:400]}", "data": hits,
+    say = re.sub(r"(?m)^\s*(?:-|\d+\.)\s+", "・", h["text"].replace("**", "")).replace("high、medium ", "")
+    return {"say": say[:400], "data": hits,
             "sources": [{"kind": "kb", "ref": x["doc_id"], "label": f"{x['title']}・{x['heading']}"} for x in hits]}
 
 

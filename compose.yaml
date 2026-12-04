@@ -1,0 +1,12 @@
+name: sme-loan-agent
+
+services:
+  app:
+    build: .
+    image: sme-loan-agent:latest
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "127.0.0.1:${HOST_PORT:-3400}:3400"
+    restart: unless-stopped

@@ -296,9 +296,24 @@ def _todo(case_id: str, code: str) -> dict:
                 "rm_title": f"{d['name']}" + (f"（{period}）" if code == "D05" else ""), "choices": []}
     if code in sup:
         x = sup[code]
+        title = x["ask"]
+        if x["kind"] == "amount":
+            lim = amount_limit(case_id)
+            if lim is None:
+                raise ActionError("這件不需要調整金額")
+            title = title.format(limit=wan(lim))
         choices = [c for k in x["for"] if k in crossval.CAUSES for c in crossval.CAUSES[k]] if x["kind"] == "answer" else []
-        return {"code": code, "kind": x["kind"], "title": x["ask"], "where": x["where"], "rm_title": x["name"], "choices": choices}
+        return {"code": code, "kind": x["kind"], "title": title, "where": x["where"], "rm_title": x["name"], "choices": choices}
     raise ActionError("沒有這個補件項目")
+
+
+def amount_limit(case_id: str) -> int | None:
+    """週轉金申請額度高於試算需求 120% 時，建議調整到的金額（取整到萬）；不適用回 None。"""
+    nd = health(case_id)["need"]
+    warn = store.policy()["wc_warn_ratio"]
+    if not nd["is_wc"] or not nd["request_to_cap"] or nd["request_to_cap"] <= warn:
+        return None
+    return int(nd["wc_cap"] * warn // 10000) * 10000
 
 
 def add_todos(case_id: str, codes: list[str], note: str, at: str | None = None) -> list[dict]:
@@ -332,6 +347,8 @@ def return_items(case_id: str) -> list[dict]:
         out.append({"code": i["code"], "name": i["name"], "group": "應備文件", "checked": i["status"] != "received",
                     "status": i["status"], "why": ""})
     for c, x in store.supplements().items():
+        if x["kind"] == "amount" and amount_limit(case_id) is None:
+            continue
         out.append({"code": c, "name": x["name"], "group": "AI 建議" if c in sug else "其他資料",
                     "checked": c in red and c not in replied, "status": "", "why": "；".join(sug.get(c, []))})
     out.sort(key=lambda r: ["AI 建議", "應備文件", "其他資料"].index(r["group"]))
@@ -364,7 +381,20 @@ def complete_todo(case_id: str, todo_id: int, reply: str = "") -> None:
     t = next((x for x in s["todos"] if x["id"] == todo_id), None)
     if t is None:
         raise ActionError("找不到這個待辦")
-    if t["kind"] == "answer":
+    if t["kind"] == "amount":
+        try:
+            amount = round(float(reply) * 10000)
+        except ValueError:
+            raise ActionError("請填金額（萬）") from None
+        lim = amount_limit(case_id)
+        if lim is not None and amount > lim:
+            raise ActionError(f"請填 {wan(lim)}以下")
+        filled = [c for c in ("D01", "D09") if s["docs"].get(c, {}).get("prefilled")]
+        set_terms(case_id, amount=amount)
+        for c in filled:  # 銀行表格用新金額重新帶入
+            load_documents(case_id, c)
+        t["reply"] = f"申請金額改為 {wan(amount)}"
+    elif t["kind"] == "answer":
         if not reply.strip():
             raise ActionError("請填寫回覆")
         from . import narrate
@@ -390,6 +420,9 @@ def send_to_review(case_id: str, confirm: bool = False) -> None:
     cl = checklist(case_id)
     if not cl["complete"]:
         raise ActionError("文件未齊：" + "、".join(i["name"] for i in cl["items"] if i["status"] != "received"))
+    ratio, limit = health(case_id)["need"]["request_to_cap"], store.policy()["wc_block_ratio"]
+    if health(case_id)["need"]["is_wc"] and ratio and ratio > limit:
+        raise ActionError(f"申請額度為試算需求的 {ratio:.0%}，內規上限 {limit:.0%}，請先退回調整金額")
     _confirm(confirm, "核准送審", [clean_text(b["name"]), f"{eff['product_code']}・{wan(eff['requested_amount'])}", f"文件 {cl['received']} 份齊備"],
              "review")
     s["stage"], s["updated"] = "in_review", state.DEMO_DATE

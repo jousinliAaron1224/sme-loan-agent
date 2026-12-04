@@ -110,7 +110,7 @@ def customer_view(case_id: str) -> dict:
     cur = bar.index("prepare" if stage == "supplement" else stage)
     out: dict[str, Any] = {
         "case_id": case_id, "company": b["name"], "stage": stage,
-        "stage_label": STAGES[stage], "bar": [{"key": k, "label": "待補件" if k == "prepare" and stage == "supplement" else STAGES[k],
+        "stage_label": "待補件" if stage == "supplement" else STAGES[stage], "bar": [{"key": k, "label": "待補件" if k == "prepare" and stage == "supplement" else STAGES[k],
                                                "state": "done" if i < cur else "now" if i == cur else "next"} for i, k in enumerate(bar)],
         "chat": s["chat"], "handoff": s["handoff"], "rm_name": state.get()["rm_name"],
         "question": {"key": q, "text": service.QUESTION_TEXT[q], "options": service.options(case_id, q)} if q else None,
