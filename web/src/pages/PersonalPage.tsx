@@ -12,7 +12,7 @@ export function PersonalPage() {
   return (
     <div className="site-page site-personal-page">
       <h1>個人金融</h1>
-      <p className="site-lead">把日常的錢和未來的計畫交給 AI 先整理，重要的決定再跟行員確認。</p>
+      <p className="site-lead">請選擇您要辦理的業務</p>
       <div className="site-svc-grid">
         {SOON.map((c) => (
           <div key={c.title} className="site-svc site-svc-soon" aria-disabled="true">
