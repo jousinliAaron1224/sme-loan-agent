@@ -58,7 +58,6 @@ export default function Customer({ viewer }: { viewer: React.ReactNode }) {
         <Header module={s.module}>
           {s.parked.map((x) => <button key={x.index} className="btn" onClick={() => send("resume", { index: x.index })}>{x.label}</button>)}
           {s.started && <button className="btn" onClick={() => send("new_chat")}>開啟新對話</button>}
-          <button className="btn line" onClick={() => setCall(true)}>{s.callback ? `已預約 ${s.callback}` : "預約行員回電"}</button>
         </Header>
         {!s.started ? (
           <main className="home">
@@ -90,7 +89,6 @@ function Header({ module, children }: { module?: string; children?: React.ReactN
       {module && <span className="mod">{module}</span>}
       <span className="tag">示範資料</span>
       <span className="grow" />
-      <span className="ai">AI 協助產生・行員覆核</span>
       {children}
     </header>
   );
