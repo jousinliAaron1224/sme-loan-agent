@@ -108,14 +108,26 @@ def research_answer(text: str, ctx: dict) -> str:
 
 # ── 客服品質（F-295）──
 ASK["service_qa"] = {
-    "batch": ("", []),
-    "pending": ("從哪一通開始？", []),
-    "handle": ("請逐項處理。", []),
-    "coaching": ("是否送出輔導？", ["送出"]),
-    "daily": ("", []),
+    "batch": ("今日 {total} 通通話待品檢，按下一步開始逐通評分與 AI 判讀。", []),
+    "pending": ("{pending} 通需處理、{normal} 通正常。從哪一通開始？", []),
+    "handle": ("請逐通選擇處理方式。", []),
+    "coaching": ("{coach} 張輔導卡已備妥，是否送出輔導？", ["送出", "先修改再送出"]),
+    "daily": ("今日摘要如下，確認後完成今日品檢。", []),
 }
-RECAP["service_qa"] = {}
+RECAP["service_qa"] = {
+    "batch": "{scored} 通品檢完成，平均 {avg} 分。",
+    "pending": "已排定處理順序。",
+    "handle": "處理完成：{coach} 通送輔導、{escalate} 件轉法遵。",
+    "coaching": "輔導卡 {sent} 張已送出。",
+}
 
 
 def service_qa_answer(text: str, ctx: dict) -> str:
-    return ""
+    t = text or ""
+    if "分數" in t or "評分" in t:
+        return "分數由程式依評分表權重加總，AI 判讀只補充發現，不改分數。"
+    if "法遵" in t or "推銷" in t:
+        return "有不當推銷或禁用語的通話可轉法遵，送出的逐字稿節錄已遮罩。"
+    if "回電" in t:
+        return f"客訴風險高的通話列入需回電清單，目前 {ctx.get('callbacks', 0)} 位。"
+    return "已收到問題，請參考目前步驟的內容。"
