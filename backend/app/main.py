@@ -23,6 +23,7 @@ from .partner.api import router as partner_router
 from .api_guide import router as guide_router, staff_router as guide_staff_router
 from .api_credit import router as credit_router
 from .guided.api import router as guided_router
+from .intake.api import router as intake_router
 from .auth.deps import ensure_workflow, request_actor, require_login, require_roles
 from .auth.roles import WEALTH_REVIEW_ROLES
 from .bank.store import BankError, BankStore
@@ -55,6 +56,7 @@ app.include_router(marketing_router)  # 流程 D 行銷企劃 API（F-130～F-14
 app.include_router(guide_router)  # 官網 AI 小幫手（/api/public/guide/*，不用登入；README 第 22 節）
 app.include_router(guide_staff_router)  # 後台留言單（/api/guide/*，F-274）
 app.include_router(guided_router)  # 後台引導式工作頁共用 API（F-284，/api/{module}/guided/*）
+app.include_router(intake_router)  # 後台收件（企業端送件 → 行員推進節點，/api/intake/*，交接 #2）
 app.include_router(partner_router)  # 客戶端（組員程式照抄，/api/partner/*，不用行員登入；README 第 19 節）
 
 
@@ -400,6 +402,8 @@ def reset() -> dict:
     reset_guide()  # 小幫手的對話與 IP 計數（留言單只增不改，不清）
     from .guided.engine import reset_all as reset_guided
     reset_guided()  # 後台引導式工作頁的進度
+    from .intake.api import reset as reset_intake
+    reset_intake()  # 後台收件案件（轉授信審查加進流程 A 的案件一併拿掉）
     return {"status": "reset", "as_of": store.as_of.isoformat()}
 
 

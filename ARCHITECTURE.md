@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`606a76f`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`5656a89`
 
 ## 1. 鳥瞰
 
@@ -244,7 +244,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/payroll/handler.py` | 接到模組對照表的介面；約定書 `FORMS`、媒體檔下載 `media_file()` | `GET /api/partner/payroll/media` |
 | `backend/app/partner/__init__.py` | package 標記 | 照抄 |
 | `backend/app/partner/api.py` | 客戶端 API（原組員 `main.py`）：`router`（前綴 `/api/partner`，自訂 `route_class` 維持原本錯誤形狀 400 `{error}`／404／409 `{confirm}`）：health、demo/reset、modules、customer（狀態）、customer/chat、customer/event、customer/callback、customer/estimate、customer/forms/{code}、products/{code}、documents/{code}、sources、source-images/{檔名}（防路徑穿越）、bank/case、bank/events；`reset()` | 整合時改過 |
-| `backend/app/partner/bank.py` | 銀行端模式（auto 逐站自動通過／external） | 照抄 |
+| `backend/app/partner/bank.py` | 銀行端模式（auto 逐站自動通過／external／intake 後台人工推進） | 照抄；加了 intake：節點帶 `intake_case` 時查 `app/intake/store.passed`，auto 通過時同步回後台；`mode()` 先看 `/api/intake/mode` 的執行中切換 |
 | `backend/app/partner/config.py` | 設定：`PARTNER_DATA_DIR`（預設 `data/partner`）、`PARTNER_RUNTIME_DIR`（預設 `data/partner/runtime`，不進 git） | 整合時改過 |
 | `backend/app/partner/evidence.py` | 憑證（每個數字附來源文件與位置） | 照抄 |
 | `backend/app/partner/panels.py` | 工作面板資料 | 照抄 |
@@ -303,6 +303,20 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guide/tools.py` | 小幫手工具（只推薦目錄內功能） | |
 | `backend/app/guide/llm.py` | 經 LLM 閘道；mock 模式走 `mock_gateway()`、真模型失敗退回劇本 | |
 | `backend/app/guide/agent.py` | 對話迴圈 → NDJSON 事件 | |
+### backend/app/intake/
+
+這個資料夾做什麼：後台收件（`docs/後台交接/README.md` 第 3、5 節 #2 #4 #5）。企業端模組（企業貸款、企業開戶、薪資轉帳；進口開狀客戶端未做，用示範案件）送出時，各模組 `service` 送出處加一行掛勾 `intake.hook.submitted(ID)` 建案件；行員在 `#/intake`（主代理接路由）看案件、推進銀行端節點。記憶體儲存，重啟消失；稽核只增不改。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `backend/app/intake/` | 後台收件 | |
+| `backend/app/intake/__init__.py` | 說明 | 案件格式 `{module, case_id, submitted_at, payload, internal, nodes:[{id,label,status}], current}` |
+| `backend/app/intake/store.py` | 案件與稽核（記憶體）、`advance`、`passed`／`sync`（給 `partner/bank.py`）、執行中模式切換 | `internal` 只在 `/api/intake/*`，不進 `/api/partner/*`（鐵律 30） |
+| `backend/app/intake/hook.py` | 送出掛勾：依模組整理 payload／internal（企業開戶：洗錢防制風險評分、婉拒情形；薪轉：媒體檔原文），在企業端銀行節點記 `intake_case` | 出錯只寫稽核，不擋客戶送件 |
+| `backend/app/intake/media.py` | 薪轉媒體檔解析（`data/partner/payroll/media_format.json`）：筆數、總金額、錯誤筆數、尾錄核對 | |
+| `backend/app/intake/demo.py` | 示範進口開狀案件（虛構；B003） | |
+| `backend/app/intake/api.py` | `/api/intake/cases`（清單／明細）、`/cases/{id}/advance`、`/cases/{id}/refer-credit`（進口開狀 → 流程 A 案件清單加一筆，記憶體）、`/mode`（GET／PUT auto｜intake）、`/demo/trade-lc`、`reset()`（`/api/reset` 呼叫） | 權限（工程預設）：企業貸款、進口開狀 → rm、credit_reviewer、admin；企業開戶、薪資轉帳 → rm、admin |
+
 ### backend/app/guided/
 
 這個資料夾做什麼：後台引導式工作頁共用層（F-282～F-284，README 第 23 節、鐵律 35～36）。各模組只寫自己的 `<module>/guided.py`（`FLOW`），說明見 `docs/guided-module-howto.md`。
@@ -628,6 +642,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_payroll.py` | 薪資轉帳：檢查碼、示範名單剛好 3 筆錯誤、媒體檔固定長度與檔尾、遮罩、分派、從空白走到送出、修正名單不影響上傳步驟、中途問答 8 題、未開戶擋下 | 一律 mock |
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
+| `backend/tests/test_intake.py` | T-HN-230～236 後台收件 | 送件產生案件、媒體檔解析、後台模式推進後 `/api/partner/*` 進度跟著變、auto 同步、internal 不進 partner API、權限、轉授信審查 |
 | `backend/tests/test_guided_engine.py` | T-HN-157、158（引擎部分） | 假模組走狀態機：必填、回上一步保留值、stale、stopped、改值不跑 AI、送出、重新開始 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
@@ -876,6 +891,16 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/auth/AdminUsersPage.tsx` | 帳號管理（F-88，`#/admin/users`） | 帳號列表（F-253：頭像＋姓名、Email、角色下拉〔只顯示角色名〕、權限下拉、「重設密碼」〔確認對話框〕；上次登入與預設密碼標籤不顯示，API 照回；無副標與說明小字）；後端錯誤（409 最後一位管理員）直接顯示；分頁「操作紀錄」（F-95，`api.adminAudit()`） |
 | `frontend/src/auth/UserMenu.tsx` | 使用者按鈕與選單（F-87） | 紅色膠囊（頭像＋姓名＋▾）；選單：姓名、角色、部門、個人帳戶、修改密碼（對話框）、登出；管理員多帳號管理、其他示範 › 流程 R；點外面或 Esc 關閉 |
 | `frontend/src/auth/AdminTools.tsx` | F-281 管理員工具：「檢視身分」（財管、授信頁切 `?view=`）、「系統狀態」彈窗（模型＋服務狀態列）、「重置 Demo」確認框（重置後重新整理） | 只有管理員的選單會放 |
+
+### frontend/src/intake/
+
+這個資料夾做什麼：後台收件頁（`IntakePage`，建議路由 `#/intake`）。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `frontend/src/intake/` | 後台收件頁 | |
+| `frontend/src/intake/IntakePage.tsx` | 左：案件清單（模組、客戶、送件時間、目前節點）；右：節點列＋「推進到下一步」、進口開狀「開狀額度屬授信」＋「轉授信審查」、薪轉媒體檔筆數／總金額／錯誤筆數、客戶送出內容、內部欄位（標「內部」）、稽核；上方切換自動／後台人工推進 | 直接用 `authFetch`，不改 `api.ts` |
+| `frontend/src/intake/intake.css` | 樣式（前綴 `ik-`） | |
 
 ### frontend/src/guided/
 

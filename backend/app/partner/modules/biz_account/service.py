@@ -237,6 +237,8 @@ def book(confirm: bool) -> None:
     state.audit(OWNER, "確認預約臨櫃面簽", f"{b['date']} {b['time']} {b['branch']}")
     s["progress"] = nodes()
     progress.start(s["progress"])
+    from ....intake.hook import submitted as intake_submitted  # 後台收件掛勾（app/intake）
+    intake_submitted(ID)
     s["panels"] = []
     who = "請代理人攜帶授權書、身分證明文件正本與印鑑親臨辦理。" if agent() else "請負責人攜帶身分證明文件正本與印鑑親臨辦理。"
     say(f"已預約 {md(b['date'])} {b['time']} {b['branch']}辦理開戶。{who}")
