@@ -52,7 +52,7 @@ def client(client, monkeypatch, tmp_path):
 
 ROOT = Path(__file__).resolve().parents[2]
 UPLOADS = ["D02", "D03", "D04", "D05", "D10"]
-FIRST = "我做家具的，年底接了大單，想借500萬買木料"
+FIRST = "我做家具的，公司成立5年，年底接了大單，想借500萬買木料"
 
 
 def ev(c, name, status=200, confirm=False, **value):
@@ -720,6 +720,13 @@ def test_opening_options_and_placeholder_work(client, first):
     if "amount" not in state.get()["answers"]:
         assert "融資額度需求" in last(client)
         s = say(client, "500 萬元")["state"]
+    # 欄位預設空白：產業別、營運年資要由客戶在對話中提供
+    if "industry" not in state.get()["answers"]:
+        assert "營業項目" in last(client)
+        say(client, "我們做家具")
+    assert "營運年資" in last(client)
+    s = say(client, "公司成立 5 年")["state"]
+    assert state.get()["answers"]["industry"] == "家具製造" and state.get()["answers"]["years"] == 5
     assert s["chat"][-1]["options"] == service.OPTIONS["collateral"]
     say(client, "無擔保品")
     assert state.get()["answers"]["collateral"] is False and "下一步" in last(client)
@@ -804,6 +811,16 @@ def test_partner_mock_dispatch_helper():
     assert r.tool_calls[0].name == "book_callback"
 
 
+def test_basic_form_starts_blank(client):
+    """零預設資料：第一句話只填客戶講到的欄位；產業別、營運年資沒提到就空白並追問。"""
+    s = say(client, "想借 300 萬買木料")["state"]
+    a = state.get()["answers"]
+    assert "industry" not in a and "years" not in a
+    f = {x["key"]: x for x in panel(s, "basic")["components"][0]["data"]["fields"]}
+    assert f["industry"]["value"] is None and f["years"]["value"] is None and f["industry"]["src"] == "empty"
+    ev(client, "next", status=400)
+
+
 def test_other_purpose_free_text(client):
     """資金用途選「其他」自行輸入：存客戶原文，比對方案時對不到類別就以營運週轉評估。"""
     assert service.OPTIONS["purpose"][-1] == "其他："
@@ -811,6 +828,7 @@ def test_other_purpose_free_text(client):
     a = state.get()["answers"]
     assert s["started"] and a["purpose"] == "other" and a["purpose_note"] == "償還供應商貨款"
     say(client, "500 萬元")
+    say(client, "我們做家具，公司成立 5 年")
     say(client, "無擔保品")
     assert service.short_purpose() == "償還供應商貨款" and state.get()["purpose_text"] == "償還供應商貨款"
     assert service.profile()["purpose"] == "working_capital" and service.recommend()

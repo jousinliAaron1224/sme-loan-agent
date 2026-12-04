@@ -23,10 +23,13 @@ def tool(name: str, desc: str, props: dict | None = None, required: list[str] | 
     return deco
 
 
+INDUSTRIES = [x["label"] for x in store.policy()["industries"].values()]
+
+
 @tool("save_fields", "把客戶說到的申貸條件填進表單（只填客戶明確提到的），由客戶按下一步確認",
       {"purpose": {"type": "string", "enum": ["working_capital", "capex", "startup", "green", "other"], "description": "買料發薪備貨＝working_capital；設備裝修＝capex；開業＝startup；節能＝green；客戶訊息以「其他：」開頭＝other"},
        "purpose_note": {"type": "string", "description": "purpose 為 other 時必填：「其他：」後客戶自行輸入的用途原文"},
-       "amount": {"type": "integer", "description": "新台幣元"}, "industry": {"type": "string"}, "years": {"type": "integer"}, "collateral": {"type": "boolean"}})
+       "amount": {"type": "integer", "description": "新台幣元"}, "industry": {"type": "string", "enum": INDUSTRIES, "description": "依客戶描述的營業項目選最接近的一項；沒提到就不要填"}, "years": {"type": "integer", "description": "營運年資（年）；客戶沒提到就不要填，也不要推算"}, "collateral": {"type": "boolean"}})
 def _save(a):
     if not flow.drafting():
         raise ActionError("申請已送出，如需修改請預約行員回電。")

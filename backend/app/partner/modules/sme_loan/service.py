@@ -38,12 +38,9 @@ def greet() -> None:
 
 # ---------- 開始 ----------
 def begin() -> None:
-    """第一句話進到企業貸款：右側出現工作頁，已知的公司資料先填好。"""
-    s, b = state.get(), store.borrower(CID)
+    """第一句話進到企業貸款：右側出現工作頁。欄位一律空白（零預設資料），只由客戶在對話中說的內容填入。"""
+    s = state.get()
     s["module"] = "sme-loan"
-    years = int(state.DEMO_DATE[:4]) - b["founded_year"]
-    s["answers"] |= {"industry": b["industry_label"], "years": years}
-    s["answer_src"] |= {"industry": "ai", "years": "ai"}
     state.audit(AI, "開啟企業貸款", "第一句話")
     s["at"] = "basic"
 

@@ -119,7 +119,8 @@ function FieldRow({ f, locked, send, focus }: { f: Field; locked: boolean; send:
       {f.kind === "choice" && <div className="chips" id={`f-${f.key}`}>{f.options!.map((o) => (
         <button key={o.label} type="button" disabled={locked} aria-pressed={o.value === f.value} className={o.value === f.value ? "chip on" : "chip"} onClick={() => set(o.value)}>{o.label}</button>))}</div>}
       {f.kind === "select" && <select id={`f-${f.key}`} disabled={locked} value={f.value ?? ""} onChange={(e) => set(f.numeric ? Number(e.target.value) : e.target.value)}>
-        {!f.options!.some((o) => o.value === f.value) && <option value={f.value ?? ""}>{f.value ?? ""}</option>}
+        {f.value == null || f.value === "" ? <option value="" disabled>請選擇</option>
+          : !f.options!.some((o) => o.value === f.value) && <option value={f.value}>{f.value}</option>}
         {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
       {f.kind === "text" && <input id={`f-${f.key}`} type="text" disabled={locked} maxLength={200} value={t}
         onChange={(e) => setT(e.target.value)} onBlur={() => { if (t.trim() && t !== shown) set(t); }}
