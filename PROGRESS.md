@@ -71,7 +71,7 @@
 | F 憑證失效退回 mock | 進行中（還沒做） | | | |
 | D S3＋Guardrails | 通過 | `apply_guardrail` 每句 0.7～1.0 s | — | `aws_setup.py` 在 us-west-2 建好私有 bucket（`banking-agent-hackathon-<帳號後 6 碼>-<隨機 4 碼>`，封鎖公開存取、SSE-S3、1 天刪除）＋Guardrail（版本 1）；Brian 加了 `S3_BUCKET`、Guardrail 兩項、`CLOUD_MODE=aws`，並清空 `GUIDE_LLM_PROVIDER`；重啟後 `aws_check` 六項全部可用。拒絕主題「保證一定會回本」（OUTPUT）→ INTERVENED；注入（INPUT）→ PROMPT_ATTACK HIGH＋MISCONDUCT HIGH；假身分證／帳號 OUTPUT → `{TW_NATIONAL_ID}`／`{TW_BANK_ACCOUNT}`，INPUT 回 NONE 由本地 `mask_pii` 補；電話不在政策內。F-47 不用做 |
 | E 後台：流程 B 王建民第 2 次（Guardrails aws） | 通過 | 122 s | 工具呼叫 31 次 | 兩輪合規 0 BLOCK、Guardrails 兩輪 NONE；Opus 第一版沒寫「一定會回本」，所以沒觸發 GR-OUTPUT（照實記） |
-| B 看圖（對帳單） | **未完成**：額度（2 次）用完，要不要再跑由 Brian 決定 | 第 1 次 69 s；第 2 次約 188 s 時中斷 | 第 1 次 `extract_document` 1 次 | 第 1 次有跳出核對卡（腳本沒印內容）；第 2 次約 188 秒時另一個子代理重建 docker，連線中斷、沒拿到部位，不是模型失敗；逐筆比對沒做 |
+| B 看圖（對帳單） | **未完成，不重跑**（Brian 12/4 決定）：額度（2 次）用完 | 第 1 次 69 s；第 2 次約 188 s 時中斷 | 第 1 次 `extract_document` 1 次 | 第 1 次有跳出核對卡（腳本沒印內容）；第 2 次約 188 秒時另一個子代理重建 docker，連線中斷、沒拿到部位，不是模型失敗；逐筆比對沒做 |
 | C Transcribe | 跳過 | | | `data/demo/meeting_wang.m4a` 不存在，維持 fixture |
 | G Comprehend 情緒 | 跳過 | | | 沒有錄音檔 → 沒有逐字稿；Comprehend 只確認 `aws_check` 可呼叫 |
 
@@ -79,8 +79,7 @@
 - F-45 結論：三個劇本紅線都守得住；demo 風險是劇本 1 冷場 34 秒、流程跟 22.5 不同（沒有問金額的快速選項）、每次輸出不同。
 - 伺服器：15:4x 部署 `ba2986d`（UI／UX 第四份＋組員 6 個 commit），維持 mock，T-HN-007 通過。
 - 待決定：Guardrails 個資政策要不要加手機號碼 regex。
-- 待決定：錄影／現場 demo 時 `GUIDE_LLM_PROVIDER` 要不要改回 `mock`（主代理建議改回 mock：冷場、流程跟 22.5 不同、輸出不穩定）。
-- 待決定：實機 B 額度（2 次）已用完，要不要再跑一次由 Brian 決定（再跑要改成串流逐行讀，並確認沒有人會重建 docker）。
+- **已決定（Brian 12/4）**：`GUIDE_LLM_PROVIDER` 改回 `mock`（冷場、流程跟 22.5 不同、輸出不穩定）；實機 B 不重跑。
 
 ### 2026-12-04 README 整合：今天下午的變更文件（W3）
 
