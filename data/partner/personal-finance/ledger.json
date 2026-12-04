@@ -1,0 +1,36 @@
+{
+  "name": "陳小安（虛構）",
+  "source": "陳小安的示範帳本",
+  "period_start": "2026-09-01",
+  "as_of": "2026-11-15",
+  "accounts": {
+    "main": {"seed": "ACC-P001-01", "last_four": "0301"},
+    "savings": {"seed": "ACC-P001-02", "last_four": "0302"}
+  },
+  "monthly_transactions": [
+    {"id": "rent", "day": 1, "amount": -20000, "description": "房租扣繳", "merchant": "房租", "category": "房租", "kind": "fixed"},
+    {"id": "salary", "day": 3, "amount": 50000, "description": "薪資入帳", "merchant": "示範雇主", "kind": "salary"},
+    {"id": "meals-a", "day": 4, "amount": -2500, "description": "餐費", "merchant": "街坊餐館", "category": "餐飲"},
+    {"id": "transfer-out", "day": 5, "amount": -4000, "description": "轉至自己的數位儲蓄帳戶", "merchant": "本人帳戶", "kind": "transfer"},
+    {"id": "transfer-in", "day": 5, "account": "savings", "amount": 4000, "description": "由自己的活期帳戶轉入", "merchant": "本人帳戶", "kind": "transfer"},
+    {"id": "delivery-a", "day": 6, "amount": -1500, "description": "外送餐費", "merchant": "外送平台", "category": "餐飲", "group": "外送"},
+    {"id": "telecom", "day": 7, "amount": -800, "description": "電信月租", "merchant": "電信", "category": "生活必需品", "kind": "fixed", "subscription": true},
+    {"id": "transit-a", "day": 8, "amount": -1500, "description": "捷運加值", "merchant": "捷運", "category": "通勤"},
+    {"id": "groceries-a", "day": 9, "amount": -2200, "description": "超市與日用品", "merchant": "社區超市", "category": "生活必需品"},
+    {"id": "ai", "day": 11, "amount": -500, "description": "AI 工具月費", "merchant": "AI 工具", "category": "生活必需品", "kind": "fixed", "subscription": true},
+    {"id": "mobile-pay", "day": 12, "account": "savings", "amount": -800, "description": "行動支付代收 生活市集", "merchant": "生活市集", "category": "待分類"},
+    {"id": "ticket", "day": 13, "amount": -1500, "description": "藝文門票刷卡", "merchant": "藝文售票", "category": "娛樂", "kind": "card_purchase", "statement": "ticket"},
+    {"id": "ticket-payment", "day": 15, "amount": -1500, "description": "信用卡帳單扣繳", "merchant": "信用卡繳款", "kind": "card_payment", "statement": "ticket"},
+    {"id": "meals-b", "day": 19, "amount": -2500, "description": "餐費", "merchant": "街坊餐館", "category": "餐飲"},
+    {"id": "delivery-b", "day": 20, "amount": -1500, "description": "外送餐費", "merchant": "外送平台", "category": "餐飲", "group": "外送"},
+    {"id": "transit-b", "day": 22, "amount": -1500, "description": "公車與火車", "merchant": "交通票券", "category": "通勤"},
+    {"id": "video", "day": 23, "amount": -400, "description": "影音訂閱月費", "merchant": "影音", "category": "娛樂", "kind": "fixed", "subscription": true},
+    {"id": "groceries-b", "day": 24, "amount": -3000, "description": "超市與日用品", "merchant": "社區超市", "category": "生活必需品"},
+    {"id": "cloud", "day": 25, "amount": -300, "description": "雲端空間月費", "merchant": "雲端", "category": "生活必需品", "kind": "fixed", "subscription": true},
+    {"id": "leisure", "day": 27, "amount": -1500, "description": "休閒活動", "merchant": "休閒活動", "category": "娛樂"},
+    {"id": "loan", "day": 28, "amount": -5000, "description": "既有貸款每月還款", "merchant": "既有貸款", "kind": "loan"}
+  ],
+  "dated_transactions": [
+    {"id": "repair", "date": "2026-09-18", "amount": -1200, "description": "臨時家電維修", "merchant": "家電維修", "category": "生活必需品", "one_off": true}
+  ]
+}

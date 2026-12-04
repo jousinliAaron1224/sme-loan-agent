@@ -1,0 +1,155 @@
+.personal-finance {
+  display: grid;
+  gap: 18px;
+}
+.personal-finance h2,
+.personal-finance h3 { margin: 0; }
+.personal-finance h2 { font-size: 1.1rem; }
+.personal-finance h3 { font-size: 1rem; }
+.personal-finance p { margin: 0; }
+.personal-finance .pf-heading,
+.personal-finance .pf-section-title,
+.personal-finance .pf-actions,
+.personal-finance .pf-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.personal-finance .pf-heading { margin-bottom: 4px; }
+.personal-finance .pf-heading h1 { margin-block: 4px; }
+.personal-finance .pf-heading p,
+.personal-finance .pf-muted { color: var(--muted); }
+.personal-finance .pf-heading a:not(.pf-primary):not(.pf-secondary) { color: var(--brand-dark); }
+.personal-finance .pf-grid,
+.personal-finance .pf-split {
+  display: grid;
+  gap: 14px;
+}
+.personal-finance .pf-grid { grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr)); }
+.personal-finance .pf-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.personal-finance .pf-card {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: clamp(14px, 2.5vw, 24px);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--card-shadow);
+}
+.personal-finance .pf-value { font-size: clamp(1.25rem, 2.5vw, 1.65rem); font-weight: 700; }
+.personal-finance .pf-value,
+.personal-finance td,
+.business-root .pf-loan-cashflow td { font-variant-numeric: tabular-nums; }
+.personal-finance .pf-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(165px, 100%), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+.personal-finance .pf-categories div {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg);
+}
+.personal-finance .pf-categories dd { margin: 2px 0 0; font-weight: 700; }
+.personal-finance .pf-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+}
+.personal-finance .pf-filters label { display: grid; gap: 4px; }
+.personal-finance :is(input:not([type="checkbox"]), select) {
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid #b8b8bc;
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+.personal-finance input[type="number"] { width: 9ch; }
+.personal-finance input[type="checkbox"] { accent-color: var(--brand); }
+.personal-finance :is(.pf-primary, .pf-secondary, .pf-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--brand);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--brand-dark);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.personal-finance .pf-primary { background: var(--brand); color: white; }
+.personal-finance .pf-primary:hover { background: var(--brand-dark); }
+.personal-finance .pf-secondary:hover { background: var(--brand-tint); }
+.personal-finance .pf-link { justify-content: start; border-color: transparent; text-decoration: underline; }
+.personal-finance button:disabled { opacity: .6; cursor: default; }
+.personal-finance :focus-visible,
+.business-root .pf-loan-cashflow summary:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.personal-finance .pf-toggle { display: flex; align-items: baseline; gap: 8px; cursor: pointer; }
+.personal-finance .pf-adjustment {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+}
+.personal-finance .pf-cut { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.personal-finance .pf-adjustment > small { grid-column: 1 / -1; }
+.personal-finance .pf-classify { display: grid; gap: 3px; }
+.personal-finance .pf-inline { justify-content: start; gap: 6px; }
+.personal-finance .pf-classify .pf-link { justify-self: start; padding-inline: 0; }
+.personal-finance .pf-insight,
+.personal-finance .pf-error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--brand-tint);
+}
+.personal-finance .pf-insight h3 { margin: 8px 0; }
+.personal-finance .pf-error { color: var(--brand-dark); }
+.personal-finance .pf-day { border-top: 1px solid var(--line); }
+.personal-finance .pf-day > summary { padding: 10px 0; font-weight: 600; }
+.personal-finance .pf-day > summary span { float: right; }
+.personal-finance summary,
+.business-root .pf-loan-cashflow summary { cursor: pointer; }
+.personal-finance .pf-table,
+.business-root .pf-loan-cashflow .pf-table { overflow-x: auto; }
+.personal-finance .pf-table table,
+.business-root .pf-loan-cashflow table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+.personal-finance :is(th, td),
+.business-root .pf-loan-cashflow :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  vertical-align: top;
+}
+.personal-finance small,
+.business-root .pf-loan-cashflow small { display: block; color: var(--muted); }
+.business-root .pf-loan-inputs { margin: 12px 0; }
+.business-root .pf-loan-inputs .row { flex-wrap: wrap; }
+.business-root .pf-budget-source,
+.business-root .pf-loan-cashflow p { margin: 8px 0 0; font-size: .9em; color: var(--sub); }
+.business-root .pf-loan-cashflow { margin: 8px 0 14px; }
+.business-root .pf-loan-cashflow summary { font-weight: 600; }
+.business-root .pf-loan-cashflow small { color: var(--sub); }
+
+@media (max-width: 760px) {
+  .personal-finance .pf-split { grid-template-columns: 1fr; }
+}

@@ -7,6 +7,7 @@ export class NeedConfirm extends Error {
 
 /** 後端掛在 /api/partner（不需行員 token，所以用一般 fetch，不用本 repo 的 authFetch）。 */
 export const API_BASE = "/api/partner";
+export const PERSONAL_LOAN_PATH = "/personal-loan";
 /** 原始憑證圖檔（組員原本是靜態掛載 /sources/<檔名>）。 */
 export const SOURCE_IMG_BASE = "/api/partner/source-images/";
 

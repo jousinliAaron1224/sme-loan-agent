@@ -1,12 +1,12 @@
 // AI 小幫手前端 mock（只在網址有 ?demo=1 時用；後端 mock_guide.py 好了之後就不需要）。
-// 能走完變更文件第 9 節劇本 1（小吃店→貸款申請＋文件準備）、2（存錢→理財規劃灰卡→留言）、4（ATM 詐騙→緊急卡），
+// 能走完變更文件第 9 節劇本 1（小吃店→貸款申請＋文件準備）、2（存錢→理財健檢）、4（ATM 詐騙→緊急卡），
 // 另外粗略涵蓋劇本 3（進度追蹤）、5（股票紅線）、6（FAQ＋遮罩提醒）。目錄內容照第 7.1 節。
 import type { ChatRequest, EmergencySection, FeatureCard, FeatureEntry, GuideEvent, HandoffRequest, HandoffResponse } from "./types";
 
 const CATALOG: FeatureEntry[] = [
-  { id: "personal.planning", name: "理財規劃", segment: "personal", summary: "了解自己的收支，AI 幫您排出存錢與投資的方向", route: "#/personal", status: "coming_soon" },
-  { id: "personal.retirement", name: "退休試算", segment: "personal", summary: "算算退休要準備多少錢、每月要存多少", route: "#/personal", status: "coming_soon" },
-  { id: "personal.account", name: "帳戶與轉帳", segment: "personal", summary: "查餘額、轉帳、常用帳戶", route: "#/personal", status: "coming_soon" },
+  { id: "personal.loan", name: "個人信貸", segment: "personal", summary: "試算還款壓力、比較貸款方案、準備申請", route: "#/personal/loan", status: "available" },
+  { id: "personal.planning", name: "理財健檢", segment: "personal", summary: "預估月底結餘與存款目標達標時間", route: "#/personal/checkup", status: "available" },
+  { id: "personal.account", name: "帳戶與支出", segment: "personal", summary: "查餘額、看每日花費與固定扣款", route: "#/personal/accounts", status: "available" },
   { id: "business.loan_apply", name: "貸款申請", segment: "business", summary: "週轉金、設備等融資，線上先填基本資料", route: "#/business", status: "available" },
   { id: "business.documents", name: "文件準備", segment: "business", summary: "申請前要準備哪些文件，AI 逐項檢查", route: "#/business", status: "available" },
   { id: "business.precheck", name: "送件前體檢", segment: "business", summary: "送件前先看哪裡可能被退件", route: "#/business", status: "available" },
@@ -106,16 +106,22 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     c.stage = "start";
     const amount = msg.replace(/[。！!]/g, "").slice(0, 12);
     const summary = `想開始存錢理財，每月大約可存 ${amount}，想請理專協助規劃`;
-    say("「理財規劃」很適合您，不過這個功能即將推出。可以先留言給行員，請理專聯絡您。");
-    out.push({ type: "feature_cards", cards: [card("personal.planning", "先看清楚收支，再排出存錢與投資的方向")], summary });
+    say("可到理財健檢試算月底結餘及存款目標。");
+    out.push({ type: "feature_cards", cards: [card("personal.planning", "算出每月結餘，以及多久能達到存款目標")], summary });
     out.push({ type: "handoff_form", summary });
     return out;
   }
 
   // 劇本 5：紅線（不點名商品）
   if (has(msg, ["股票", "基金", "買哪", "哪支", "報明牌"])) {
-    say("我不能推薦特定的股票或基金，適不適合要看您的風險承受度和目標。可以先用「理財規劃」整理自己的狀況，或留言請理專聯絡您。");
-    out.push({ type: "feature_cards", cards: [card("personal.planning", "先了解自己的風險承受度，再談要怎麼投資")], summary: "想了解投資方向，請理專協助" });
+    say("我不能推薦特定的股票或基金。您可用理財健檢整理收支，並留言請理專說明投資問題。");
+    out.push({ type: "feature_cards", cards: [card("personal.planning", "先整理每月收支與存款目標")], summary: "想了解投資方向，請理專協助" });
+    return out;
+  }
+
+  if (has(msg, ["個人信貸", "個人貸款", "居家翻修", "信貸"]) && !has(msg, ["公司", "企業", "商家"])) {
+    say("可先做個人信貸試算。");
+    out.push({ type: "feature_cards", cards: [card("personal.loan", "先比較還款月付與月底結餘")], summary: msg.slice(0, 80) });
     return out;
   }
 
@@ -172,16 +178,15 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     return out;
   }
 
-  if (has(msg, ["退休"])) {
-    const summary = "想規劃退休，了解要準備多少錢";
-    say("「退休試算」適合您，不過這個功能即將推出。可以先留言給行員，請理專聯絡您。");
-    out.push({ type: "feature_cards", cards: [card("personal.retirement", "算算退休要準備多少、每月要存多少")], summary });
+  if (has(msg, ["退休", "轉帳", "匯款"])) {
+    say("您可留下需要協助的項目，請行員聯絡您。");
+    out.push({ type: "handoff_form", summary: msg.slice(0, 80) });
     return out;
   }
 
-  if (has(msg, ["帳戶", "轉帳"])) {
-    say("「帳戶與轉帳」即將推出。急著處理的話，可以留言給行員，我們會聯絡您。");
-    out.push({ type: "feature_cards", cards: [card("personal.account", "查餘額、轉帳都在這裡")], summary: "有帳戶或轉帳的問題" });
+  if (has(msg, ["帳戶", "餘額", "支出", "花費", "訂閱"])) {
+    say("可從帳戶與支出查看示範帳本。");
+    out.push({ type: "feature_cards", cards: [card("personal.account", "查看餘額、每日花費與固定扣款")], summary: msg.slice(0, 80) });
     return out;
   }
 
@@ -190,7 +195,7 @@ function plan(c: Conv, msg: string): GuideEvent[] {
     c.stage = "ask_need";
     c.asked += 1;
     say("好的！您想處理什麼？");
-    out.push({ type: "choices", options: ["開始存錢／理財", "規劃退休", "帳戶、轉帳問題", "其他"] });
+    out.push({ type: "choices", options: ["試算個人信貸", "開始存錢／理財", "看帳戶與支出", "其他"] });
     return out;
   }
 

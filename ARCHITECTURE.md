@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`6d532cd`
+- 對應 commit：基準 `1970119`。整合紀錄見 [PROGRESS](PROGRESS.md#2026-12-04-個人端共用帳本與健檢)。
 
 ## 1. 鳥瞰
 
@@ -227,6 +227,20 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/llm/` | 模型轉接 | |
 | `backend/app/partner/modules/` | 模組 | |
 | `backend/app/partner/modules/sme_loan/` | 企業貸款 | |
+| `backend/app/partner/modules/personal_loan/` | 官網個人信貸 | 獨立於企業客戶的 Demo 對話 |
+| `backend/app/partner/modules/personal_loan/__init__.py` | 套件標記 | |
+| `backend/app/partner/modules/personal_loan/agent.py` | 對話欄位擷取 | 走既有模型閘道，離線由 `mock_partner.py` 呼叫擷取規則 |
+| `backend/app/partner/modules/personal_loan/engine.py` | 本息平均攤還與壓力試算 | 收入下滑只重算結餘與緩衝判定 |
+| `backend/app/partner/modules/personal_loan/session.py` | 個人對話、步驟、草稿與稽核 | `personal-state.json`，與企業的 `state.json` 分開 |
+| `backend/app/partner/modules/personal_loan/service.py` | 追問、欄位說明、草稿與送件確認 | 確認後帶入最近完整月的收支，試算另列節省情境。用已確認輸入判斷步驟失效 |
+| `backend/app/partner/modules/personal_loan/present.py` | 組合共用工作頁元件 | 表單、方案與試算卡、收支來源、文件清單、預覽、進度 |
+| `backend/app/partner/modules/personal_loan/cases.py` | 儲存送件時快照 | `personal-cases.json`，同一送件確認沿用案號 |
+| `backend/app/partner/modules/personal_finance/` | 官網個人帳本與理財健檢 | 與個人信貸共用一份示範資料 |
+| `backend/app/partner/modules/personal_finance/__init__.py` | 套件標記 | |
+| `backend/app/partner/modules/personal_finance/ledger.py` | 帳戶餘額、日期、交易與分類統計 | 重用既有銀行查詢與統計；轉帳及有對應原始消費的信用卡繳款在明細標示 |
+| `backend/app/partner/modules/personal_finance/budget.py` | 月底收支、存款目標與節省方案 | 程式拆算實際支出、固定扣款及日常外推；節省按支出上限與去重後金額計算 |
+| `backend/app/partner/modules/personal_finance/preferences.py` | 分類確認與各期間的健檢設定 | `personal-finance.json`，信貸確認時取帳本實際月的快照 |
+| `backend/app/partner/modules/personal_finance/agent.py` | 對模糊交易提問、提示可能的固定扣款與解釋結果 | 共用 LLM 閘道，mock 離線回覆，查算結果由程式提供 |
 | `backend/app/partner/modules/biz_account/` | 企業開戶（Chris 範圍，`docs/指引_20261204_企業開戶與企業主理財.md`） | 狀態放 `state["m"]["biz-account"]`；不讀 `data/partner/credit/`、不 import `sme_loan` |
 | `backend/app/partner/modules/biz_account/__init__.py` | 套件標記 | |
 | `backend/app/partner/modules/biz_account/engine.py` | 引擎（純函式）：`identify_ubo`（持股超過 25%，一層間接持股，無人超過改高階管理人員，豁免）、`document_checklist`、`aml_risk`（只供內部）、`refuse_reasons`、`business_days` | 讀 `data/partner/biz-account/policy.json`、`documents.json` |
@@ -256,7 +270,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/payroll/dispatch.py` | 和企業貸款「發薪」關鍵字衝突時的判斷（句中無借貸字眼才進薪資轉帳） | `registry.dispatch` 先呼叫 |
 | `backend/app/partner/modules/payroll/handler.py` | 接到模組對照表的介面；約定書 `FORMS`、媒體檔下載 `media_file()` | `GET /api/partner/payroll/media` |
 | `backend/app/partner/__init__.py` | package 標記 | 照抄 |
-| `backend/app/partner/api.py` | 客戶端 API（原組員 `main.py`）：`router`（前綴 `/api/partner`，自訂 `route_class` 維持原本錯誤形狀 400 `{error}`／404／409 `{confirm}`）：health、demo/reset、modules、customer（狀態）、customer/chat、customer/event、customer/callback、customer/estimate、customer/forms/{code}、products/{code}、documents/{code}、sources、source-images/{檔名}（防路徑穿越）、bank/case、bank/events；`reset()` | 整合時改過 |
+| `backend/app/partner/api.py` | 客戶端 API `/api/partner`（400 `{error}`、404、409 `{confirm}`） | 企業用 `/customer`，個人用 `/personal-loan` 與 `/personal-finance`。企業的 `/bank/case`、`/bank/events` 及個人的 `/bank/cases/{case_id}` 沿用銀行端 token 契約 |
 | `backend/app/partner/bank.py` | 銀行端模式（auto 逐站自動通過／external／intake 後台人工推進） | 照抄；加了 intake：節點帶 `intake_case` 時查 `app/intake/store.passed`，auto 通過時同步回後台；`mode()` 先看 `/api/intake/mode` 的執行中切換 |
 | `backend/app/partner/config.py` | 設定：`PARTNER_DATA_DIR`（預設 `data/partner`）、`PARTNER_RUNTIME_DIR`（預設 `data/partner/runtime`，不進 git） | 整合時改過 |
 | `backend/app/partner/evidence.py` | 憑證（每個數字附來源文件與位置） | 照抄 |
@@ -412,7 +426,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/llm/providers/mock_service_qa.py` | 流程 F 離線劇本（F-198） | 批次品檢 6 通：QA-01 100、QA-02 70（R-QA02 重大缺失）、QA-03 60（R-QA03＋R-QA05 可轉法遵）、QA-04 90（風險高需回電）、QA-05 90、QA-06 80；問 AI 回 R-QA05 時間與原句；`mock_provider.py` 看工具清單有 `run_scorecard` 分派 |
 | `backend/app/llm/providers/mock_research.py` | 流程 E 離線劇本（F-174） | RS-2026-11：快照 → 顯著變動（MV-01 多重資產 +2.25σ、MV-02 全球公債 +2.01σ）→ 新聞與總經 → 觀點 → 寫段落 → 檢查（R-RS04、R-RS06 BLOCK → 修正）→ 審稿員 ≥3 題含 high（CPI 矛盾）→ 客戶版送法遵 → 發布確認卡；`dispatch()` 在 `MockProvider.complete` 最前面 |
 | `backend/app/llm/providers/mock_marketing.py` | 流程 D 離線劇本（F-143） | MK-001：讀活動 → 查知識庫 → 客群（35～64 歲、60 天內定存到期、現金比例 >40%）→ 漏斗 367 → 最終 225 → 預估 → 企劃書 → 文案（LINE「穩穩領息」被 R-CP01 擋、簡訊漏拒收說明被 R-MK10 擋，改寫通過）→ 送法遵 → 主管核准 → 派發（周理專 40 位含 W006）；`mock_provider.py` 看工具清單有 `draft_copy` 分派 |
-| `backend/app/llm/providers/mock_partner.py` | 客戶端離線劇本（組員的 mock） | `PartnerMockProvider`、`complete()`、`is_partner(tools)`（工具清單有 `save_fields`／`focus_field`）；`mock_provider.py` 最前面分派 |
+| `backend/app/llm/providers/mock_partner.py` | 客戶端離線劇本 | `mock_provider.py` 依工具選擇對應劇本，含企業問答、個人信貸欄位及帳本分類與解釋 |
 | `backend/app/llm/providers/mock_guided.py` | 引導式工作頁 mock 文字：每模組 `ASK`（提問＋選項）、`RECAP`（總結句）、`<module>_answer` | 每模組一段，子代理只改自己的 |
 | `backend/app/llm/providers/mock_kb_assistant.py` | 知識庫助理離線劇本（F-249） | K1～K3＋其他問題打開第一名；`is_kb_assistant(tools)`（工具清單有 `open_bank_doc`）；`mock_provider.py` 最前面分派 |
 | `backend/app/llm/providers/mock_guide.py` | AI 小幫手離線劇本（F-272） | 劇本 1～6；`is_guide(system, tools)`；客戶直接點分流選項（官網開場畫面的靜態問題）也當作回答分流題 |
@@ -776,7 +790,7 @@ FastAPI  backend/app/main.py ─────────────────
 
 | 路徑 | 用途 | 重點 |
 |---|---|---|
-| `docs/後台交接/` | 公開網站對後台的需求 [整批] | 只放 markdown，目前是空的 |
+| `docs/後台交接/` | 公開網站對後台的需求 [整批] | 個人信貸取件與顯示欄位 |
 | `docs/後台交接/.gitkeep` | 讓 git 追蹤空資料夾 | |
 
 ### docs/changes/
@@ -1048,7 +1062,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/public/favicon.svg` | 頁籤圖示 | |
 | `web/src/` | 原始碼 | |
 | `web/src/main.tsx` | 掛載點 | |
-| `web/src/App.tsx` | 路由 | `#/` 首頁、`#/personal`、`#/business`；其他回首頁 |
+| `web/src/App.tsx` | 路由 | `#/`、`#/other`、企業首頁和模組子頁、個人首頁和 `/loan`、`/checkup`、`/accounts` 子頁 |
 | `web/src/router.ts` | hash 路由（F-228） | 載入與 hash 改變時：後台路由（`#/login`、`#/home`、`#/wealth`…）轉 `/staff/#…`；`#/customer…` 轉 `#/business…` |
 | `web/src/brand/` | 品牌 | |
 | `web/src/brand/brand.css` | 色票 | 同 F-80，另有 `--site-nav-h` |
@@ -1058,9 +1072,9 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |
 | `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
 | `web/src/pages/` | 頁面 | |
-| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | 大標（64px／手機 34px）＋個人／企業／其他三張一樣大的卡片，垂直置中；副標與三個特色已刪 |
-| `web/src/pages/PersonalPage.tsx` | 個人端骨架（F-224） | 三張灰色「即將推出」卡片 |
-| `web/src/pages/BusinessPage.tsx` | 企業端首頁 `#/business` | 四張服務卡片（企業貸款、企業開戶、薪資轉帳、進口開狀），點了進 `#/business/<模組 id>`；進行中的模組標「填寫中」 |
+| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | Banking AI Agent 大標與個人、企業、其他三張服務卡片 |
+| `web/src/pages/PersonalPage.tsx` | 個人金融（F-224） | 個人信貸、理財健檢與帳戶支出卡片，下方連到「其他業務」 |
+| `web/src/pages/BusinessPage.tsx` | 企業端首頁 `#/business` | 企業貸款、企業開戶、薪資轉帳和「其他業務」。進口開狀可從原模組路由進入 |
 | `web/src/other/` | 官網「其他」：AI 小幫手（F-260～F-275） | 呼叫 `/api/public/guide/*`（不帶 token） |
 | `web/src/other/OtherPage.tsx` | `#/other` 頁 | |
 | `web/src/other/GuideChat.tsx` | 對話畫面 | `#/other` 與浮動抽屜共用；吃 `text_delta`、`choices`、`feature_cards`、`emergency_card`、`handoff_form`、`done`、`error` |
@@ -1072,6 +1086,17 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/other/other.css` | 樣式 | |
 | `web/src/business/GuideHandoffBar.tsx` | 企業端上方的小幫手摘要條 | 讀 `sessionStorage.guide_handoff`；可關；組員其他程式沒改 |
 
+### web/src/personal/
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `web/src/personal/` | 官網個人端 | |
+| `web/src/personal/AccountsPage.tsx` | 帳戶與支出 | 餘額、帳戶與日期篩選、每日花費、固定扣款、分類確認 |
+| `web/src/personal/CheckupPage.tsx` | 理財健檢 | 保留帳本範圍，顯示月底預估、節省項目及存款日期 |
+| `web/src/personal/LoanCashflow.tsx` | 信貸方案的收支比較 | 並排顯示實際收支、節省情境及扣除月付後的存款目標 |
+| `web/src/personal/finance.ts` | 個人帳本 API 型別與呼叫 | 沿用官網 `/api/partner` 的 fetch，選定範圍透過 hash 傳遞 |
+| `web/src/personal/personal.css` | 個人端樣式 | 使用官網色票，樣式限於個人頁及個人信貸試算區 |
+
 ### web/src/business/
 
 這個資料夾做什麼：客戶端前端（組員的 AI 金融夥伴，來源 `jousinliAaron1224/sme-loan-agent` commit `7b59d45`，照抄後只改路徑與樣式範圍；README 第 19 節、鐵律 28）。
@@ -1079,11 +1104,11 @@ FastAPI  backend/app/main.py ─────────────────
 | 路徑 | 用途 | 重點 |
 |---|---|---|
 | `web/src/business/` | 客戶端 | |
-| `web/src/business/CustomerApp.tsx` | 對外元件 | 包 `.business-root`、引入 `business.css`；官網 `#/business`，外面套官網外框；檔頭列出整合時的改動 |
+| `web/src/business/CustomerApp.tsx` | 客戶工作台 | 兩個入口共用版型與樣式，各自連到對話 API |
 | `web/src/business/api.ts` | API | 一般 `fetch`（不帶行員 token）打 `/api/partner/*`；需要確認的動作 409 帶 `{confirm}`；憑證圖檔 `SOURCE_IMG_BASE`＝`/api/partner/source-images/` |
 | `web/src/business/types.ts` | 型別 | 照抄 |
 | `web/src/business/services.ts` | 企業服務清單 | 卡片文字與點卡片後代客戶送出的第一句話（企業貸款沒有，直接顯示原開場）；`Customer.tsx` 依 `start` 開啟模組 |
-| `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
+| `web/src/business/ui.tsx` | 共用小元件 | 共用確認卡及文件預覽依工作台路徑取資料 |
 | `web/src/business/modules/` | 各模組自己的工作頁元件 | |
 | `web/src/business/modules/biz-account/` | 企業開戶元件 | |
 | `web/src/business/modules/trade-lc/` | 進口開狀元件 | |
@@ -1092,10 +1117,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/modules/payroll/Payroll.tsx` | `roster_table`（上傳、名單表格、檢核結果與行內修正）、`payfile`（筆數與總金額核對、遮罩預覽、下載示範檔） | 樣式在 `business.css` 尾端 |
 | `web/src/business/modules/biz-account/BizAccount.tsx` | `ba_form`（文字／萬元／選項欄位＋個資同意）、`ubo_table`（股東名冊與實質受益人結果）、`booking`（分行、日期、時段、辦理人） | 在 `components/Panels.tsx` 的 VIEWS 登記 |
 | `web/src/business/pages/` | 頁面 | |
-| `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾）；不再有置中開場畫面，未開始時也顯示對話＋工作頁（工作頁空白） |
+| `web/src/business/pages/Customer.tsx` | 客戶對話與步驟 | 直接顯示對話與工作頁。企業從服務卡開始辦理，個人可先帶入收支或翻修示範資料 |
 | `web/src/business/components/` | 元件 | |
 | `web/src/business/components/Evidence.tsx` | 憑證檢視器 | 照抄 |
-| `web/src/business/components/Panels.tsx` | 工作面板 | 照抄 |
+| `web/src/business/components/Panels.tsx` | 工作面板 | 共用表單、試算卡、文件清單與預覽 |
 | `web/src/business/components/Progress.tsx` | 進度軸 | 照抄 |
 | `web/src/business/business.css` | 樣式 | 全部限縮在 `.business-root`；`@keyframes` 加 `pt-` 前綴；擋住行員端同名 class 滲入 |
 
@@ -1160,7 +1185,21 @@ FastAPI  backend/app/main.py ─────────────────
 | `scripts/deploy_remote.sh` | 從筆電觸發部署 | `ssh` 到 `DEPLOY_HOST`（預設 brianlin142@ballast-server.local），第一次 `git clone` 到 `~/banking-agent-hackathon`，再跑 `deploy.sh` |
 | `scripts/check_server_isolation.sh` | T-HN-007 | 在伺服器跑：3000/3100/3200 有回應、ballast 與 radar 容器在跑、本專案健康檢查 200、只監聽 127.0.0.1 |
 
+### 個人端資料與驗收
+
+| 路徑 | 用途 |
+|---|---|
+| `data/partner/personal-loan/` | 個人信貸的模擬資料 |
+| `data/partner/personal-loan/policy.json` | 固定翻修案例、模擬年利率、還款期數與預設收入情境 |
+| `data/partner/personal-finance/` | 虛構客戶共用帳本 |
+| `data/partner/personal-finance/ledger.json` | 帳戶映射、資料日期、每月交易與一次性支出 |
+| `backend/tests/test_personal_loan.py` | T-HN-216～220：試算、問答、重新確認、銀行取件與企業端隔離 |
+| `backend/tests/test_personal_finance.py` | T-HN-203～207：帳本、分類確認、健檢試算、節省去重與信貸帶入 |
+| `docs/demo-personal-loan.md` | 從帳本、健檢到信貸的 Demo，以及獨立信貸試算 |
+
 ## 3. 資料與儲存
+
+個人信貸的暫存對話 `personal-state.json`、已送案件 `personal-cases.json` 及帳本分類與健檢設定 `personal-finance.json` 均放在 `PARTNER_RUNTIME_DIR`。企業的 `/api/partner/demo/reset` 重置企業對話。全站 Demo 重置會一併清空。
 
 **沒有資料庫**（沒有資料表、限制、trigger、migration），也**沒有向量索引、快取或備份**：資料量小，用 JSON 檔、markdown 檔＋記憶體就夠，demo 需要的是「能一鍵回到初始狀態」而不是持久化。知識庫的 BM25 與代碼索引是啟動時在記憶體建的，不存檔。
 

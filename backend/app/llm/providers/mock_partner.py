@@ -104,6 +104,23 @@ class PartnerMockProvider:
     model = "mock-partner-v1"
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
+        if any(t.name == "organize_personal_ledger" for t in tools):
+            from ...partner.modules.personal_finance.agent import NAME, mock_review
+
+            data = json.loads(messages[-1]["content"][0]["text"])
+            result = mock_review(data)
+            call = ToolCall(id=f"mock-{next(_ids)}", name=NAME, input=result)
+            block = {"type": "tool_use", "id": call.id, "name": call.name, "input": result}
+            return LLMResponse(content=[block], text="", tool_calls=[call], stop_reason="tool_use",
+                               provider=self.name, model=self.model)
+        if any(t.name == "collect_personal_fields" for t in tools):
+            from ...partner.modules.personal_loan.agent import extract
+            data = json.loads(messages[-1]["content"][0]["text"])
+            fields = extract(data["text"], data.get("awaiting"))
+            call = ToolCall(id=f"mock-{next(_ids)}", name="collect_personal_fields", input={"fields": fields})
+            block = {"type": "tool_use", "id": call.id, "name": call.name, "input": call.input}
+            return LLMResponse(content=[block], text="", tool_calls=[call], stop_reason="tool_use",
+                               provider=self.name, model=self.model)
         if "【企業開戶模組】" in system:  # 企業開戶的劇本在模組自己的資料夾
             from ...partner.modules.biz_account import mock as biz_account_mock
             return biz_account_mock.complete(system, messages, tools)

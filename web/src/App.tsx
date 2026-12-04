@@ -1,13 +1,16 @@
 // 官網主程式（F-221）：外框（F-225）＋四個頁面（首頁、個人、企業、其他＝AI 小幫手 F-261）。不用登入；只呼叫公開 API（鐵律 30）。
 // 企業端分兩層：#/business＝服務卡片（BusinessPage），#/business/<模組 id>＝該模組的對話與工作頁（CustomerApp）。
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { CustomerApp } from "./business/CustomerApp";
 import { GuideHandoffBar } from "./business/GuideHandoffBar";
 import { OtherPage } from "./other/OtherPage";
 import { BusinessPage } from "./pages/BusinessPage";
 import { HomePage } from "./pages/HomePage";
 import { PersonalPage } from "./pages/PersonalPage";
-import { useRoute } from "./router";
+import { AccountsPage } from "./personal/AccountsPage";
+import { CheckupPage } from "./personal/CheckupPage";
+import { scopeFrom } from "./personal/finance";
+import { useRoute, type Route } from "./router";
 import { SiteShell } from "./site/SiteShell";
 
 export function App() {
@@ -25,7 +28,7 @@ export function App() {
           {hub ? <BusinessPage /> : <CustomerApp key={route.path} start={route.path.split("/")[2]} />}
         </>
       ) : route.name === "personal" ? (
-        <PersonalPage />
+        <PersonalRoute route={route} />
       ) : route.name === "other" ? (
         <OtherPage />
       ) : (
@@ -33,4 +36,20 @@ export function App() {
       )}
     </SiteShell>
   );
+}
+
+function PersonalRoute({ route }: { route: Route }) {
+  const scope = useMemo(() => scopeFrom(route.params), [route.params]);
+  const scopeKey = JSON.stringify(scope);
+  useEffect(() => window.scrollTo(0, 0), [route.path]);
+  switch (route.path.replace(/\/$/, "")) {
+    case "/personal/loan":
+      return <CustomerApp personalLoan financeScope={scope} />;
+    case "/personal/accounts":
+      return <AccountsPage key={scopeKey} initialScope={scope} />;
+    case "/personal/checkup":
+      return <CheckupPage key={scopeKey} scope={scope} />;
+    default:
+      return <PersonalPage />;
+  }
 }

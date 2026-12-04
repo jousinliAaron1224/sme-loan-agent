@@ -1,5 +1,9 @@
 # data/partner 來源
 
+官網個人信貸新增 `personal-loan/policy.json`，內容是這個 repo 的 Demo 條件與固定案例。前端沿用分站後的 `web/src/business/` 工作台元件，企業方案及資料來源仍依下表。
+
+`personal-finance/ledger.json` 記錄陳小安（虛構）的示範交易。帳戶類型及期初餘額沿用 `data/seed/accounts.json` 的 P001 範例，末四碼與交易由此帳本指定。資料期間為 2026-09-01 至 2026-11-15，個人帳本、健檢及信貸帶入皆使用此來源。
+
 客戶端（AI 金融夥伴）照抄自組員的 repo，成為主網站的一部分（docs/plan-customer-sync.md）。
 
 | 項目 | 值 |

@@ -1,36 +1,36 @@
 {
-  "_note": "官網 AI 小幫手的功能目錄（F-262，單一來源）：小幫手只能推薦這裡的功能（鐵律 32）。個人端內容未定案；企業端子路由以 web/src 程式為準（目前只有 #/business）。",
+  "_note": "官網 AI 小幫手的推薦功能目錄（F-262，鐵律 36）。personal.retirement 已停用。",
   "as_of": "2026-12-04",
   "features": [
     {
-      "id": "personal.planning",
-      "name": "理財規劃",
+      "id": "personal.loan",
+      "name": "個人信貸",
       "segment": "personal",
-      "summary": "了解自己的收支，AI 幫您排出存錢與投資的方向",
-      "when_to_use": "想開始存錢、理財、投資，或想知道每月可以存多少",
-      "keywords": ["存錢", "理財", "投資", "儲蓄", "收支", "預算", "基金", "股票"],
-      "route": "#/personal",
-      "status": "coming_soon"
+      "summary": "試算還款壓力、比較貸款方案、準備申請",
+      "when_to_use": "個人有居家翻修、進修等借款需求，想試算月付或準備信貸申請",
+      "keywords": ["個人信貸", "個人貸款", "居家翻修", "月付", "還款"],
+      "route": "#/personal/loan",
+      "status": "available"
     },
     {
-      "id": "personal.retirement",
-      "name": "退休試算",
+      "id": "personal.planning",
+      "name": "理財健檢",
       "segment": "personal",
-      "summary": "算算退休要準備多少錢、每月要存多少",
-      "when_to_use": "想規劃退休、想知道退休金夠不夠",
-      "keywords": ["退休", "老後", "退休金", "勞退", "養老"],
-      "route": "#/personal",
-      "status": "coming_soon"
+      "summary": "預估月底結餘與存款目標達標時間",
+      "when_to_use": "想知道每月可以存多少，或想用節省方案調整存款計畫",
+      "keywords": ["存錢", "理財健檢", "儲蓄", "預算", "存款目標"],
+      "route": "#/personal/checkup",
+      "status": "available"
     },
     {
       "id": "personal.account",
-      "name": "帳戶與轉帳",
+      "name": "帳戶與支出",
       "segment": "personal",
-      "summary": "查餘額、轉帳、常用帳戶",
-      "when_to_use": "要查餘額、轉帳、設定常用帳戶，或有帳戶操作的問題",
-      "keywords": ["帳戶", "餘額", "轉帳", "匯款", "常用帳戶", "網銀"],
-      "route": "#/personal",
-      "status": "coming_soon"
+      "summary": "查餘額、看每日花費與固定扣款",
+      "when_to_use": "想看帳戶餘額、每日支出或整理訂閱與固定扣款",
+      "keywords": ["帳戶", "餘額", "支出", "花費", "交易", "訂閱"],
+      "route": "#/personal/accounts",
+      "status": "available"
     },
     {
       "id": "business.loan_apply",
@@ -75,8 +75,8 @@
   ],
   "openers": [
     {"label": "我想開始存錢／理財", "text": "我想開始存錢或理財"},
-    {"label": "規劃退休", "text": "我想規劃退休"},
-    {"label": "帳戶、轉帳問題", "text": "我有帳戶或轉帳的問題"},
+    {"label": "試算個人信貸", "text": "我想試算個人信貸"},
+    {"label": "看帳戶與支出", "text": "我想看帳戶與支出"},
     {"label": "公司需要資金", "text": "我的公司需要資金"},
     {"label": "準備貸款文件", "text": "我要準備貸款文件"},
     {"label": "查申請進度", "text": "我想查申請進度"},

@@ -1,10 +1,11 @@
 // 照抄自組員客戶端 repo（AI 金融夥伴）frontend/src/ui.tsx，來源 commit 7b59d45；改動見 web/src/business/CustomerApp.tsx 檔頭。
 import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { call, NeedConfirm } from "./api";
+import { call, NeedConfirm, PERSONAL_LOAN_PATH } from "./api";
 import { FactsProvider, Rich, useEvidence } from "./components/Evidence";
 import type { Confirm, DocItem, Facts, Form, Light, Msg } from "./types";
 
 interface Ui {
+  customerPath: string;
   openCode: (code: string) => void;
   openForm: (code: string) => void;
   confirm: (c: Confirm, run: () => Promise<unknown>) => void;
@@ -13,7 +14,7 @@ interface Ui {
 const Ctx = createContext<Ui>(null!);
 export const useUi = () => useContext(Ctx);
 
-export function UiProvider({ children }: { children: ReactNode }) {
+export function UiProvider({ children, customerPath }: { children: ReactNode; customerPath: string }) {
   const [drawer, setDrawer] = useState<string | null>(null);
   const [form, setForm] = useState<string | null>(null);
   const [ask, setAsk] = useState<{ c: Confirm; run: () => Promise<unknown> } | null>(null);
@@ -31,7 +32,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
     addEventListener("keydown", esc);
     return () => removeEventListener("keydown", esc);
   }, [ask, drawer]);
-  const ui: Ui = { openCode: setDrawer, openForm: setForm, confirm: (c, run) => setAsk({ c, run }), fail: (e) => setErr(e instanceof Error ? e.message : String(e)) };
+  const ui: Ui = { customerPath, openCode: setDrawer, openForm: setForm, confirm: (c, run) => setAsk({ c, run }), fail: (e) => setErr(e instanceof Error ? e.message : String(e)) };
   return (
     <Ctx.Provider value={ui}>
       {children}
@@ -70,8 +71,12 @@ export function useAct() {
     try {
       done(await call<any>(path, body));
     } catch (e) {
-      if (e instanceof NeedConfirm) ui.confirm(e.payload, async () => done(await call<any>(path, { ...body, confirm: true })));
-      else ui.fail(e);
+      if (e instanceof NeedConfirm) {
+        const request = path === `${PERSONAL_LOAN_PATH}/event`
+          ? { event: e.payload.action, value: e.payload.params }
+          : body;
+        ui.confirm(e.payload, async () => done(await call<any>(path, { ...request, confirm: true })));
+      } else ui.fail(e);
     }
   };
 }
@@ -128,7 +133,8 @@ export const Status = ({ s }: { s: DocItem["status"] }) => <span className={`st 
 function DocView({ code, close }: { code: string; close: () => void }) {
   const ui = useUi();
   const ev = useEvidence();
-  const d = useGet<{ code: string; name: string; plain_name: string; desc: string; where: string; when: string; item: DocItem | null; has_form: boolean; source: string[] }>(`/documents/${code}`);
+  const prefix = ui.customerPath === PERSONAL_LOAN_PATH ? PERSONAL_LOAN_PATH : "";
+  const d = useGet<{ code: string; name: string; plain_name: string; desc: string; where: string; when: string; item: DocItem | null; has_form: boolean; source: string[] }>(`${prefix}/documents/${code}`);
   if (!d) return null;
   return (
     <>
@@ -149,7 +155,8 @@ function DocView({ code, close }: { code: string; close: () => void }) {
 
 // ---------- 正式表單 ----------
 function FormModal({ code, onClose }: { code: string; onClose: () => void }) {
-  const r = useGet<{ form: Form; facts: Facts }>(`/customer/forms/${code}`);
+  const { customerPath } = useUi();
+  const r = useGet<{ form: Form; facts: Facts }>(`${customerPath}/forms/${code}`);
   return (
     <div className="scrim formwrap" onClick={onClose}>
       <div className="formbar" onClick={(e) => e.stopPropagation()}>

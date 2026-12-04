@@ -414,10 +414,17 @@ def test_T_HN_200_mock_scripts_offline(guide, no_network):
     chat(guide, "s2", "我想開始存錢或理財")
     ev = chat(guide, "s2", "5 千～2 萬")
     card = of_type(ev, "feature_cards")[0]["cards"][0]
-    assert card["id"] == "personal.planning" and card["status"] == "coming_soon" and of_type(ev, "handoff_form")
+    assert (card["id"], card["status"], card["route"]) == ("personal.planning", "available", "#/personal/checkup")
+    assert of_type(ev, "handoff_form")
     r = guide.post("/api/public/guide/handoffs", json={**GOOD, "conversation_id": "s2",
                                                        "summary": of_type(ev, "handoff_form")[0]["summary"]})
     assert r.json()["id"].startswith("GL-")
+    ev = chat(guide, "personal-loan", "我想試算個人信貸")
+    assert of_type(ev, "feature_cards")[0]["cards"][0]["route"] == "#/personal/loan"
+    ev = chat(guide, "personal-account", "我想看帳戶與支出")
+    assert of_type(ev, "feature_cards")[0]["cards"][0]["route"] == "#/personal/accounts"
+    ev = chat(guide, "personal-retirement", "我想規劃退休")
+    assert not of_type(ev, "feature_cards") and of_type(ev, "handoff_form")
     # 劇本 3
     ev = chat(guide, "s3", "上禮拜送的貸款申請到哪了？")
     assert [c["id"] for c in of_type(ev, "feature_cards")[0]["cards"]] == ["business.tracking"]
