@@ -6,6 +6,22 @@
 - 變更文件：`docs/changes/變更_20261204_企業開戶與企業主理財.md`、`docs/changes/變更_20261204_進出口開狀與薪轉代發.md`
 - 16:30 凍結功能；17:30 交件。
 
+## 0. 13:50 合併後的路徑對照（指引寫的是合併前的路徑）
+
+brianlin142 13:50 把行員後台與官網合併進本 repo，企業端程式被搬到下列位置。指引裡的路徑一律照這張表換算。
+
+| 指引寫的 | 現在的位置 |
+|---|---|
+| `backend/app/modules/<模組>/`、`modules/registry.py` | `backend/app/partner/modules/<模組>/`、`backend/app/partner/modules/registry.py` |
+| `main.py` 的 `/api/customer/*` | `backend/app/partner/api.py` 的 `/api/partner/*` |
+| `app/steps.py`（共用步驟清單） | `backend/app/partner/steps.py` |
+| `frontend/src/modules/<模組>/`、`components/Panels.tsx` | `web/src/business/modules/<模組>/`、`web/src/business/components/Panels.tsx` |
+| `data/<模組>/` | `data/partner/<模組>/` |
+| `http://localhost:3400/#/customer` | `http://localhost:3300/#/business`（官網；舊網址會轉址） |
+
+- 新增檔案要登記進 `ARCHITECTURE.md`，commit 前跑 `python scripts/check_architecture.py`。
+- 合併後的全部測試基準（13:58）：629 通過、2 失敗。其中架構文件那項已補登記修好；客服品質的 `test_T_HN_125_mock_batch_end_to_end`（session 404）是合併前就有的，不屬本範圍。
+
 ## 1. 範圍與已定案的決定
 
 | 項目 | 決定 |
@@ -14,7 +30,7 @@
 | 不做 | 企業主理財 `owner-wealth`（Chris 13:45 取消）；個人理財 `personal-wealth`（歸隊友） |
 | 共用的步驟清單程式 | **抽成共用**（使用者 13:52 決定）：目前寫在 `modules/sme_loan/flow.py`，移到 `app/steps.py`，企業貸款改成呼叫它、行為不變。這一項例外地會改到企業貸款與共用檔，其他共用檔仍照範圍邊界「只附加」 |
 | 先做哪個 | **企業開戶**，再薪資轉帳、進口開狀 |
-| 回歸基準 | 企業貸款 76 個測試（13:53 全過）；每個 commit 前都要全過 |
+| 回歸基準 | 全部測試（見第 0 節）；企業端是 `test_partner_*.py`；每個 commit 前都要跑 |
 
 ## 2. 第一個 commit：模組掛勾（單獨推，推完請隊友拉）
 
