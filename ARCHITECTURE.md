@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`5656a89`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`8282701`
 
 ## 1. 鳥瞰
 
@@ -403,7 +403,7 @@ FastAPI  backend/app/main.py ─────────────────
 |---|---|---|
 | `backend/app/llm/providers/` | provider | |
 | `backend/app/llm/providers/__init__.py` | package 標記 | 空檔 |
-| `backend/app/llm/providers/bedrock_provider.py` | AWS Bedrock | `BedrockProvider.complete()`：`boto3.client("bedrock-runtime").converse()`＋`toolConfig`；`_to_converse_messages()` 把內部格式轉成 Converse 格式（丟掉 thinking；F-31 的 image／document block 轉成 Converse 的 `image`／`document` bytes）；`embed()` 用 `invoke_model`（Cohere Embed 一次 96 段、Titan 一次一段；模型 ID 來自 `BEDROCK_EMBED_MODEL_ID`）；憑證過期回清楚的錯誤訊息；狀態：完成，**尚未用真的 Workshop 憑證測過**（模型 ID 待確認） |
+| `backend/app/llm/providers/bedrock_provider.py` | AWS Bedrock | `BedrockProvider.complete()`：`boto3.client("bedrock-runtime").converse()`＋`toolConfig`；`_to_converse_messages()` 把內部格式轉成 Converse 格式（丟掉 thinking；F-31 的 image／document block 轉成 Converse 的 `image`／`document` bytes）；`embed()` 用 `invoke_model`（Cohere Embed 一次 96 段、Titan 一次一段；模型 ID 來自 `BEDROCK_EMBED_MODEL_ID`）；憑證過期回清楚的錯誤訊息；F-42：送出前合併相鄰同角色訊息（Converse 要求交替）、丟掉空字串 text block、system 空時不送 `system`、`ThrottlingException`／`ServiceUnavailableException`／`ModelNotReadyException` 最多重試 2 次（`RETRY_WAITS` 等 1、3 秒，`sleep` 可替換），其他錯誤不重試；F-43：`maxTokens` 讀 `BEDROCK_MAX_TOKENS`（建構子可傳 `max_tokens`、`client`）；狀態：完成，**尚未用真的 Workshop 憑證測過**（模型 ID 待確認） |
 | `backend/app/llm/providers/anthropic_provider.py` | Anthropic API（備用） | `AnthropicProvider.complete()`：`client.beta.messages.create`，adaptive thinking（摘要顯示在步驟面板）、`output_config.effort`、server-side fallback（`fallbacks="default"`）；回傳的 content blocks 原樣存回對話；狀態：完成，**尚未用真金鑰測過** |
 | `backend/app/llm/providers/mock_provider.py` | 離線劇本（鐵律 2） | `MockProvider.complete()`：`_plan()` 依關鍵字決定工具順序——有轉帳動作（`_TRANSFER_ACTION`：轉/匯＋金額、轉給…）：餘額→收款人→轉帳；問規定（`KB_KEYWORDS`）：把問題拆成子問題（`_sub_questions()`），每個子問題呼叫一次 `search_bank_docs`；支出：交易→統計；交易；餘額。一次回一個工具呼叫，全部完成後 `_compose_reply()` 整理回覆；知識庫回覆由 `_kb_reply()` 取第一段的摘要（`_snippet()`）並標 `[段落 id]`，找不到就回 `NOT_FOUND_REPLY`；使用者取消就停；沒有工具且訊息有圖片／PDF 時 `_vision_reply()` 依 sha256 或檔名回 `kind=statement` fixture 的 JSON（F-31 看圖）；工具清單有 `check_compliance`（流程 B）時改走 `mock_wealth.py`；狀態：**假模型**，完成 |
 | `backend/app/llm/providers/mock_wealth.py` | 流程 B 離線劇本（F-27） | `WealthScript.next()`：「送出」→ `submit_for_review`；「建議書／規劃／面談／健檢／準備／部位」→ 依客戶跑劇本；F-29：「蒙地卡羅／成功機率」→ `get_proposal` → `plan_goal(method=monte_carlo)`；王建民第一版方案（名稱「方案一」）的第 4 段故意多一句過度承諾「一定會回本」，讓 Guardrails 第二層攔下（demo 第 3 步，T-HN-024 驗證），第二版改寫時拿掉；「不想碰海外」→ 用 `DOMESTIC_PLANS`（只投資台灣）重新配置 → 壓力測試 → 重寫 4～6 段 → 檢查（WARN 寫第 7 段再檢查）；「客戶版／面談重點」→ `get_proposal` → 寫 `client_summary`、`talking_points`；問題含 `up_…` 檔案 ID 且提到判讀／對帳單／文件／存摺 → `extract_document`（核對卡；確認後回覆寫入的部位，取消就說沒寫入）；含檔案 ID 且提到錄音／面談 → `transcribe_meeting` → `summarize_meeting` → 回覆重點與 KYC 落差（不改 KYC）（KYC 過期就停；教育金目標走林美華的選項劇本；其他：持有 → 健檢 → 試算 → 查文件 ×2 → 篩選 → 配置 → 壓力測試 → 寫 6 段 → 合規檢查 → 有 BLOCK 就改第二版 `WANG_PLAN_2` → 重寫 → 第 7 段說明 WARN → 再檢查）；規定類關鍵字 → `search_bank_docs` 摘錄。段落文字是模板，數字一律從工具結果取（`_dig()`），所以會通過 R-W14；狀態：**假模型**，完成 |
@@ -680,6 +680,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_auth_roles.py` | T-HN-065、F-94 | 理專不能建 credit_memo、RM 不能建 wealth_proposal、理專不能覆核、RM 不能做審查部決定；主管、審查部、管理員各自可以（實際跑一輪送出與核准） |
 | `backend/tests/test_auth_secrets.py` | T-HN-066 | 一輪登入、改密碼、重設密碼期間攔 log 與所有回應：沒有明碼、`scrypt$`、`AUTH_SECRET`；帳號檔 pw 都是 `scrypt$`；`git ls-files` 沒有 `data/runtime/` |
 | `backend/tests/test_cloud_guardrails.py` | T-HN-034 | 合規檢查第二層：王建民建議書 GR-OUTPUT 通過、PATCH「穩賺不賠」→ R-W13＋GR-OUTPUT 都 BLOCK；mock 結果對照 `guardrails_demo.json`；禁止用語只讀 `policy.json`；假身分證遮蔽；乾淨文字通過；Stubber：`GUARDRAIL_INTERVENED` 回原因；policy 符合 AWS 長度與格式限制 |
+| `backend/tests/test_bedrock_live_prep.py` | T-HN-210～213 | Bedrock provider 穩定性（F-42、F-43），全用假 client 不連 AWS：同角色訊息合併、空字串與空 system 不送、只對暫時性錯誤重試（等待換成不睡）、`BEDROCK_MAX_TOKENS` 預設／1024／非數字 |
 | `backend/tests/test_cloud_scripts.py` | T-HN-035、036 | Stubber 跑 `aws_setup.py`：`PutPublicAccessBlock` 四項 true、加密、生命週期 1 天、可重複執行、程式沒有公開 ACL；`aws_check.py` 給假憑證：輸出不含憑證值、各狀態正確 |
 | `backend/tests/test_cloud_uploads.py` | T-HN-037 | 副檔名白名單、大小與長度上限、只存在暫存資料夾、重置後刪除；Stubber：Transcribe 轉完（或失敗）都 `DeleteObject`、第二次用快取 |
 | `backend/tests/test_wealth_e2e.py` | T-HN-023～026、028 | 斷網 mock：送出關卡（沒檢查／有 BLOCK／WARN 沒說明都擋；確認前狀態不變）；王建民 BLOCK → 修正 → 確認卡；陳怡君 KYC 過期不配置；林美華不推 RR3 以上；PATCH 加「保證獲利」→ BLOCK、改回 → 通過 |
@@ -1327,7 +1328,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `LLM_PROVIDER` | `bedrock` / `anthropic` / `mock`；沒填 = `mock` | `config.py` → `gateway.build_provider()` |
 | `AWS_ACCESS_KEY_ID`、`AWS_SECRET_ACCESS_KEY`、`AWS_SESSION_TOKEN` | Workshop 臨時憑證 | boto3 自動讀取（`bedrock_provider.py`） |
 | `AWS_REGION`（或 `AWS_DEFAULT_REGION`） | Bedrock region；沒填 = us-east-1 | `config.py` |
-| `BEDROCK_MODEL_ID` | Bedrock 模型 ID（必填，值待確認） | `config.py` |
+| `BEDROCK_MODEL_ID` | 必填；Bedrock Claude 的 inference profile ID（`us.` 開頭） | `config.py` |
+| `BEDROCK_MAX_TOKENS` | 每次回覆的 token 上限（F-43）；沒填或不是正整數 = 4096（後者記 log）；太慢時設 1024 | `config.py` → `bedrock_provider.py` |
 | `ANTHROPIC_API_KEY` | Anthropic 金鑰 | anthropic SDK 自動讀取 |
 | `ANTHROPIC_MODEL` | Anthropic 模型；沒填 = `claude-opus-5-5` | `config.py` |
 | `ANTHROPIC_EFFORT` | `low`/`medium`/`high`；沒填 = `low` | `config.py` |
@@ -1425,6 +1427,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_cloud_meeting.py` | T-HN-031（錄音＋子行程）、T-HN-033 |
 | `backend/tests/test_doc_extract.py` | T-HN-031（對帳單）、T-HN-032 |
 | `backend/tests/test_cloud_guardrails.py` | T-HN-034 |
+| `backend/tests/test_bedrock_live_prep.py` | T-HN-210～213 |
 | `backend/tests/test_cloud_scripts.py` | T-HN-035、T-HN-036 |
 | `backend/tests/test_cloud_uploads.py` | T-HN-037 |
 | `backend/tests/test_credit_data.py` | T-HN-040 |
