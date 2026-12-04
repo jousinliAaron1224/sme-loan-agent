@@ -5,7 +5,7 @@
 
 ## 錄影前檢查
 
-1. `docker compose up --build -d` → 開 http://localhost:3300，瀏覽器縮放 100%，關掉通知。
+1. `docker compose up --build -d` → 開 http://localhost:3300/staff/（後台；官網在 http://localhost:3300/），瀏覽器縮放 100%，關掉通知。
 2. 先用任一帳號登入，進「財管建議書」按副標列的「重置 Demo」，再從右上選單登出，停在登入頁開始錄。（重置 Demo 不會重設帳號與密碼）
 3. 確認右上角 LLM 模式：用 Bedrock 錄就是 `bedrock`；要保險就用 `mock`（劇本固定、離線也跑得完）。上方 AWS 狀態列的燈號要符合這次的模式。
 4. 準備好兩個檔案：`data/demo/statement_wang.png`（他行對帳單）、`data/demo/meeting_wang.m4a`（面談錄音；還沒錄好時，mock 模式上傳任何 m4a 都會回示範逐字稿）。
@@ -69,6 +69,6 @@
 
 - 網路或 Bedrock 掛掉：`.env` 改 `LLM_PROVIDER=mock`、`CLOUD_MODE=mock`，`docker compose up -d` 重啟，劇本照走（步驟、BLOCK、修正都一樣）。
 - AWS 單一服務被擋：`CLOUD_DISABLE` 列出那個服務，改用 mock，狀態列會標「示範結果」。
-- 筆電掛掉：開 https://banking-agent.brianbrooks.dev（伺服器版，mock 模式；先過 Cloudflare Access，再用示範帳號登入）。
+- 筆電掛掉：開 https://banking-agent.brianbrooks.dev/staff/（伺服器版後台；官網是根目錄，mock 模式；先過 Cloudflare Access，再用示範帳號登入）。
 - 登入出問題：示範帳號預設密碼見登入頁的示範帳號按鈕（點了自動帶入）；密碼被改掉時，管理員在「帳號管理」重設，或刪掉 `data/runtime/accounts.json` 重啟。
 - 每次 demo 前按右上角「重置 Demo」。

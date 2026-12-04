@@ -40,6 +40,20 @@
 
 ## 紀錄（新到舊）
 
+### 2026-12-04 官網與後台分站（F-220～F-230）
+
+- 變更文件：[docs/changes/README變更_20261204_官網與後台分站.md](docs/changes/README變更_20261204_官網與後台分站.md)；計畫 [docs/plan-two-sites.md](docs/plan-two-sites.md)；README 第 0 節與新第 20 節。3 個平行子代理（後台搬家、官網前端、伺服器與建置）。
+- 結果：`/` 官網「AI 金融夥伴」（`web/`，首頁個人／企業分流、`#/business` 企業端、`#/personal` 骨架）、`/staff/` 後台「金融 AI 工作台」（`frontend/`，base `/staff/`）、同一個後端。631 個測試通過。
+- 手動驗收（docker＋Chrome）：官網首頁、企業端、個人端骨架、舊網址 `/#/home` → `/staff/#/login`（未登入）、`/#/customer` → `/#/business`、後台登入 → 流程 B、手機 375px 首頁與企業端不破版（沒有橫向捲動），沒有 404 與 console 錯誤。
+
+判斷（整合時）：
+- 組員 repo 原本的前端就是對外網站（企業貸款客戶端），已在 `frontend/src/partner/`；官網企業端以它為基礎搬到 `web/src/business/`（`.partner-root` → `.business-root`，頁首只留「回首頁」），後台刪掉 `frontend/src/partner/`、入口頁與 `CustomerRoute`。
+- `/api/health`、`/api/auth/login` 在白名單裡是完全比對且要對的方法（不讓 `/api/healthX` 之類漏掉）；`/api/partner/`、`/api/public/` 是前綴。
+- 本機沒有 `web/dist` 時，`/` 顯示「官網尚未 build」說明頁（以前是 API 說明頁）。
+- `web/package-lock.json` 從 `frontend/` 複製（同一組套件），Docker 的 `npm ci` 可以過。
+- 企業端頁首仍是「華南銀行 AI 金融夥伴」（組員的文字，沒改），待 Brian 決定。
+- Cloudflare 公開範圍照預設：整個網域維持 Access（20.5）。
+
 ### 2026-12-04 從 banking-agent-hackathon 合併進新主 repo
 
 - 變更文件：[docs/changes/README變更_20261204_搬到團隊新repo.md](docs/changes/README變更_20261204_搬到團隊新repo.md)。主 repo 改成 https://github.com/jousinliAaron1224/sme-loan-agent（交件用）。舊 repo 打了標籤 `pre-migration-20261204`（`23f113a`）。
