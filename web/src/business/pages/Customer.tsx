@@ -105,8 +105,6 @@ export default function Customer({ viewer, start, personalLoan, financeScope }: 
       {s.budget_source && <p className="pf-budget-source">收支來源為{s.budget_source.source} · {s.budget_source.account} · {s.budget_source.scope.start} 至 {s.budget_source.scope.end}。可在試算資料中校正。</p>}
     </div>
   );
-  const loanPrompt = s.started ? (s.at === "plans" ? "每月少 5,000 元加班收入" : "請輸入您的回答或問題") : "想借 18 萬元翻修住家";
-  const businessPrompt = s.started ? "" : "因年底訂單增加，擬申請 500 萬元購置木料";
 
   return (
       <div className="app">
@@ -117,7 +115,7 @@ export default function Customer({ viewer, start, personalLoan, financeScope }: 
         <main className="cust">
           <section className="pane chat">
             <ChatLog list={shown} busy={busy} editable={editable} edit={(step) => send("goto", { step })} pick={chat} />
-            <Composer placeholder={personalLoan ? loanPrompt : businessPrompt} busy={busy} onSend={chat} />
+            <Composer placeholder="" busy={busy} onSend={chat} />{/* 使用者要求：對話框不放灰色提示字 */}
           </section>
           <section className="pane work">
             {(s.started || personalLoan) && <>
