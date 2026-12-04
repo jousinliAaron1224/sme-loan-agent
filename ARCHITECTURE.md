@@ -303,6 +303,18 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guide/tools.py` | 小幫手工具（只推薦目錄內功能） | |
 | `backend/app/guide/llm.py` | 經 LLM 閘道；mock 模式走 `mock_gateway()`、真模型失敗退回劇本 | |
 | `backend/app/guide/agent.py` | 對話迴圈 → NDJSON 事件 | |
+### backend/app/guided/
+
+這個資料夾做什麼：後台引導式工作頁共用層（F-282～F-284，README 第 23 節、鐵律 35～36）。各模組只寫自己的 `<module>/guided.py`（`FLOW`），說明見 `docs/guided-module-howto.md`。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `backend/app/guided/` | 引導式工作頁共用層 | |
+| `backend/app/guided/__init__.py` | package 標記 | |
+| `backend/app/guided/types.py` | `GuidedState` 狀態格式（23.4.1） | 前端 `frontend/src/guided/types.ts` 同一份；元件白名單 `COMPONENT_TYPES` |
+| `backend/app/guided/labels.py` | 中文對照表：六個模組的步驟 id／標題、工具 → 進度軸名稱與「正在做什麼」 | 沒對照 → 「處理中」＋log；每模組一段 |
+| `backend/app/guided/engine.py` | 步驟引擎：`BaseFlow`、`Task`、`Session`（current／done／stale／locked／stopped）、next／back／goto／submit／restart、進度事件 | 只有 `prepare` 跑 AI；field／select／answer 不呼叫模型；mock 每段停 1.2 秒（`GUIDED_DELAY`） |
+| `backend/app/guided/api.py` | 共用 router `/api/{module}/guided/{subject_id}`（GET、`/event`、`/chat`，NDJSON） | 依 `{module}` 找 `app.<module>.guided.FLOW`，沒有 → 404；權限 `modules_for` |
 
 ### backend/app/agent/
 
@@ -373,6 +385,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/llm/providers/mock_research.py` | 流程 E 離線劇本（F-174） | RS-2026-11：快照 → 顯著變動（MV-01 多重資產 +2.25σ、MV-02 全球公債 +2.01σ）→ 新聞與總經 → 觀點 → 寫段落 → 檢查（R-RS04、R-RS06 BLOCK → 修正）→ 審稿員 ≥3 題含 high（CPI 矛盾）→ 客戶版送法遵 → 發布確認卡；`dispatch()` 在 `MockProvider.complete` 最前面 |
 | `backend/app/llm/providers/mock_marketing.py` | 流程 D 離線劇本（F-143） | MK-001：讀活動 → 查知識庫 → 客群（35～64 歲、60 天內定存到期、現金比例 >40%）→ 漏斗 367 → 最終 225 → 預估 → 企劃書 → 文案（LINE「穩穩領息」被 R-CP01 擋、簡訊漏拒收說明被 R-MK10 擋，改寫通過）→ 送法遵 → 主管核准 → 派發（周理專 40 位含 W006）；`mock_provider.py` 看工具清單有 `draft_copy` 分派 |
 | `backend/app/llm/providers/mock_partner.py` | 客戶端離線劇本（組員的 mock） | `PartnerMockProvider`、`complete()`、`is_partner(tools)`（工具清單有 `save_fields`／`focus_field`）；`mock_provider.py` 最前面分派 |
+| `backend/app/llm/providers/mock_guided.py` | 引導式工作頁 mock 文字：每模組 `ASK`（提問＋選項）、`RECAP`（總結句）、`<module>_answer` | 每模組一段，子代理只改自己的 |
 | `backend/app/llm/providers/mock_kb_assistant.py` | 知識庫助理離線劇本（F-249） | K1～K3＋其他問題打開第一名；`is_kb_assistant(tools)`（工具清單有 `open_bank_doc`）；`mock_provider.py` 最前面分派 |
 | `backend/app/llm/providers/mock_guide.py` | AI 小幫手離線劇本（F-272） | 劇本 1～6；`is_guide(system, tools)` |
 
@@ -615,6 +628,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_payroll.py` | 薪資轉帳：檢查碼、示範名單剛好 3 筆錯誤、媒體檔固定長度與檔尾、遮罩、分派、從空白走到送出、修正名單不影響上傳步驟、中途問答 8 題、未開戶擋下 | 一律 mock |
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
+| `backend/tests/test_guided_engine.py` | T-HN-157、158（引擎部分） | 假模組走狀態機：必填、回上一步保留值、stale、stopped、改值不跑 AI、送出、重新開始 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
@@ -708,6 +722,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、2 個子代理分工 |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
+| `docs/guided-module-howto.md` | 模組接引導式工作頁的做法 | `guided.py` 要實作的方法、元件 data 格式、前端 `guided.tsx` 設定、測試 |
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
 
@@ -858,6 +873,24 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/auth/AccountPage.tsx` | 個人帳戶（F-87，`#/account`） | 個人資料（姓名、職稱、聯絡 Email、分機、頭像色 6 選 1；角色、部門、權限唯讀；存檔 `setMe()`）、修改密碼（`PasswordForm`；預設密碼提示）、登入紀錄 10 筆；`?section=password` 捲到修改密碼 |
 | `frontend/src/auth/AdminUsersPage.tsx` | 帳號管理（F-88，`#/admin/users`） | 帳號列表（F-253：頭像＋姓名、Email、角色下拉〔只顯示角色名〕、權限下拉、「重設密碼」〔確認對話框〕；上次登入與預設密碼標籤不顯示，API 照回；無副標與說明小字）；後端錯誤（409 最後一位管理員）直接顯示；分頁「操作紀錄」（F-95，`api.adminAudit()`） |
 | `frontend/src/auth/UserMenu.tsx` | 使用者按鈕與選單（F-87） | 紅色膠囊（頭像＋姓名＋▾）；選單：姓名、角色、部門、個人帳戶、修改密碼（對話框）、登出；管理員多帳號管理、其他示範 › 流程 R；點外面或 Esc 關閉 |
+| `frontend/src/auth/AdminTools.tsx` | F-281 管理員工具：「檢視身分」（財管、授信頁切 `?view=`）、「系統狀態」彈窗（模型＋服務狀態列）、「重置 Demo」確認框（重置後重新整理） | 只有管理員的選單會放 |
+
+### frontend/src/guided/
+
+這個資料夾做什麼：後台引導式工作頁共用前端（F-283，README 23.1～23.4）。元件從 `web/src/business/` 複製（檔頭寫來源與改動），不 import `web/`。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `frontend/src/guided/` | 引導式工作頁共用前端 | |
+| `frontend/src/guided/types.ts` | 狀態格式 | 同 `backend/app/guided/types.py` |
+| `frontend/src/guided/guidedApi.ts` | `/api/{module}/guided/*` 呼叫與 NDJSON 解析 | |
+| `frontend/src/guided/GuidedPage.tsx` | 版型（對話型 240｜360｜工作頁；文件型 清單｜文件｜步驟 400＋問 AI 抽屜）、兩層清單、重新開始 | 模組傳 `GuidedConfig` |
+| `frontend/src/guided/StepList.tsx` | 步驟清單（複製自 Panels `StepView`） | 停止原因＋按鈕、AI 做了什麼／依據、回上一步／下一步／送出 |
+| `frontend/src/guided/ProgressAxis.tsx` | 進度軸（複製自 Progress.tsx） | 跑完收成一行 |
+| `frontend/src/guided/ChatColumn.tsx` | 對話欄：訊息＋選項按鈕、修改、打字發問 | |
+| `frontend/src/guided/Fold.tsx` | 收合區、「AI 做了什麼」「依據」 | 依據點了開知識庫 |
+| `frontend/src/guided/components.tsx` | 白名單元件 form／choice／lights／cards／slider／calc_card／checklist／qa／finding／doc_preview | 白名單外不畫、console 記一筆 |
+| `frontend/src/guided/guided.css` | 樣式（`g-` 前綴、後台色票） | |
 
 ### frontend/src/shell/
 
