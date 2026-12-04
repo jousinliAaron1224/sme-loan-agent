@@ -41,7 +41,8 @@ export function App() {
 function PersonalRoute({ route }: { route: Route }) {
   const scope = useMemo(() => scopeFrom(route.params), [route.params]);
   const scopeKey = JSON.stringify(scope);
-  useEffect(() => window.scrollTo(0, 0), [route.path]);
+  // 用大括號：新版 Chromium 的 scrollTo 會回傳 Promise，直接當 effect 回傳值會在離開頁面時被當成 cleanup 呼叫而白畫面
+  useEffect(() => { window.scrollTo(0, 0); }, [route.path]);
   switch (route.path.replace(/\/$/, "")) {
     case "/personal/loan":
       return <CustomerApp personalLoan financeScope={scope} />;
