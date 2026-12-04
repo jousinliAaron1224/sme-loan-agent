@@ -48,6 +48,8 @@ GOAL_ENGINE_TYPE = {v: t for v, _, t in GOAL_OPTIONS}
 KYC_GOAL_TO_OPTION = {"retirement_income": "retirement_income", "education": "education",
                       "growth": "growth", "regular_saving": "growth"}
 
+ASSET_LABEL = {"equity": "股票", "bond": "債券", "cash": "貨幣市場", "deposit": "存款", "structured": "結構型",
+               "commodity": "原物料", "multi_asset": "多重資產"}
 HEALTH_FOCUS = (("all", "全部列入"), ("flags", "只列紅黃燈"))
 CONFIRM_OPTIONS = (("confirm", "確認"), ("edit_confirm", "修改後確認"))
 RETURN_REASONS = ("方案風險與客戶屬性不符", "補充說明不足", "費用或揭露需修正", "其他")

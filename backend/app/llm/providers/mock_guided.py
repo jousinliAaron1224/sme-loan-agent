@@ -30,17 +30,28 @@ def recap(module: str, step: str, ctx: dict | None = None) -> str:
 # ── 財管建議書（F-290）──
 ASK["wealth"] = {
     "purpose": ("{name}本次面談的目的？", ["退休提領", "定存到期轉配置", "資產增值", "子女教育金"]),
-    "health": ("健檢結果是否列為面談重點？", ["全部列入", "只列紅黃燈"]),
-    "plan": ("請選擇採用的方案。", []),
-    "compliance": ("合規檢查有項目需補充說明，請逐項確認。", []),
-    "proposal": ("建議書是否確認？", ["確認", "修改後確認"]),
-    "submit": ("請確認後送主管覆核。", []),
+    "health": ("{health_line}健檢結果是否列為面談重點？", ["全部列入", "只列紅黃燈"]),
+    "plan": ("{plan_line}要採用哪個方案？", []),          # 選項由 WealthFlow 依方案卡帶入
+    "compliance": ("{compliance_line}", []),               # 句子與選項由 WealthFlow 依合規結果組
+    "proposal": ("已依補充說明更新建議書 v{version}，重新檢查 BLOCK {blocks}。建議書是否確認？", ["確認", "修改後確認"]),
+    "submit": ("建議書 v{version} 已確認。請核對確認卡後送主管覆核。", []),
 }
 RECAP["wealth"] = {}
 
+WEALTH_FAQ = (
+    (("RR5",), "客戶為穩健型，可承受上限為 RR4；RR5 商品超出風險屬性，依適合度規定不得推介。"),
+    (("高齡",), "65 歲以上屬高齡客戶：推介閉鎖期長或提前贖回有損失的商品，需說明並取得客戶確認。"),
+    (("KYC",), "KYC 過期時不能產出建議書，需請客戶重做問卷，且不得引導作答。"),
+    (("達成率",), "達成率由目標試算換算：可支應年數除以目標年數，上限 100%，非保證結果。"),
+    (("BLOCK", "擋"), "BLOCK 項目不能送出；系統會先自動修正，最多 3 輪，仍未通過則由理專決定。"),
+)
+
 
 def wealth_answer(text: str, ctx: dict) -> str:
-    return ""
+    for words, reply in WEALTH_FAQ:
+        if any(w in text for w in words):
+            return reply
+    return "已收到問題。目前步驟的數字與依據可在工作頁展開「AI 做了什麼」與「依據」查看。"
 
 
 # ── 授信報告（F-291）──
