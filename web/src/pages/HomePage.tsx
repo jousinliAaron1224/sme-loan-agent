@@ -25,7 +25,7 @@ export function HomePage() {
       </h1>
       <div className="site-doors">
         <Door href="#/personal" icon={<IconPerson size={40} />} title="個人" desc="理財規劃、退休試算、帳戶與轉帳" cta="我是個人客戶" />
-        <Door href="#/business" icon={<IconBuilding size={40} />} title="企業" desc="貸款申請、文件準備、送件前體檢、進度追蹤" cta="我是企業客戶" />
+        <Door href="#/business" icon={<IconBuilding size={40} />} title="企業" desc="企業貸款、企業開戶、薪資轉帳、進口開狀" cta="我是企業客戶" />
         <Door href="#/other" icon={<IconChat size={40} />} title="其他" desc="不確定要找什麼？跟 AI 小幫手聊聊，幫你找到對的服務" cta="問問 AI 小幫手" />
       </div>
     </div>
