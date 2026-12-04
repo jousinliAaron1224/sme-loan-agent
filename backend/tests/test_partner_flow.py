@@ -148,6 +148,20 @@ def test_focus_field(client):
     assert "collateral" not in to  # 問問題不會被當成回答
 
 
+def test_no_collateral_question_explains_sme_guarantee(client):
+    """問「沒有房子可以抵押還能借嗎」：說明信保方案、對話繼續，不回「查無相關資料／預約回電」；無擔保品也有方案可選。"""
+    say(client, FIRST)
+    r = say(client, "沒有房子可以抵押，這樣還能借嗎？")["state"]
+    t = last(client)
+    assert "信保" in t and "查無相關資料" not in t and "回電" not in t, t
+    assert r["focus"] == {"panel": "basic", "component": "basic", "field": "collateral"}
+    from app.partner.engine import products, store
+    prof = {"purpose": "working_capital", "amount": 3_000_000, "years": 8, "has_collateral": False,
+            "employees": 20, "is_sme": True, "tenor_months": 36}
+    plans = products.match(store.products(), prof)
+    assert plans and any(p["guarantee_required"] for p in plans), "無擔保品應有信保方案可申請"
+
+
 def test_edits_never_add_chat_only_next_does(client):
     to_terms(client)
     n = len(state.get()["chat"])
