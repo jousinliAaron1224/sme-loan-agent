@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`5656a89`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`8282701`
 
 ## 1. 鳥瞰
 
@@ -1149,6 +1149,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `scripts/generate_credit_data.py` | 產生授信假資料（F-51） | 參數 `--seed`、`--out`；輸出 `data/credit/` 9 個 JSON；跑兩次結果相同；帳戶月資料 2026-06～11 從 `data/seed/transactions.json` 算 |
 | `scripts/aws_setup.py` | 建 AWS 資源（F-36） | `ensure_bucket()`（沿用 `S3_BUCKET` 或同前綴，沒有才建 `banking-agent-hackathon-<帳號後 6 碼>-<隨機 4 碼>`，BucketOwnerEnforced）、`secure_bucket()`（封鎖公開存取四項、SSE-S3、生命週期 1 天）、`ensure_guardrail()`（依 `guardrail_policy` 建或更新、等 READY、發布版本）；印出要填的 `.env` 欄位；不印憑證 |
 | `scripts/aws_check.py` | 檢查 AWS 服務（F-36） | `run_checks()` 用 `cloud/checks.py`；印「服務｜可用／被擋／未設定／憑證過期｜說明」；憑證不對就不再試其他服務；**絕不印憑證值**（T-HN-036） |
+| `scripts/llm_smoke.py` | Bedrock 冒煙測試（F-41） | 經 `get_gateway()` 打 3 次：(a) 不帶工具自我介紹、(b) 假工具 `get_time` → tool_use → tool_result → 最後回覆；印 provider、model、耗時、stop_reason；`LLM_PROVIDER` 不是 bedrock 時說明後 exit 0（`--force` 照跑）；不 import SDK、**不印憑證**；失敗 exit 1 |
 | `scripts/check_architecture.py` | T-HN-008 | 檢查本檔「目錄地圖」涵蓋所有 git 追蹤的檔案與資料夾 |
 | `scripts/run_checks.sh` | 本機一次跑完檢查 | check_architecture＋pytest＋`eval_kb.py` 的最後一行（recall@5） |
 | `scripts/eval_kb.py` | 檢索評測（F-15） | 跑 `data/kb_golden.jsonl`，逐題印出命中段落與 recall@5、找不到題答對數 |

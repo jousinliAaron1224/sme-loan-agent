@@ -5,6 +5,16 @@
 
 ## 錄影前檢查
 
+**AWS 三步（F-46，用 Bedrock 錄之前一定要跑；在 repo 根目錄）**
+
+1. `backend/.venv/bin/python scripts/aws_check.py`：每個服務一行狀態（不印憑證），STS 與 Bedrock 要「可用」。
+2. `backend/.venv/bin/python scripts/llm_smoke.py`：經 LLM 閘道打 3 次模型（自我介紹、`get_time` 工具呼叫、工具結果後回覆），最後一行要是「結果：通過」。
+3. `docker compose up --build -d` 後打開 http://localhost:3300/api/partner/health（企業端健康檢查）要正常回應；官網在 http://localhost:3300/、後台在 http://localhost:3300/staff/。
+
+**任一項不過**：把 `.env` 改成 `LLM_PROVIDER=mock`、`CLOUD_MODE=mock`，`docker compose up -d` 重啟後用 mock 錄（劇本固定、離線也跑得完），不要在錄影前排查 AWS。
+
+**畫面準備**
+
 1. `docker compose up --build -d` → 開 http://localhost:3300/staff/（後台；官網在 http://localhost:3300/），瀏覽器縮放 100%，關掉通知。
 2. 先用任一帳號登入，進「財管建議書」按副標列的「重置 Demo」，再從右上選單登出，停在登入頁開始錄。（重置 Demo 不會重設帳號與密碼）
 3. 確認右上角 LLM 模式：用 Bedrock 錄就是 `bedrock`；要保險就用 `mock`（劇本固定、離線也跑得完）。上方 AWS 狀態列的燈號要符合這次的模式。

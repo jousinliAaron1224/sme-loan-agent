@@ -16,7 +16,7 @@
 
 ## 3. 確認 Claude 能用
 
-主控台搜尋「Bedrock」→ 左邊「Model catalog」→ 選一個 Claude 模型 →「Open in playground」→ 打「你好」。
+主控台搜尋「Bedrock」→ 左邊「Model catalog」→ **優先選 Sonnet 等級的 Claude 模型**（Agent 要多輪呼叫工具、照護欄寫繁中報告，Sonnet 在工具使用品質與單輪速度之間最平衡；Opus 太慢、Haiku 較常漏步驟）→「Open in playground」→ 打「你好」。
 
 - 如果跳出 Anthropic 的「use case」表單：用途寫「NTU × Hua Nan fintech hackathon prototype, mock data only」，網址填 GitHub repo，送出後馬上就能用。
 - 能回答後，在模型頁面找 **Inference profile ID**（通常是 `us.anthropic.` 開頭），這就是 `.env` 的 `BEDROCK_MODEL_ID`。不要自己猜 ID。
