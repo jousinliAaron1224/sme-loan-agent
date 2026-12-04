@@ -232,6 +232,15 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/biz_account/tools.py` | Agent 工具：`save_answer`、`set_shareholders`、`answer_question`（中途問答，不改步驟）、`status`、`book_callback`；模組提示 `PROMPT`、`snapshot` | |
 | `backend/app/partner/modules/biz_account/mock.py` | 離線劇本：從回答取值（統編、公司名、代表人、資本額、設立、地址、股東持股…）、判斷發問或回答 | `mock_partner.py` 看到模組提示時轉來這裡 |
 | `backend/app/partner/modules/biz_account/handler.py` | 接到模組對照表的介面；表單 `FORMS`、文件說明 `document()` | |
+| `backend/app/partner/modules/trade_lc/` | 進口開狀（Chris 範圍，`docs/指引_20261204_進出口開狀與薪轉代發.md` 第 2 節） | 狀態放 `state["m"]["trade-lc"]` |
+| `backend/app/partner/modules/trade_lc/__init__.py` | 套件標記 | |
+| `backend/app/partner/modules/trade_lc/engine.py` | 引擎（純函式）：UCP 600 一致性（裝運日與效期、提示期間 21 天、保險單據、容差、分批轉運）、SWIFT 格式、金額英文大寫、貨品示範對照、保證金與手續費（示範匯率） | 讀 `data/partner/trade-lc/` |
+| `backend/app/partner/modules/trade_lc/service.py` | 狀態與動作：欄位、問句（指引 2.6 逐字）、日期解析、英文大寫、應提示單據、送出（需確認＋稽核）、F-41 節點 | |
+| `backend/app/partner/modules/trade_lc/flow.py` | 工作頁：六個步驟接共用 `partner/steps.py`、元件資料（`ba_form`、`lc_check`、`doc_preview`）、事件、出處 facts | 條件有待確認時擋「下一步」 |
+| `backend/app/partner/modules/trade_lc/forms.py` | 開發信用狀申請書（簡表 `LC-APP`），每列印 SWIFT 欄位代號 | |
+| `backend/app/partner/modules/trade_lc/tools.py` | Agent 工具：`save_answer`、`check_terms`、`answer_question`、`status`、`book_callback`；`PROMPT`、`snapshot` | |
+| `backend/app/partner/modules/trade_lc/mock.py` | 離線劇本：貨品、國家、英文名稱、幣別金額、貿易條件與港口、付款期限、日期、額度 | `mock_partner.py` 看到模組提示時轉來這裡 |
+| `backend/app/partner/modules/trade_lc/handler.py` | 接到模組對照表的介面；申請書 `FORMS` | |
 | `backend/app/partner/modules/payroll/` | 薪資轉帳（Chris 範圍，`docs/指引_20261204_進出口開狀與薪轉代發.md` 第 3 節） | 狀態放 `state["m"]["payroll"]`；員工身分證與帳號在畫面與 API 一律遮罩 |
 | `backend/app/partner/modules/payroll/__init__.py` | 套件標記 | |
 | `backend/app/partner/modules/payroll/engine.py` | 引擎（純函式）：身分證／居留證檢查碼、名單檢核（格式、帳號與證號重複、金額）、示範固定長度媒體檔（cp950，每列 80 位元組）、遮罩 | 讀 `data/partner/payroll/` |
@@ -625,6 +634,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_marketing_flow.py` | T-HN-092、099～105 | 權限、MK-001 斷網端到端（漏斗、文案被擋再改、三張確認卡、行銷專員確認 403、派發任務）、加回客戶規則 |
 | `backend/tests/test_partner_engine.py` | 客戶端計算（照搬組員測試） | |
 | `backend/tests/test_partner_flow.py` | 客戶端流程（照搬＋新增） | 斷網 mock 諮詢 → 送出 → 撥款、憑證圖防路徑穿越、錯誤回應形狀、mock 分派 |
+| `backend/tests/test_trade_lc.py` | 進口開狀：提示期間邊界、保險單據、SWIFT 7／8／11／12 碼、金額大寫、從空白走到送出、提示期間不足擋下、改貿易條件單據需重新確認、中途問答 9 題 | 一律 mock |
 | `backend/tests/test_payroll.py` | 薪資轉帳：檢查碼、示範名單剛好 3 筆錯誤、媒體檔固定長度與檔尾、遮罩、分派、從空白走到送出、修正名單不影響上傳步驟、中途問答 8 題、未開戶擋下 | 一律 mock |
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
@@ -688,6 +698,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/partner/demo/sources/` | 憑證圖 [整批] | `GET /api/partner/source-images/{檔名}` |
 | `data/partner/kb/` | 授信知識 [整批] | |
 | `data/partner/products/` | 貸款方案 [整批] | |
+| `data/partner/trade-lc/` | 進口開狀資料：`policy.json`（保證金成數、手續費率、示範匯率、單據範本）、`hs_demo.json`（10 筆示範貨品分類）、`faq.json`、`kb/KB-LC-01`（附表一 UCP 600 對照） [整批] | 示範值 |
 | `data/partner/payroll/` | 薪資轉帳資料：`policy.json`、`media_format.json`（示範媒體檔格式）、`sample_roster.csv`（12 筆虛構員工，含 3 筆錯誤）、`faq.json`、`kb/KB-PR-01` [整批] | 身分證字號為通過檢查碼的虛構號碼 |
 | `data/partner/biz-account/` | 企業開戶資料：`policy.json`（UBO 門檻、示範計分、分行與時段、進度秒數、禁用詞）、`documents.json`（BA01～BA13）、`faq.json`（中途問答）、`kb/KB-BA-01` 第三、四條 [整批] | 示範值 |
 | `data/partner/templates/` | 銀行表單欄位摘要 [整批] | |
@@ -761,6 +772,7 @@ FastAPI  backend/app/main.py ─────────────────
 | 路徑 | 用途 | 重點 |
 |---|---|---|
 | `docs/integration/` | 對接文件 | |
+| `docs/integration/README_大模型串接_企業端.md` | 企業端需要連上大模型的功能（給串接 Bedrock 的組員）：只有對話框會呼叫模型、各模組的工具與提示 | |
 | `docs/integration/customer-contract.md` | 給組員的對接約定 | API 前綴 `/api/partner`、hash 路由、樣式限縮、走 LLM 閘道、不放金鑰、紅白外觀 |
 | `docs/integration/README_大模型串接_企業端.md` | 企業端需要連上大模型的功能說明（組員寫，給串接 Bedrock 的組員） | |
 
@@ -1025,6 +1037,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
 | `web/src/business/modules/` | 各模組自己的工作頁元件 | |
 | `web/src/business/modules/biz-account/` | 企業開戶元件 | |
+| `web/src/business/modules/trade-lc/` | 進口開狀元件 | |
+| `web/src/business/modules/trade-lc/TradeLc.tsx` | `lc_check`（輸入規定結果、條件一致性、應提示單據勾選、保證金試算） | 樣式在 `business.css` 尾端 |
 | `web/src/business/modules/payroll/` | 薪資轉帳元件 | |
 | `web/src/business/modules/payroll/Payroll.tsx` | `roster_table`（上傳、名單表格、檢核結果與行內修正）、`payfile`（筆數與總金額核對、遮罩預覽、下載示範檔） | 樣式在 `business.css` 尾端 |
 | `web/src/business/modules/biz-account/BizAccount.tsx` | `ba_form`（文字／萬元／選項欄位＋個資同意）、`ubo_table`（股東名冊與實質受益人結果）、`booking`（分行、日期、時段、辦理人） | 在 `components/Panels.tsx` 的 VIEWS 登記 |

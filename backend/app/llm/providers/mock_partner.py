@@ -110,6 +110,9 @@ class PartnerMockProvider:
         if "【薪資轉帳模組】" in system:
             from ...partner.modules.payroll import mock as payroll_mock
             return payroll_mock.complete(system, messages, tools)
+        if "【進口開狀模組】" in system:
+            from ...partner.modules.trade_lc import mock as trade_lc_mock
+            return trade_lc_mock.complete(system, messages, tools)
         last = messages[-1]["content"]
         results = [b for b in last if b.get("type") == "tool_result"]
         if results:

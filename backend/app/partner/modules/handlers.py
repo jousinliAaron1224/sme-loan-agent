@@ -8,9 +8,10 @@ from __future__ import annotations
 from .. import state
 from .biz_account import handler as biz_account
 from .payroll import handler as payroll
+from .trade_lc import handler as trade_lc
 from .sme_loan import handler as sme_loan
 
-HANDLERS = {"sme-loan": sme_loan, "biz-account": biz_account, "payroll": payroll}
+HANDLERS = {"sme-loan": sme_loan, "biz-account": biz_account, "payroll": payroll, "trade-lc": trade_lc}
 DEFAULT = "sme-loan"  # 還沒分派到模組時（首頁）用企業貸款的畫面資料
 
 
