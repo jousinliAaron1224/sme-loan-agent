@@ -657,6 +657,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-service-qa.md` | 流程 F 計畫 | 判斷、2 個子代理分工（後端、前端） |
 | `docs/plan-customer-sync.md` | 客戶端對接計畫 | Brian 的決定（照抄進 `partner/`、`/api/partner`、`#/customer`、入口頁）、子代理分工 |
 | `docs/plan-two-sites.md` | 官網與後台分站計畫 | 實際路徑、3 個子代理分工 |
+| `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、2 個子代理分工 |
+| `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
 
@@ -710,6 +712,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/.gitkeep` | 空資料夾標記 |  |
 | `docs/changes/README變更_20261204_搬到團隊新repo.md` | 第十二份變更：搬到團隊新 repo | 合併進團隊 repo 的操作指示；判斷見 PROGRESS |
 | `docs/changes/README變更_20261204_官網與後台分站.md` | 第十三份變更：官網與後台分站 | `/` 官網（`web/`）、`/staff/` 後台（`frontend/`）；F-220～F-232、T-HN-133～139、鐵律 30～31；計畫 `docs/plan-two-sites.md`；實作中 |
+| `docs/changes/README變更_20261204_UIUX調整.md` | 第十四份變更：UI／UX 調整 | 後台登入頁、首頁、頁尾精簡；知識庫改對話式助理；F-240～F-249；計畫 `docs/plan-uiux.md`；實作中 |
+| `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律順延 33～34；計畫 `docs/plan-guide-agent.md`；實作中 |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
 | `docs/changes/變更_20261204_企業開戶與企業主理財.md` | 企業端的變更文件（Chris 範圍） |  |
 | `docs/changes/變更_20261204_個人理財模組.md` | 企業端的變更文件（組員） |  |
