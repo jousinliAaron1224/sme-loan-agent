@@ -665,6 +665,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-two-sites.md` | 官網與後台分站計畫 | 實際路徑、3 個子代理分工 |
 | `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、2 個子代理分工 |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
+| `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
 
@@ -720,6 +721,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/README變更_20261204_官網與後台分站.md` | 第十三份變更：官網與後台分站 | `/` 官網（`web/`）、`/staff/` 後台（`frontend/`）；F-220～F-232、T-HN-133～139、鐵律 30～31；計畫 `docs/plan-two-sites.md`；實作中 |
 | `docs/changes/README變更_20261204_UIUX調整.md` | 第十四份變更：UI／UX 調整 | 後台登入頁、首頁、頁尾精簡；知識庫改對話式助理；F-240～F-249；計畫 `docs/plan-uiux.md`；實作中 |
 | `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律順延 33～34；計畫 `docs/plan-guide-agent.md`；實作中 |
+| `docs/changes/README變更_20261204_後台改成引導式工作頁.md` | 第十六份變更：後台六個模組改成引導式工作頁 | F-280～F-319、T-HN-155 起、鐵律順延 35～36；計畫 `docs/plan-guided-staff.md`；實作中 |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
 | `docs/changes/變更_20261204_企業開戶與企業主理財.md` | 企業端的變更文件（Chris 範圍） |  |
 | `docs/changes/變更_20261204_個人理財模組.md` | 企業端的變更文件（組員） |  |
@@ -919,8 +921,18 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |
 | `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
 | `web/src/pages/` | 頁面 | |
-| `web/src/pages/HomePage.tsx` | 首頁（F-222） | 大標、副標、左「個人」右「企業」兩張一樣大的卡片、三個特色 |
+| `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260） | 大標、副標、個人／企業／其他三張一樣大的卡片、三個特色 |
 | `web/src/pages/PersonalPage.tsx` | 個人端骨架（F-224） | 三張灰色「即將推出」卡片 |
+| `web/src/other/` | 官網「其他」：AI 小幫手（F-260～F-275） | 呼叫 `/api/public/guide/*`（不帶 token） |
+| `web/src/other/OtherPage.tsx` | `#/other` 頁 | |
+| `web/src/other/GuideChat.tsx` | 對話畫面 | `#/other` 與浮動抽屜共用；吃 `text_delta`、`choices`、`feature_cards`、`emergency_card`、`handoff_form`、`done`、`error` |
+| `web/src/other/HandoffForm.tsx` | 留言單（F-268） | 填寫 → 確認卡 → 送出 |
+| `web/src/other/GuideFab.tsx` | 浮動按鈕＋側邊抽屜（F-275） | |
+| `web/src/other/api.ts` | API | catalog、chat（NDJSON）、reset、handoffs |
+| `web/src/other/types.ts` | 型別 | 功能目錄、串流事件、留言單 |
+| `web/src/other/mock.ts` | 假資料（`?demo=1`） | 劇本 1～6 |
+| `web/src/other/other.css` | 樣式 | |
+| `web/src/business/GuideHandoffBar.tsx` | 企業端上方的小幫手摘要條 | 讀 `sessionStorage.guide_handoff`；可關；組員其他程式沒改 |
 
 ### web/src/business/
 
