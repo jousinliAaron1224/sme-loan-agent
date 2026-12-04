@@ -646,6 +646,15 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
 
+### docs/後台交接/
+
+這個資料夾做什麼：公開網站（組員）對銀行後台（/staff/）的需求交接處；組員把需要後台做的功能寫成 README 放這裡。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `docs/後台交接/` | 公開網站對後台的需求 [整批] | 只放 markdown，目前是空的 |
+| `docs/後台交接/.gitkeep` | 讓 git 追蹤空資料夾 | |
+
 ### docs/changes/
 
 這個資料夾做什麼：已整合的 README 變更文件（原文保留）。

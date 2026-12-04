@@ -40,6 +40,8 @@
 
 ## 紀錄（新到舊）
 
+- 2026-12-04 開 docs/後台交接/ 資料夾（空），給組員放後台需求
+
 ### 2026-12-04 官網與後台分站（F-220～F-230）
 
 - 變更文件：[docs/changes/README變更_20261204_官網與後台分站.md](docs/changes/README變更_20261204_官網與後台分站.md)；計畫 [docs/plan-two-sites.md](docs/plan-two-sites.md)；README 第 0 節與新第 20 節。3 個平行子代理（後台搬家、官網前端、伺服器與建置）。
