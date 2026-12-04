@@ -1,0 +1,32 @@
+# sme-loan-agent：中小企業貸款 Agent
+
+華南銀行黑客松（AI Banking Agents）作品。幫不懂銀行的中小企業主搞清楚「該申請哪個方案、還缺哪些文件、哪裡會被扣分」，並讓行員收到已整理好、可直接覆核的案件。貸款准駁由行員決定。
+
+- 建置指引：[docs/指引_20261204_中小企業貸款Agent.md](docs/指引_20261204_中小企業貸款Agent.md)
+- 給 Claude Code 的規則：[CLAUDE.md](CLAUDE.md)
+- 資料說明：[data/README.md](data/README.md)
+- 舊專案參考程式：[reference/README.md](reference/README.md)
+
+全部資料為模擬資料。
+
+## 資料夾
+
+```
+sme-loan-agent/
+├── CLAUDE.md / README.md / PROGRESS.md
+├── docs/
+│   ├── 指引_20261204_中小企業貸款Agent.md   ← 主要規格
+│   ├── changes/        之後的變更文件
+│   ├── plans/          Claude Code 的實作計畫
+│   └── reference/      舊專案相關文件（UI 回饋、授信報告計畫）
+├── data/
+│   ├── credit/         10 家虛構企業與申貸案（自舊專案）
+│   ├── kb/             授信內規、法規摘要、產業概況（自舊專案）
+│   ├── products/       示範貸款方案目錄
+│   └── demo/           demo 用檔案
+├── templates/          台灣銀行公開表單欄位摘要（銀行文件格式參考）
+├── backend/app/        agent / tools / engine / llm / kb（待建）
+├── frontend/src/       pages / components（待建）
+├── scripts/
+└── reference/          舊專案程式片段（只參考，不 import）
+```

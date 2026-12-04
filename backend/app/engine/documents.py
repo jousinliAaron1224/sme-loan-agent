@@ -1,0 +1,77 @@
+"""文件清單與齊備檢查（D01–D10，依據 KB-CR-03）。"""
+from __future__ import annotations
+
+from datetime import date
+
+GROUPS = ["銀行表格", "記帳士或會計師", "公司自備"]
+
+
+def flags(case: dict, total_credit: int, policy: dict) -> dict:
+    return {"always": True, "secured": bool(case.get("secured")),
+            "audited_threshold": total_credit >= policy["audited_fs_threshold"],
+            "sme_guarantee": bool(case.get("sme_guarantee_requested")), "guarantor": bool(case.get("guarantors"))}
+
+
+REASONS = {"always": "每件申請都要", "secured": "這個方案有擔保品", "audited_threshold": "總借款達 3,000 萬",
+           "sme_guarantee": "這個方案要送信保", "guarantor": "這件有保證人"}
+
+
+def latest_vat_periods(today: str, n: int) -> list[str]:
+    """到 today 為止應該已申報的最近 n 期（單月 15 日前申報前兩個月）。新到舊。"""
+    d = date.fromisoformat(today)
+    out: list[str] = []
+    y, b = d.year, 6
+    while len(out) < n:
+        due = date(y + 1, 1, 15) if b == 6 else date(y, b * 2 + 1, 15)
+        if due <= d:
+            out.append(f"{y}-{b * 2 - 1:02d}/{b * 2:02d}")
+        b -= 1
+        if b == 0:
+            y, b = y - 1, 6
+    return out
+
+
+def plain_period(p: str) -> str:
+    y, m = p.split("-")
+    a, b = m.split("/")
+    return f"{y} 年 {int(a)}–{int(b)} 月"
+
+
+def freshness(plain: dict, doc: dict, today: str) -> tuple[bool, str]:
+    """(是否有效, 缺什麼的白話)。"""
+    rule = plain.get("freshness") or {}
+    kind = rule.get("kind")
+    if kind == "vat_periods":
+        need = latest_vat_periods(today, rule["count"])
+        lack = [p for p in need if p not in (doc.get("periods") or [])]
+        return not lack, "、".join(plain_period(p) for p in sorted(lack))
+    if kind == "months" and doc.get("date"):
+        d, t = date.fromisoformat(doc["date"]), date.fromisoformat(today)
+        months = (t.year - d.year) * 12 + t.month - d.month
+        return months <= rule["max"], f"{rule['max']} 個月內"
+    return True, ""
+
+
+def checklist(case: dict, docs: dict, policy: dict, plain: dict, today: str, total_credit: int) -> dict:
+    """case：套過方案的案件；docs：{code: {file, date, periods}}。"""
+    fl = flags(case, total_credit, policy)
+    extra = set(case.get("documents_extra") or [])
+    items = []
+    for d in policy["documents"]:
+        if not (fl.get(d["when"]) or d["code"] in extra):
+            continue
+        p, doc = plain[d["code"]], docs.get(d["code"])
+        status, lack = "missing", ""
+        if doc:
+            ok, lack = freshness(p, doc, today)
+            status = "received" if ok else "expired"
+        period = lack or "、".join(plain_period(x) for x in sorted(latest_vat_periods(today, 2)))
+        items.append({"code": d["code"], "name": p["name"], "plain_name": p["plain_name"], "where": p["where"],
+                      "group": p["group"], "prefill": p.get("prefill", False), "status": status,
+                      "reason": REASONS[d["when"]], "basis": d["basis"], "file": (doc or {}).get("file"),
+                      "lack": lack, "todo": "" if status == "received" else p["ask"].format(period=period)})
+    missing = [i for i in items if i["status"] == "missing"]
+    expired = [i for i in items if i["status"] == "expired"]
+    return {"items": items, "missing": len(missing), "expired": len(expired),
+            "received": len(items) - len(missing) - len(expired), "total": len(items),
+            "complete": not missing and not expired, "total_credit": total_credit}

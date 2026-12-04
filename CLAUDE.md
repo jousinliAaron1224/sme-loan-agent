@@ -1,0 +1,23 @@
+# CLAUDE.md：給 Claude Code 的工作規則
+
+專案：sme-loan-agent（華南銀行黑客松「AI Banking Agents」賽道）。中小企業貸款 Agent：幫不懂銀行的中小企業主走完申貸（選方案、備文件、送件前體檢），並幫行員與企業主之間的接洽。
+
+**規格在 [docs/指引_20261204_中小企業貸款Agent.md](docs/指引_20261204_中小企業貸款Agent.md)，開工前先讀完。**
+
+1. 核心原則：**no etra note**（Chris 原話；解讀見指引第 0 節）。畫面上每段字都要是答案或動作，多餘的註記一律拿掉。UI 有疑問時以「少一段字」為準。
+2. 貸款准駁永遠由人決定：不做核貸按鈕、不做准駁預測；輸出不可出現 `data/credit/policy_credit.json` 的 `banned_phrases`。
+3. 數字只由程式算（`backend/app/engine/`），LLM 只解釋；方案條件只讀 `data/products/products.json`，不可讓 LLM 編。
+4. LLM 只能從 `backend/app/llm/gateway.py` 呼叫；`LLM_PROVIDER` 沒填 = mock，必須能離線跑完 demo 主線。
+5. 寫入動作（退回補件、送審、轉真人）要確認並寫稽核日誌。
+6. 只用模擬資料；不放金鑰（`.env` 不進 git，`.env.example` 只放欄位名）；不放其他銀行名稱、logo、表單編號。
+7. `reference/` 是舊專案的程式片段，只供參考：不要 import，要用就複製邏輯改寫。不要改上一層資料夾（舊專案）的任何檔案。
+8. 收到新的變更文件（`docs/changes/變更_YYYYMMDD_主題.md`）：整合進指引 → 更新 PROGRESS.md → 實作。做完不知道下一步、或遇到問題才停下來問。
+9. 進度記在 PROGRESS.md（做了什麼、整合時的判斷、還沒做的）。
+10. 競賽環境（指引 6.1）：模型優先用 Bedrock（`LLM_PROVIDER=bedrock`），mock 保留；AWS 環境 2026-12-04 21:00 關閉且不保留任何東西，程式以本機 repo 為主、勤 commit 並推私有 GitHub 備份；測試不打真的模型、呼叫要節制；任何雲端資源都不可公開存取，不用就關。
+11. 時間很緊：交件 2026-12-04 17:30。取捨時優先讓 demo 主線穩定跑完；16:30 凍結功能。
+
+## 常用指令（Step 0 建好後補齊）
+
+- 本機跑：`docker compose up --build` → http://localhost:3400
+- 測試：`cd backend && pytest`
+- 重置 demo：`curl -X POST localhost:3400/api/demo/reset`

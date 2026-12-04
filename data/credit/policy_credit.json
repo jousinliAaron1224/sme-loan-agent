@@ -1,0 +1,333 @@
+{
+ "version": "credit-policy-2026.12-demo",
+ "as_of": "2026-11-30",
+ "note": "示範內規，不是法規原文；數字為工程預設",
+ "bank_net_worth": 50000000000,
+ "same_person_ratio": {
+  "legal_total": 0.15,
+  "legal_unsecured": 0.05
+ },
+ "same_related_ratio": {
+  "total": 0.4,
+  "unsecured": 0.1,
+  "natural_total": 0.06,
+  "natural_unsecured": 0.02
+ },
+ "same_group_ratio": {
+  "total": 0.4,
+  "unsecured": 0.15
+ },
+ "audited_fs_threshold": 30000000,
+ "wc_warn_ratio": 1.2,
+ "wc_block_ratio": 1.5,
+ "max_loan_to_revenue": 0.4,
+ "growth_cap": 0.15,
+ "safe_cash_months": 1,
+ "dscr_rate_assumption": 0.03,
+ "collateral_ltv": {
+  "不動產": 0.7,
+  "定存單": 0.9,
+  "機器設備": 0.3
+ },
+ "sme_guarantee_ratio": 0.8,
+ "sme_criteria": {
+  "manufacturing": {
+   "capital_max": 80000000,
+   "employees_max": 200
+  },
+  "other": {
+   "revenue_max": 100000000,
+   "employees_max": 100
+  }
+ },
+ "documents": [
+  {
+   "code": "D01",
+   "name": "授信申請書",
+   "when": "always",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D02",
+   "name": "公司登記資料",
+   "when": "always",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D03",
+   "name": "負責人身分證明",
+   "when": "always",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D04",
+   "name": "最近三年財務報表",
+   "when": "always",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D05",
+   "name": "最近兩期 401 營業稅申報書",
+   "when": "always",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D06",
+   "name": "擔保品權狀與估價報告（擔保授信）",
+   "when": "secured",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D07",
+   "name": "同一關係人資料表",
+   "when": "always",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D08",
+   "name": "會計師查核報告（總授信 ≥ 3,000 萬）",
+   "when": "audited_threshold",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D09",
+   "name": "信保送保申請書（申請信保）",
+   "when": "sme_guarantee",
+   "basis": "KB-CR-03"
+  },
+  {
+   "code": "D10",
+   "name": "保證人資料（有保證人）",
+   "when": "guarantor",
+   "basis": "KB-CR-03"
+  }
+ ],
+ "crossval": {
+  "x01_diff": 0.1,
+  "x02_gap": 0.2,
+  "x03_ratio": 0.5,
+  "x04_gap": 0.2,
+  "x04_dso_days": 30,
+  "x05_margin_change": 0.08,
+  "x06_dio_days": 45,
+  "x07_drop": 0.4
+ },
+ "forbidden_purposes": [
+  {
+   "code": "stock_investment",
+   "label": "購買股票或其他有價證券",
+   "keywords": [
+    "買股票",
+    "投資股票",
+    "炒股"
+   ]
+  },
+  {
+   "code": "real_estate_speculation",
+   "label": "不動產投機",
+   "keywords": [
+    "炒房",
+    "不動產投機",
+    "投資房地產"
+   ]
+  },
+  {
+   "code": "relending",
+   "label": "轉借他人",
+   "keywords": [
+    "轉借",
+    "借給他人"
+   ]
+  },
+  {
+   "code": "undisclosed_refinance",
+   "label": "未揭露的借新還舊",
+   "keywords": [
+    "借新還舊"
+   ]
+  }
+ ],
+ "score_weights": {
+  "people": 0.2,
+  "purpose": 0.15,
+  "payment": 0.3,
+  "protection": 0.2,
+  "perspective": 0.15
+ },
+ "rating_table": [
+  {
+   "min_score": 85,
+   "rating": 1
+  },
+  {
+   "min_score": 80,
+   "rating": 2
+  },
+  {
+   "min_score": 75,
+   "rating": 3
+  },
+  {
+   "min_score": 70,
+   "rating": 4
+  },
+  {
+   "min_score": 65,
+   "rating": 5
+  },
+  {
+   "min_score": 60,
+   "rating": 6
+  },
+  {
+   "min_score": 55,
+   "rating": 7
+  },
+  {
+   "min_score": 50,
+   "rating": 8
+  },
+  {
+   "min_score": 40,
+   "rating": 9
+  },
+  {
+   "min_score": 0,
+   "rating": 10
+  }
+ ],
+ "industries": {
+  "furniture": {
+   "label": "家具製造",
+   "outlook_score": 55
+  },
+  "agri_wholesale": {
+   "label": "農產品批發",
+   "outlook_score": 65
+  },
+  "food_service": {
+   "label": "餐飲",
+   "outlook_score": 60
+  },
+  "logistics": {
+   "label": "物流運輸",
+   "outlook_score": 70
+  },
+  "food_mfg": {
+   "label": "食品製造",
+   "outlook_score": 68
+  },
+  "metal_mfg": {
+   "label": "金屬製品製造",
+   "outlook_score": 58
+  },
+  "design": {
+   "label": "文創設計",
+   "outlook_score": 50
+  },
+  "medical": {
+   "label": "醫療服務",
+   "outlook_score": 75
+  },
+  "renovation": {
+   "label": "室內裝修",
+   "outlook_score": 52
+  },
+  "hospitality": {
+   "label": "旅宿業",
+   "outlook_score": 62
+  }
+ },
+ "approval_tiers": [
+  {
+   "max_amount": 10000000,
+   "secured": true,
+   "max_rating": 6,
+   "level": "分行經理"
+  },
+  {
+   "max_amount": 5000000,
+   "secured": false,
+   "max_rating": 6,
+   "level": "分行經理"
+  },
+  {
+   "max_amount": 50000000,
+   "secured": true,
+   "max_rating": 6,
+   "level": "區域授信中心"
+  },
+  {
+   "max_amount": 30000000,
+   "secured": false,
+   "max_rating": 6,
+   "level": "區域授信中心"
+  },
+  {
+   "max_amount": 30000000,
+   "secured": null,
+   "max_rating": 8,
+   "level": "區域授信中心"
+  }
+ ],
+ "approval_default_level": "總行授信審議委員會",
+ "rate_bands_by_rating": {
+  "1": [
+   2.2,
+   2.6
+  ],
+  "2": [
+   2.4,
+   2.8
+  ],
+  "3": [
+   2.6,
+   3.0
+  ],
+  "4": [
+   2.8,
+   3.3
+  ],
+  "5": [
+   3.0,
+   3.6
+  ],
+  "6": [
+   3.3,
+   4.0
+  ],
+  "7": [
+   3.7,
+   4.5
+  ],
+  "8": [
+   4.2,
+   5.2
+  ],
+  "9": [
+   4.8,
+   6.0
+  ],
+  "10": [
+   5.5,
+   7.0
+  ]
+ },
+ "interested_party_board_threshold": 10000000,
+ "banned_phrases": [
+  "已核准",
+  "同意貸放",
+  "保證還款",
+  "無風險",
+  "一定核貸",
+  "核貸無虞",
+  "穩過",
+  "保證核貸"
+ ],
+ "ai_disclaimer": "本授信報告由 AI 輔助產生，經 RM 審閱；內容為建議，不代表核貸決定",
+ "max_revision_rounds": 3,
+ "review_questions": {
+  "min": 3,
+  "max": 8
+ }
+}

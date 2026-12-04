@@ -1,0 +1,2806 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "customer_id": "B001",
+   "month": "2024-01",
+   "inflow": 5662379,
+   "outflow": 5800770,
+   "end_balance": 2397633,
+   "avg_daily_balance": 2528574
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-02",
+   "inflow": 5589068,
+   "outflow": 5592688,
+   "end_balance": 2394013,
+   "avg_daily_balance": 2404746
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-03",
+   "inflow": 5310804,
+   "outflow": 5281649,
+   "end_balance": 2423168,
+   "avg_daily_balance": 2353567
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-04",
+   "inflow": 4738400,
+   "outflow": 4850816,
+   "end_balance": 2310752,
+   "avg_daily_balance": 2369287
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-05",
+   "inflow": 4462629,
+   "outflow": 4519551,
+   "end_balance": 2253830,
+   "avg_daily_balance": 2290468
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-06",
+   "inflow": 4710998,
+   "outflow": 4726319,
+   "end_balance": 2238509,
+   "avg_daily_balance": 2296386
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-07",
+   "inflow": 4645093,
+   "outflow": 4643619,
+   "end_balance": 2239983,
+   "avg_daily_balance": 2284307
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-08",
+   "inflow": 4651282,
+   "outflow": 4680390,
+   "end_balance": 2210875,
+   "avg_daily_balance": 2238156
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-09",
+   "inflow": 5087048,
+   "outflow": 5171382,
+   "end_balance": 2126541,
+   "avg_daily_balance": 2194808
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-10",
+   "inflow": 5260356,
+   "outflow": 5166378,
+   "end_balance": 2220519,
+   "avg_daily_balance": 2111179
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-11",
+   "inflow": 5555775,
+   "outflow": 5579890,
+   "end_balance": 2196404,
+   "avg_daily_balance": 2182481
+  },
+  {
+   "customer_id": "B001",
+   "month": "2024-12",
+   "inflow": 4935274,
+   "outflow": 4933627,
+   "end_balance": 2198051,
+   "avg_daily_balance": 2188376
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-01",
+   "inflow": 5685076,
+   "outflow": 5666766,
+   "end_balance": 2216361,
+   "avg_daily_balance": 2162465
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-02",
+   "inflow": 5774780,
+   "outflow": 5896775,
+   "end_balance": 2094366,
+   "avg_daily_balance": 2112259
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-03",
+   "inflow": 5367861,
+   "outflow": 5440581,
+   "end_balance": 2021646,
+   "avg_daily_balance": 2014239
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-04",
+   "inflow": 6592192,
+   "outflow": 6679463,
+   "end_balance": 1934375,
+   "avg_daily_balance": 1920592
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-05",
+   "inflow": 5569077,
+   "outflow": 5635287,
+   "end_balance": 1868165,
+   "avg_daily_balance": 1844543
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-06",
+   "inflow": 5633098,
+   "outflow": 5545856,
+   "end_balance": 1955407,
+   "avg_daily_balance": 1946130
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-07",
+   "inflow": 5407521,
+   "outflow": 5333826,
+   "end_balance": 2029102,
+   "avg_daily_balance": 2031350
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-08",
+   "inflow": 6526149,
+   "outflow": 6541186,
+   "end_balance": 2014065,
+   "avg_daily_balance": 1975838
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-09",
+   "inflow": 5474205,
+   "outflow": 5479582,
+   "end_balance": 2008688,
+   "avg_daily_balance": 2001042
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-10",
+   "inflow": 6403739,
+   "outflow": 6358410,
+   "end_balance": 2054017,
+   "avg_daily_balance": 2019251
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-11",
+   "inflow": 6074525,
+   "outflow": 6001130,
+   "end_balance": 2127412,
+   "avg_daily_balance": 2109853
+  },
+  {
+   "customer_id": "B001",
+   "month": "2025-12",
+   "inflow": 5847575,
+   "outflow": 5916079,
+   "end_balance": 2058908,
+   "avg_daily_balance": 2085029
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-01",
+   "inflow": 6507447,
+   "outflow": 6555691,
+   "end_balance": 2010664,
+   "avg_daily_balance": 2032946
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-02",
+   "inflow": 5811646,
+   "outflow": 5856059,
+   "end_balance": 1966251,
+   "avg_daily_balance": 1974477
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-03",
+   "inflow": 5797266,
+   "outflow": 5892792,
+   "end_balance": 1870725,
+   "avg_daily_balance": 1957545
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-04",
+   "inflow": 6493361,
+   "outflow": 6511873,
+   "end_balance": 1852213,
+   "avg_daily_balance": 1859883
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-05",
+   "inflow": 5810574,
+   "outflow": 5712787,
+   "end_balance": 1950000,
+   "avg_daily_balance": 1912605
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-06",
+   "inflow": 4287281,
+   "outflow": 3132569,
+   "end_balance": 3104712,
+   "avg_daily_balance": 2697059
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-07",
+   "inflow": 6891580,
+   "outflow": 6211656,
+   "end_balance": 3784636,
+   "avg_daily_balance": 3261184
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-08",
+   "inflow": 7661686,
+   "outflow": 4070185,
+   "end_balance": 7376137,
+   "avg_daily_balance": 6135918
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-09",
+   "inflow": 6512072,
+   "outflow": 5610139,
+   "end_balance": 8278070,
+   "avg_daily_balance": 6795712
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-10",
+   "inflow": 5931417,
+   "outflow": 4649593,
+   "end_balance": 9559894,
+   "avg_daily_balance": 8303417
+  },
+  {
+   "customer_id": "B001",
+   "month": "2026-11",
+   "inflow": 6758031,
+   "outflow": 5329663,
+   "end_balance": 10988262,
+   "avg_daily_balance": 10225770
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-01",
+   "inflow": 3160248,
+   "outflow": 3334061,
+   "end_balance": 7090055,
+   "avg_daily_balance": 6980734
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-02",
+   "inflow": 3067352,
+   "outflow": 3336240,
+   "end_balance": 6821167,
+   "avg_daily_balance": 6797987
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-03",
+   "inflow": 3104817,
+   "outflow": 2805229,
+   "end_balance": 7120755,
+   "avg_daily_balance": 7100629
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-04",
+   "inflow": 3727962,
+   "outflow": 3719290,
+   "end_balance": 7129427,
+   "avg_daily_balance": 7136005
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-05",
+   "inflow": 3669477,
+   "outflow": 4041930,
+   "end_balance": 6756974,
+   "avg_daily_balance": 7061265
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-06",
+   "inflow": 3633205,
+   "outflow": 3288777,
+   "end_balance": 7101402,
+   "avg_daily_balance": 6998203
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-07",
+   "inflow": 3528456,
+   "outflow": 3881402,
+   "end_balance": 6748456,
+   "avg_daily_balance": 6739919
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-08",
+   "inflow": 3623472,
+   "outflow": 3995035,
+   "end_balance": 6376893,
+   "avg_daily_balance": 6574583
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-09",
+   "inflow": 3338005,
+   "outflow": 3024765,
+   "end_balance": 6690133,
+   "avg_daily_balance": 6703790
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-10",
+   "inflow": 3219884,
+   "outflow": 2840603,
+   "end_balance": 7069414,
+   "avg_daily_balance": 6849740
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-11",
+   "inflow": 3319726,
+   "outflow": 3641260,
+   "end_balance": 6747880,
+   "avg_daily_balance": 6984048
+  },
+  {
+   "customer_id": "B002",
+   "month": "2024-12",
+   "inflow": 3653462,
+   "outflow": 3464527,
+   "end_balance": 6936815,
+   "avg_daily_balance": 7001608
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-01",
+   "inflow": 3394665,
+   "outflow": 3150482,
+   "end_balance": 7180998,
+   "avg_daily_balance": 7139483
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-02",
+   "inflow": 3647499,
+   "outflow": 3761406,
+   "end_balance": 7067091,
+   "avg_daily_balance": 7155028
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-03",
+   "inflow": 3291941,
+   "outflow": 2974859,
+   "end_balance": 7384173,
+   "avg_daily_balance": 7088761
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-04",
+   "inflow": 3626977,
+   "outflow": 3932893,
+   "end_balance": 7078257,
+   "avg_daily_balance": 7243509
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-05",
+   "inflow": 3405927,
+   "outflow": 2966497,
+   "end_balance": 7517687,
+   "avg_daily_balance": 7307474
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-06",
+   "inflow": 3920498,
+   "outflow": 3983118,
+   "end_balance": 7455067,
+   "avg_daily_balance": 7595886
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-07",
+   "inflow": 3927995,
+   "outflow": 4336939,
+   "end_balance": 7046123,
+   "avg_daily_balance": 7432309
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-08",
+   "inflow": 4022517,
+   "outflow": 3786557,
+   "end_balance": 7282083,
+   "avg_daily_balance": 7105481
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-09",
+   "inflow": 3717971,
+   "outflow": 3734096,
+   "end_balance": 7265958,
+   "avg_daily_balance": 7354740
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-10",
+   "inflow": 3780765,
+   "outflow": 3649319,
+   "end_balance": 7397404,
+   "avg_daily_balance": 7198550
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-11",
+   "inflow": 3272649,
+   "outflow": 3035360,
+   "end_balance": 7634693,
+   "avg_daily_balance": 7360658
+  },
+  {
+   "customer_id": "B002",
+   "month": "2025-12",
+   "inflow": 3391518,
+   "outflow": 3583204,
+   "end_balance": 7443007,
+   "avg_daily_balance": 7616338
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-01",
+   "inflow": 4128753,
+   "outflow": 4472544,
+   "end_balance": 7099216,
+   "avg_daily_balance": 7367417
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-02",
+   "inflow": 4081708,
+   "outflow": 4359106,
+   "end_balance": 6821818,
+   "avg_daily_balance": 6875173
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-03",
+   "inflow": 4128854,
+   "outflow": 4207446,
+   "end_balance": 6743226,
+   "avg_daily_balance": 6962872
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-04",
+   "inflow": 4034493,
+   "outflow": 4094449,
+   "end_balance": 6683270,
+   "avg_daily_balance": 6543392
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-05",
+   "inflow": 4059147,
+   "outflow": 3832417,
+   "end_balance": 6910000,
+   "avg_daily_balance": 6681434
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-06",
+   "inflow": 3427985,
+   "outflow": 3875293,
+   "end_balance": 6462692,
+   "avg_daily_balance": 6392497
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-07",
+   "inflow": 4089123,
+   "outflow": 3486479,
+   "end_balance": 7065336,
+   "avg_daily_balance": 5982422
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-08",
+   "inflow": 3762659,
+   "outflow": 4393942,
+   "end_balance": 6434053,
+   "avg_daily_balance": 6090140
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-09",
+   "inflow": 5581787,
+   "outflow": 3294463,
+   "end_balance": 8721377,
+   "avg_daily_balance": 7599411
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-10",
+   "inflow": 4448789,
+   "outflow": 2390735,
+   "end_balance": 10779431,
+   "avg_daily_balance": 9665639
+  },
+  {
+   "customer_id": "B002",
+   "month": "2026-11",
+   "inflow": 3201199,
+   "outflow": 4028978,
+   "end_balance": 9951652,
+   "avg_daily_balance": 10403310
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-01",
+   "inflow": 3165521,
+   "outflow": 3295694,
+   "end_balance": 10557458,
+   "avg_daily_balance": 10863900
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-02",
+   "inflow": 3139384,
+   "outflow": 3317671,
+   "end_balance": 10379171,
+   "avg_daily_balance": 10445422
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-03",
+   "inflow": 3597327,
+   "outflow": 3154112,
+   "end_balance": 10822386,
+   "avg_daily_balance": 10682872
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-04",
+   "inflow": 3451009,
+   "outflow": 3046118,
+   "end_balance": 11227277,
+   "avg_daily_balance": 11152948
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-05",
+   "inflow": 3675250,
+   "outflow": 3584815,
+   "end_balance": 11317712,
+   "avg_daily_balance": 11397713
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-06",
+   "inflow": 3141768,
+   "outflow": 3080739,
+   "end_balance": 11378741,
+   "avg_daily_balance": 11686969
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-07",
+   "inflow": 3801994,
+   "outflow": 3652395,
+   "end_balance": 11528340,
+   "avg_daily_balance": 11361159
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-08",
+   "inflow": 3623219,
+   "outflow": 3196579,
+   "end_balance": 11954980,
+   "avg_daily_balance": 11996943
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-09",
+   "inflow": 3806818,
+   "outflow": 3275737,
+   "end_balance": 12486061,
+   "avg_daily_balance": 12387345
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-10",
+   "inflow": 3068603,
+   "outflow": 3649731,
+   "end_balance": 11904933,
+   "avg_daily_balance": 11857874
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-11",
+   "inflow": 3742842,
+   "outflow": 4319318,
+   "end_balance": 11328457,
+   "avg_daily_balance": 11934498
+  },
+  {
+   "customer_id": "B003",
+   "month": "2024-12",
+   "inflow": 3232742,
+   "outflow": 3777505,
+   "end_balance": 10783694,
+   "avg_daily_balance": 11383270
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-01",
+   "inflow": 3482033,
+   "outflow": 3870761,
+   "end_balance": 10394966,
+   "avg_daily_balance": 10281431
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-02",
+   "inflow": 3431531,
+   "outflow": 3545047,
+   "end_balance": 10281450,
+   "avg_daily_balance": 10591838
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-03",
+   "inflow": 3265690,
+   "outflow": 3782209,
+   "end_balance": 9764931,
+   "avg_daily_balance": 9781983
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-04",
+   "inflow": 3521120,
+   "outflow": 3951279,
+   "end_balance": 9334772,
+   "avg_daily_balance": 9544074
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-05",
+   "inflow": 3696076,
+   "outflow": 3334587,
+   "end_balance": 9696261,
+   "avg_daily_balance": 9473198
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-06",
+   "inflow": 3078621,
+   "outflow": 3128693,
+   "end_balance": 9646189,
+   "avg_daily_balance": 9667031
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-07",
+   "inflow": 3238524,
+   "outflow": 3608443,
+   "end_balance": 9276270,
+   "avg_daily_balance": 9596239
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-08",
+   "inflow": 3818279,
+   "outflow": 4081307,
+   "end_balance": 9013242,
+   "avg_daily_balance": 8900566
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-09",
+   "inflow": 3344756,
+   "outflow": 3385311,
+   "end_balance": 8972687,
+   "avg_daily_balance": 8755653
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-10",
+   "inflow": 3083248,
+   "outflow": 3401182,
+   "end_balance": 8654753,
+   "avg_daily_balance": 8616824
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-11",
+   "inflow": 3764942,
+   "outflow": 3733863,
+   "end_balance": 8685832,
+   "avg_daily_balance": 8579170
+  },
+  {
+   "customer_id": "B003",
+   "month": "2025-12",
+   "inflow": 3076197,
+   "outflow": 3124482,
+   "end_balance": 8637547,
+   "avg_daily_balance": 8632729
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-01",
+   "inflow": 3409208,
+   "outflow": 3710610,
+   "end_balance": 8336145,
+   "avg_daily_balance": 8418925
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-02",
+   "inflow": 3256837,
+   "outflow": 3267194,
+   "end_balance": 8325788,
+   "avg_daily_balance": 8411570
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-03",
+   "inflow": 3276347,
+   "outflow": 3635541,
+   "end_balance": 7966594,
+   "avg_daily_balance": 8126313
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-04",
+   "inflow": 3378446,
+   "outflow": 3507180,
+   "end_balance": 7837860,
+   "avg_daily_balance": 7805728
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-05",
+   "inflow": 3538275,
+   "outflow": 3876135,
+   "end_balance": 7500000,
+   "avg_daily_balance": 7515040
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-06",
+   "inflow": 2956044,
+   "outflow": 2329062,
+   "end_balance": 8126982,
+   "avg_daily_balance": 7400735
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-07",
+   "inflow": 4519975,
+   "outflow": 3813527,
+   "end_balance": 8833430,
+   "avg_daily_balance": 8150299
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-08",
+   "inflow": 3156190,
+   "outflow": 3900339,
+   "end_balance": 8089281,
+   "avg_daily_balance": 8907520
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-09",
+   "inflow": 4363563,
+   "outflow": 3223917,
+   "end_balance": 9228927,
+   "avg_daily_balance": 8327555
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-10",
+   "inflow": 3546376,
+   "outflow": 3739236,
+   "end_balance": 9036067,
+   "avg_daily_balance": 8804942
+  },
+  {
+   "customer_id": "B003",
+   "month": "2026-11",
+   "inflow": 2586754,
+   "outflow": 3442125,
+   "end_balance": 8180696,
+   "avg_daily_balance": 8141525
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-01",
+   "inflow": 638551,
+   "outflow": 759075,
+   "end_balance": 4172964,
+   "avg_daily_balance": 4130596
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-02",
+   "inflow": 730717,
+   "outflow": 941361,
+   "end_balance": 3962320,
+   "avg_daily_balance": 4132454
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-03",
+   "inflow": 745921,
+   "outflow": 830673,
+   "end_balance": 3877568,
+   "avg_daily_balance": 3889541
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-04",
+   "inflow": 653519,
+   "outflow": 456245,
+   "end_balance": 4074842,
+   "avg_daily_balance": 4006876
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-05",
+   "inflow": 642601,
+   "outflow": 817585,
+   "end_balance": 3899858,
+   "avg_daily_balance": 4090083
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-06",
+   "inflow": 728809,
+   "outflow": 744231,
+   "end_balance": 3884436,
+   "avg_daily_balance": 3980715
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-07",
+   "inflow": 716748,
+   "outflow": 573473,
+   "end_balance": 4027711,
+   "avg_daily_balance": 3977707
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-08",
+   "inflow": 668199,
+   "outflow": 641859,
+   "end_balance": 4054051,
+   "avg_daily_balance": 3949624
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-09",
+   "inflow": 759747,
+   "outflow": 956136,
+   "end_balance": 3857662,
+   "avg_daily_balance": 4044212
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-10",
+   "inflow": 764425,
+   "outflow": 932922,
+   "end_balance": 3689165,
+   "avg_daily_balance": 3812971
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-11",
+   "inflow": 631497,
+   "outflow": 643189,
+   "end_balance": 3677473,
+   "avg_daily_balance": 3713690
+  },
+  {
+   "customer_id": "B004",
+   "month": "2024-12",
+   "inflow": 694421,
+   "outflow": 536492,
+   "end_balance": 3835402,
+   "avg_daily_balance": 3844142
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-01",
+   "inflow": 764593,
+   "outflow": 882545,
+   "end_balance": 3717450,
+   "avg_daily_balance": 3845661
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-02",
+   "inflow": 799021,
+   "outflow": 978464,
+   "end_balance": 3538007,
+   "avg_daily_balance": 3580383
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-03",
+   "inflow": 780912,
+   "outflow": 794243,
+   "end_balance": 3524676,
+   "avg_daily_balance": 3601558
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-04",
+   "inflow": 797504,
+   "outflow": 955989,
+   "end_balance": 3366191,
+   "avg_daily_balance": 3513093
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-05",
+   "inflow": 749868,
+   "outflow": 936530,
+   "end_balance": 3179529,
+   "avg_daily_balance": 3220480
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-06",
+   "inflow": 796574,
+   "outflow": 626289,
+   "end_balance": 3349814,
+   "avg_daily_balance": 3252952
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-07",
+   "inflow": 765297,
+   "outflow": 714056,
+   "end_balance": 3401055,
+   "avg_daily_balance": 3303310
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-08",
+   "inflow": 864806,
+   "outflow": 707069,
+   "end_balance": 3558792,
+   "avg_daily_balance": 3538799
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-09",
+   "inflow": 711617,
+   "outflow": 904371,
+   "end_balance": 3366038,
+   "avg_daily_balance": 3408770
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-10",
+   "inflow": 843707,
+   "outflow": 796367,
+   "end_balance": 3413378,
+   "avg_daily_balance": 3323144
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-11",
+   "inflow": 685034,
+   "outflow": 559204,
+   "end_balance": 3539208,
+   "avg_daily_balance": 3499256
+  },
+  {
+   "customer_id": "B004",
+   "month": "2025-12",
+   "inflow": 700608,
+   "outflow": 803472,
+   "end_balance": 3436344,
+   "avg_daily_balance": 3553768
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-01",
+   "inflow": 884866,
+   "outflow": 861658,
+   "end_balance": 3459552,
+   "avg_daily_balance": 3386476
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-02",
+   "inflow": 890043,
+   "outflow": 1071621,
+   "end_balance": 3277974,
+   "avg_daily_balance": 3464308
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-03",
+   "inflow": 963194,
+   "outflow": 828887,
+   "end_balance": 3412281,
+   "avg_daily_balance": 3248091
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-04",
+   "inflow": 914674,
+   "outflow": 1031593,
+   "end_balance": 3295362,
+   "avg_daily_balance": 3255837
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-05",
+   "inflow": 960843,
+   "outflow": 1016205,
+   "end_balance": 3240000,
+   "avg_daily_balance": 3357760
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-06",
+   "inflow": 982780,
+   "outflow": 1227139,
+   "end_balance": 2995641,
+   "avg_daily_balance": 2948651
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-07",
+   "inflow": 1072169,
+   "outflow": 1677429,
+   "end_balance": 2390381,
+   "avg_daily_balance": 2507109
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-08",
+   "inflow": 1154068,
+   "outflow": 1554279,
+   "end_balance": 1990170,
+   "avg_daily_balance": 1864245
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-09",
+   "inflow": 1046842,
+   "outflow": 1584224,
+   "end_balance": 1452788,
+   "avg_daily_balance": 1502969
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-10",
+   "inflow": 1108614,
+   "outflow": 1348025,
+   "end_balance": 1213377,
+   "avg_daily_balance": 1348340
+  },
+  {
+   "customer_id": "B004",
+   "month": "2026-11",
+   "inflow": 1050042,
+   "outflow": 1639440,
+   "end_balance": 623979,
+   "avg_daily_balance": 700354
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-01",
+   "inflow": 4106569,
+   "outflow": 4181656,
+   "end_balance": 2304645,
+   "avg_daily_balance": 2299444
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-02",
+   "inflow": 4135490,
+   "outflow": 4069923,
+   "end_balance": 2370212,
+   "avg_daily_balance": 2356295
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-03",
+   "inflow": 3854768,
+   "outflow": 3715044,
+   "end_balance": 2509936,
+   "avg_daily_balance": 2431805
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-04",
+   "inflow": 4291958,
+   "outflow": 4432492,
+   "end_balance": 2369402,
+   "avg_daily_balance": 2466786
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-05",
+   "inflow": 3901536,
+   "outflow": 3844666,
+   "end_balance": 2426272,
+   "avg_daily_balance": 2452582
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-06",
+   "inflow": 4005743,
+   "outflow": 4078197,
+   "end_balance": 2353818,
+   "avg_daily_balance": 2420256
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-07",
+   "inflow": 3983217,
+   "outflow": 3972294,
+   "end_balance": 2364741,
+   "avg_daily_balance": 2428166
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-08",
+   "inflow": 4149218,
+   "outflow": 4255943,
+   "end_balance": 2258016,
+   "avg_daily_balance": 2348272
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-09",
+   "inflow": 4086709,
+   "outflow": 4159618,
+   "end_balance": 2185107,
+   "avg_daily_balance": 2170325
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-10",
+   "inflow": 4079978,
+   "outflow": 4110418,
+   "end_balance": 2154667,
+   "avg_daily_balance": 2179560
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-11",
+   "inflow": 3956425,
+   "outflow": 3993351,
+   "end_balance": 2117741,
+   "avg_daily_balance": 2099321
+  },
+  {
+   "customer_id": "B005",
+   "month": "2024-12",
+   "inflow": 4595085,
+   "outflow": 4623575,
+   "end_balance": 2089251,
+   "avg_daily_balance": 2065287
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-01",
+   "inflow": 4155744,
+   "outflow": 4264388,
+   "end_balance": 1980607,
+   "avg_daily_balance": 2018239
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-02",
+   "inflow": 3787105,
+   "outflow": 3851642,
+   "end_balance": 1916070,
+   "avg_daily_balance": 1987245
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-03",
+   "inflow": 4201226,
+   "outflow": 4282660,
+   "end_balance": 1834636,
+   "avg_daily_balance": 1858121
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-04",
+   "inflow": 4067024,
+   "outflow": 4110263,
+   "end_balance": 1791397,
+   "avg_daily_balance": 1767782
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-05",
+   "inflow": 3949678,
+   "outflow": 3967225,
+   "end_balance": 1773850,
+   "avg_daily_balance": 1753139
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-06",
+   "inflow": 4205998,
+   "outflow": 4290360,
+   "end_balance": 1689488,
+   "avg_daily_balance": 1774597
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-07",
+   "inflow": 4300059,
+   "outflow": 4326246,
+   "end_balance": 1663301,
+   "avg_daily_balance": 1665231
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-08",
+   "inflow": 3928337,
+   "outflow": 4007694,
+   "end_balance": 1583944,
+   "avg_daily_balance": 1593545
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-09",
+   "inflow": 3850358,
+   "outflow": 3803772,
+   "end_balance": 1630530,
+   "avg_daily_balance": 1646289
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-10",
+   "inflow": 4124646,
+   "outflow": 4176071,
+   "end_balance": 1579105,
+   "avg_daily_balance": 1561509
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-11",
+   "inflow": 4373001,
+   "outflow": 4422988,
+   "end_balance": 1529118,
+   "avg_daily_balance": 1572208
+  },
+  {
+   "customer_id": "B005",
+   "month": "2025-12",
+   "inflow": 4250301,
+   "outflow": 4254228,
+   "end_balance": 1525191,
+   "avg_daily_balance": 1496356
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-01",
+   "inflow": 4639218,
+   "outflow": 4642408,
+   "end_balance": 1522001,
+   "avg_daily_balance": 1547638
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-02",
+   "inflow": 4590746,
+   "outflow": 4514993,
+   "end_balance": 1597754,
+   "avg_daily_balance": 1581794
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-03",
+   "inflow": 4342436,
+   "outflow": 4308699,
+   "end_balance": 1631491,
+   "avg_daily_balance": 1647580
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-04",
+   "inflow": 4320620,
+   "outflow": 4346404,
+   "end_balance": 1605707,
+   "avg_daily_balance": 1661918
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-05",
+   "inflow": 4126530,
+   "outflow": 4172237,
+   "end_balance": 1560000,
+   "avg_daily_balance": 1575219
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-06",
+   "inflow": 3806670,
+   "outflow": 3806120,
+   "end_balance": 1560550,
+   "avg_daily_balance": 926746
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-07",
+   "inflow": 3822563,
+   "outflow": 3718909,
+   "end_balance": 1664204,
+   "avg_daily_balance": 1864660
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-08",
+   "inflow": 5820318,
+   "outflow": 4521539,
+   "end_balance": 2962983,
+   "avg_daily_balance": 1865754
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-09",
+   "inflow": 4963186,
+   "outflow": 3429676,
+   "end_balance": 4496493,
+   "avg_daily_balance": 3354805
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-10",
+   "inflow": 5041911,
+   "outflow": 4432030,
+   "end_balance": 5106374,
+   "avg_daily_balance": 5030734
+  },
+  {
+   "customer_id": "B005",
+   "month": "2026-11",
+   "inflow": 4199369,
+   "outflow": 5213295,
+   "end_balance": 4092448,
+   "avg_daily_balance": 4294729
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-01",
+   "inflow": 4965835,
+   "outflow": 5019729,
+   "end_balance": 1170649,
+   "avg_daily_balance": 1208757
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-02",
+   "inflow": 4941378,
+   "outflow": 5005456,
+   "end_balance": 1106571,
+   "avg_daily_balance": 1115599
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-03",
+   "inflow": 4958231,
+   "outflow": 4927098,
+   "end_balance": 1137704,
+   "avg_daily_balance": 1125922
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-04",
+   "inflow": 4428877,
+   "outflow": 4396724,
+   "end_balance": 1169857,
+   "avg_daily_balance": 1156720
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-05",
+   "inflow": 4827104,
+   "outflow": 4869993,
+   "end_balance": 1126968,
+   "avg_daily_balance": 1128077
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-06",
+   "inflow": 4067039,
+   "outflow": 4060498,
+   "end_balance": 1133509,
+   "avg_daily_balance": 1120398
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-07",
+   "inflow": 4783317,
+   "outflow": 4806996,
+   "end_balance": 1109830,
+   "avg_daily_balance": 1091672
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-08",
+   "inflow": 4778806,
+   "outflow": 4725274,
+   "end_balance": 1163362,
+   "avg_daily_balance": 1127039
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-09",
+   "inflow": 4641919,
+   "outflow": 4592434,
+   "end_balance": 1212847,
+   "avg_daily_balance": 1192333
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-10",
+   "inflow": 3994900,
+   "outflow": 4017685,
+   "end_balance": 1190062,
+   "avg_daily_balance": 1229903
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-11",
+   "inflow": 3959571,
+   "outflow": 3939803,
+   "end_balance": 1209830,
+   "avg_daily_balance": 1209640
+  },
+  {
+   "customer_id": "B006",
+   "month": "2024-12",
+   "inflow": 3990886,
+   "outflow": 3969130,
+   "end_balance": 1231586,
+   "avg_daily_balance": 1224627
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-01",
+   "inflow": 5108574,
+   "outflow": 5048662,
+   "end_balance": 1291498,
+   "avg_daily_balance": 1283384
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-02",
+   "inflow": 5177521,
+   "outflow": 5168214,
+   "end_balance": 1300805,
+   "avg_daily_balance": 1307445
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-03",
+   "inflow": 5169338,
+   "outflow": 5236672,
+   "end_balance": 1233471,
+   "avg_daily_balance": 1232386
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-04",
+   "inflow": 4875420,
+   "outflow": 4846792,
+   "end_balance": 1262099,
+   "avg_daily_balance": 1243504
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-05",
+   "inflow": 5342747,
+   "outflow": 5394117,
+   "end_balance": 1210729,
+   "avg_daily_balance": 1243751
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-06",
+   "inflow": 5234071,
+   "outflow": 5168377,
+   "end_balance": 1276423,
+   "avg_daily_balance": 1275552
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-07",
+   "inflow": 4518678,
+   "outflow": 4551692,
+   "end_balance": 1243409,
+   "avg_daily_balance": 1283842
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-08",
+   "inflow": 4875554,
+   "outflow": 4922214,
+   "end_balance": 1196749,
+   "avg_daily_balance": 1190467
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-09",
+   "inflow": 5427416,
+   "outflow": 5386599,
+   "end_balance": 1237566,
+   "avg_daily_balance": 1239794
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-10",
+   "inflow": 4785297,
+   "outflow": 4764317,
+   "end_balance": 1258546,
+   "avg_daily_balance": 1224917
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-11",
+   "inflow": 5358624,
+   "outflow": 5425776,
+   "end_balance": 1191394,
+   "avg_daily_balance": 1206460
+  },
+  {
+   "customer_id": "B006",
+   "month": "2025-12",
+   "inflow": 5605057,
+   "outflow": 5628859,
+   "end_balance": 1167592,
+   "avg_daily_balance": 1168418
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-01",
+   "inflow": 6009009,
+   "outflow": 6035345,
+   "end_balance": 1141256,
+   "avg_daily_balance": 1147536
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-02",
+   "inflow": 5934650,
+   "outflow": 5955838,
+   "end_balance": 1120068,
+   "avg_daily_balance": 1131300
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-03",
+   "inflow": 5302281,
+   "outflow": 5348699,
+   "end_balance": 1073650,
+   "avg_daily_balance": 1091917
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-04",
+   "inflow": 5638922,
+   "outflow": 5589064,
+   "end_balance": 1123508,
+   "avg_daily_balance": 1101710
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-05",
+   "inflow": 5940071,
+   "outflow": 5983579,
+   "end_balance": 1080000,
+   "avg_daily_balance": 1096064
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-06",
+   "inflow": 5540760,
+   "outflow": 3834266,
+   "end_balance": 2786494,
+   "avg_daily_balance": 1725756
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-07",
+   "inflow": 6316764,
+   "outflow": 4228228,
+   "end_balance": 4875030,
+   "avg_daily_balance": 3727733
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-08",
+   "inflow": 6466480,
+   "outflow": 3767805,
+   "end_balance": 7573705,
+   "avg_daily_balance": 5441164
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-09",
+   "inflow": 5895829,
+   "outflow": 5042580,
+   "end_balance": 8426954,
+   "avg_daily_balance": 9070779
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-10",
+   "inflow": 6703396,
+   "outflow": 3269542,
+   "end_balance": 11860808,
+   "avg_daily_balance": 9897461
+  },
+  {
+   "customer_id": "B006",
+   "month": "2026-11",
+   "inflow": 7329924,
+   "outflow": 5258439,
+   "end_balance": 13932293,
+   "avg_daily_balance": 12670582
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-01",
+   "inflow": 2776371,
+   "outflow": 2827951,
+   "end_balance": 1772563,
+   "avg_daily_balance": 1823972
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-02",
+   "inflow": 2842502,
+   "outflow": 2772889,
+   "end_balance": 1842176,
+   "avg_daily_balance": 1754497
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-03",
+   "inflow": 2601067,
+   "outflow": 2644155,
+   "end_balance": 1799088,
+   "avg_daily_balance": 1855316
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-04",
+   "inflow": 2722421,
+   "outflow": 2618817,
+   "end_balance": 1902692,
+   "avg_daily_balance": 1809685
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-05",
+   "inflow": 2942021,
+   "outflow": 2837192,
+   "end_balance": 2007521,
+   "avg_daily_balance": 1941984
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-06",
+   "inflow": 2761432,
+   "outflow": 2677533,
+   "end_balance": 2091420,
+   "avg_daily_balance": 2020728
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-07",
+   "inflow": 2868544,
+   "outflow": 2772753,
+   "end_balance": 2187211,
+   "avg_daily_balance": 2162699
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-08",
+   "inflow": 2463624,
+   "outflow": 2381476,
+   "end_balance": 2269359,
+   "avg_daily_balance": 2228545
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-09",
+   "inflow": 2830616,
+   "outflow": 2787732,
+   "end_balance": 2312243,
+   "avg_daily_balance": 2300317
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-10",
+   "inflow": 3021402,
+   "outflow": 3032515,
+   "end_balance": 2301130,
+   "avg_daily_balance": 2338243
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-11",
+   "inflow": 2799047,
+   "outflow": 2800121,
+   "end_balance": 2300056,
+   "avg_daily_balance": 2311936
+  },
+  {
+   "customer_id": "B007",
+   "month": "2024-12",
+   "inflow": 2881383,
+   "outflow": 2910392,
+   "end_balance": 2271047,
+   "avg_daily_balance": 2260650
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-01",
+   "inflow": 2603855,
+   "outflow": 2694517,
+   "end_balance": 2180385,
+   "avg_daily_balance": 2276940
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-02",
+   "inflow": 2651569,
+   "outflow": 2739873,
+   "end_balance": 2092081,
+   "avg_daily_balance": 2126415
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-03",
+   "inflow": 2887345,
+   "outflow": 2911733,
+   "end_balance": 2067693,
+   "avg_daily_balance": 2140918
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-04",
+   "inflow": 2768363,
+   "outflow": 2783178,
+   "end_balance": 2052878,
+   "avg_daily_balance": 2018343
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-05",
+   "inflow": 2996796,
+   "outflow": 3018224,
+   "end_balance": 2031450,
+   "avg_daily_balance": 2022074
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-06",
+   "inflow": 2744764,
+   "outflow": 2671165,
+   "end_balance": 2105049,
+   "avg_daily_balance": 2118695
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-07",
+   "inflow": 2985066,
+   "outflow": 2937228,
+   "end_balance": 2152887,
+   "avg_daily_balance": 2144271
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-08",
+   "inflow": 2534861,
+   "outflow": 2557150,
+   "end_balance": 2130598,
+   "avg_daily_balance": 2101325
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-09",
+   "inflow": 2547011,
+   "outflow": 2550872,
+   "end_balance": 2126737,
+   "avg_daily_balance": 2075258
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-10",
+   "inflow": 2657214,
+   "outflow": 2739950,
+   "end_balance": 2044001,
+   "avg_daily_balance": 2107926
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-11",
+   "inflow": 2908167,
+   "outflow": 2980622,
+   "end_balance": 1971546,
+   "avg_daily_balance": 1962293
+  },
+  {
+   "customer_id": "B007",
+   "month": "2025-12",
+   "inflow": 2839307,
+   "outflow": 2885732,
+   "end_balance": 1925121,
+   "avg_daily_balance": 1918519
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-01",
+   "inflow": 2991305,
+   "outflow": 3002221,
+   "end_balance": 1914205,
+   "avg_daily_balance": 1863334
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-02",
+   "inflow": 3349990,
+   "outflow": 3305680,
+   "end_balance": 1958515,
+   "avg_daily_balance": 1983687
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-03",
+   "inflow": 2974967,
+   "outflow": 2903352,
+   "end_balance": 2030130,
+   "avg_daily_balance": 2004042
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-04",
+   "inflow": 3108473,
+   "outflow": 3222694,
+   "end_balance": 1915909,
+   "avg_daily_balance": 2021765
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-05",
+   "inflow": 2996785,
+   "outflow": 2962694,
+   "end_balance": 1950000,
+   "avg_daily_balance": 1914560
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-06",
+   "inflow": 3882893,
+   "outflow": 2352744,
+   "end_balance": 3480149,
+   "avg_daily_balance": 2496505
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-07",
+   "inflow": 3268063,
+   "outflow": 2167315,
+   "end_balance": 4580897,
+   "avg_daily_balance": 3894785
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-08",
+   "inflow": 4095293,
+   "outflow": 1960344,
+   "end_balance": 6715846,
+   "avg_daily_balance": 5511249
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-09",
+   "inflow": 3071501,
+   "outflow": 2305107,
+   "end_balance": 7482240,
+   "avg_daily_balance": 6844129
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-10",
+   "inflow": 4145658,
+   "outflow": 2271244,
+   "end_balance": 9356654,
+   "avg_daily_balance": 8023228
+  },
+  {
+   "customer_id": "B007",
+   "month": "2026-11",
+   "inflow": 2787319,
+   "outflow": 2330163,
+   "end_balance": 9813810,
+   "avg_daily_balance": 9764702
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-01",
+   "inflow": 1782901,
+   "outflow": 1754308,
+   "end_balance": 2009532,
+   "avg_daily_balance": 2026506
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-02",
+   "inflow": 1839902,
+   "outflow": 1918212,
+   "end_balance": 1931222,
+   "avg_daily_balance": 2017015
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-03",
+   "inflow": 2084129,
+   "outflow": 2098476,
+   "end_balance": 1916875,
+   "avg_daily_balance": 1870946
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-04",
+   "inflow": 2082197,
+   "outflow": 2059541,
+   "end_balance": 1939531,
+   "avg_daily_balance": 1946571
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-05",
+   "inflow": 1702332,
+   "outflow": 1757322,
+   "end_balance": 1884541,
+   "avg_daily_balance": 1854901
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-06",
+   "inflow": 1985604,
+   "outflow": 1965938,
+   "end_balance": 1904207,
+   "avg_daily_balance": 1880980
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-07",
+   "inflow": 1906043,
+   "outflow": 1832374,
+   "end_balance": 1977876,
+   "avg_daily_balance": 1985777
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-08",
+   "inflow": 2064467,
+   "outflow": 1999539,
+   "end_balance": 2042804,
+   "avg_daily_balance": 2042034
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-09",
+   "inflow": 1775472,
+   "outflow": 1719995,
+   "end_balance": 2098281,
+   "avg_daily_balance": 2084479
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-10",
+   "inflow": 1797898,
+   "outflow": 1896982,
+   "end_balance": 1999197,
+   "avg_daily_balance": 2106411
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-11",
+   "inflow": 2018527,
+   "outflow": 1902670,
+   "end_balance": 2115054,
+   "avg_daily_balance": 2042752
+  },
+  {
+   "customer_id": "B008",
+   "month": "2024-12",
+   "inflow": 1930864,
+   "outflow": 1849545,
+   "end_balance": 2196373,
+   "avg_daily_balance": 2135744
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-01",
+   "inflow": 1890292,
+   "outflow": 1883923,
+   "end_balance": 2202742,
+   "avg_daily_balance": 2232395
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-02",
+   "inflow": 1966230,
+   "outflow": 1951946,
+   "end_balance": 2217026,
+   "avg_daily_balance": 2216612
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-03",
+   "inflow": 2000363,
+   "outflow": 1963597,
+   "end_balance": 2253792,
+   "avg_daily_balance": 2175114
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-04",
+   "inflow": 1941644,
+   "outflow": 1892821,
+   "end_balance": 2302615,
+   "avg_daily_balance": 2306750
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-05",
+   "inflow": 1958352,
+   "outflow": 1901190,
+   "end_balance": 2359777,
+   "avg_daily_balance": 2307967
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-06",
+   "inflow": 2046670,
+   "outflow": 1934318,
+   "end_balance": 2472129,
+   "avg_daily_balance": 2382368
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-07",
+   "inflow": 2235577,
+   "outflow": 2333812,
+   "end_balance": 2373894,
+   "avg_daily_balance": 2423322
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-08",
+   "inflow": 2152555,
+   "outflow": 2273116,
+   "end_balance": 2253333,
+   "avg_daily_balance": 2291305
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-09",
+   "inflow": 2008150,
+   "outflow": 2119120,
+   "end_balance": 2142363,
+   "avg_daily_balance": 2215117
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-10",
+   "inflow": 2020797,
+   "outflow": 1985601,
+   "end_balance": 2177559,
+   "avg_daily_balance": 2110762
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-11",
+   "inflow": 2042330,
+   "outflow": 2089473,
+   "end_balance": 2130416,
+   "avg_daily_balance": 2103957
+  },
+  {
+   "customer_id": "B008",
+   "month": "2025-12",
+   "inflow": 1828695,
+   "outflow": 1774207,
+   "end_balance": 2184904,
+   "avg_daily_balance": 2172458
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-01",
+   "inflow": 2052355,
+   "outflow": 2155254,
+   "end_balance": 2082005,
+   "avg_daily_balance": 2189924
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-02",
+   "inflow": 1973928,
+   "outflow": 1964140,
+   "end_balance": 2091793,
+   "avg_daily_balance": 2067345
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-03",
+   "inflow": 2206737,
+   "outflow": 2281079,
+   "end_balance": 2017451,
+   "avg_daily_balance": 2039832
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-04",
+   "inflow": 2098175,
+   "outflow": 2200508,
+   "end_balance": 1915118,
+   "avg_daily_balance": 1952059
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-05",
+   "inflow": 2206783,
+   "outflow": 2161901,
+   "end_balance": 1960000,
+   "avg_daily_balance": 1991459
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-06",
+   "inflow": 2175466,
+   "outflow": 3328185,
+   "end_balance": 807281,
+   "avg_daily_balance": 1427155
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-07",
+   "inflow": 1975866,
+   "outflow": 1859933,
+   "end_balance": 923214,
+   "avg_daily_balance": 545344
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-08",
+   "inflow": 2297116,
+   "outflow": 1595705,
+   "end_balance": 1624625,
+   "avg_daily_balance": 1136604
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-09",
+   "inflow": 2303578,
+   "outflow": 3908889,
+   "end_balance": 19314,
+   "avg_daily_balance": 1177349
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-10",
+   "inflow": 2229219,
+   "outflow": 1362047,
+   "end_balance": 886486,
+   "avg_daily_balance": 390663
+  },
+  {
+   "customer_id": "B008",
+   "month": "2026-11",
+   "inflow": 2294079,
+   "outflow": 1731846,
+   "end_balance": 1448719,
+   "avg_daily_balance": 860067
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-01",
+   "inflow": 3778184,
+   "outflow": 4012948,
+   "end_balance": 4408157,
+   "avg_daily_balance": 4560258
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-02",
+   "inflow": 3837482,
+   "outflow": 3653287,
+   "end_balance": 4592352,
+   "avg_daily_balance": 4483669
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-03",
+   "inflow": 3889694,
+   "outflow": 3929343,
+   "end_balance": 4552703,
+   "avg_daily_balance": 4498637
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-04",
+   "inflow": 3987712,
+   "outflow": 3742479,
+   "end_balance": 4797936,
+   "avg_daily_balance": 4767792
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-05",
+   "inflow": 4124029,
+   "outflow": 4235893,
+   "end_balance": 4686072,
+   "avg_daily_balance": 4869621
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-06",
+   "inflow": 3425751,
+   "outflow": 3630690,
+   "end_balance": 4481133,
+   "avg_daily_balance": 4640033
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-07",
+   "inflow": 3560044,
+   "outflow": 3755489,
+   "end_balance": 4285688,
+   "avg_daily_balance": 4442096
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-08",
+   "inflow": 3921183,
+   "outflow": 4121136,
+   "end_balance": 4085735,
+   "avg_daily_balance": 4162912
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-09",
+   "inflow": 3745468,
+   "outflow": 3965109,
+   "end_balance": 3866094,
+   "avg_daily_balance": 4072454
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-10",
+   "inflow": 3671648,
+   "outflow": 3525189,
+   "end_balance": 4012553,
+   "avg_daily_balance": 4005009
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-11",
+   "inflow": 3488535,
+   "outflow": 3661865,
+   "end_balance": 3839223,
+   "avg_daily_balance": 3996237
+  },
+  {
+   "customer_id": "B009",
+   "month": "2024-12",
+   "inflow": 4059614,
+   "outflow": 4193526,
+   "end_balance": 3705311,
+   "avg_daily_balance": 3846737
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-01",
+   "inflow": 4556360,
+   "outflow": 4556330,
+   "end_balance": 3705341,
+   "avg_daily_balance": 3765027
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-02",
+   "inflow": 4739473,
+   "outflow": 4922905,
+   "end_balance": 3521909,
+   "avg_daily_balance": 3537889
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-03",
+   "inflow": 4767404,
+   "outflow": 4676644,
+   "end_balance": 3612669,
+   "avg_daily_balance": 3579738
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-04",
+   "inflow": 4553057,
+   "outflow": 4361354,
+   "end_balance": 3804372,
+   "avg_daily_balance": 3651596
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-05",
+   "inflow": 5014860,
+   "outflow": 5219358,
+   "end_balance": 3599874,
+   "avg_daily_balance": 3806345
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-06",
+   "inflow": 5111182,
+   "outflow": 4945616,
+   "end_balance": 3765440,
+   "avg_daily_balance": 3730487
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-07",
+   "inflow": 4367886,
+   "outflow": 4317983,
+   "end_balance": 3815343,
+   "avg_daily_balance": 3858131
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-08",
+   "inflow": 4547901,
+   "outflow": 4534259,
+   "end_balance": 3828985,
+   "avg_daily_balance": 3716089
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-09",
+   "inflow": 4377920,
+   "outflow": 4556852,
+   "end_balance": 3650053,
+   "avg_daily_balance": 3841940
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-10",
+   "inflow": 4359021,
+   "outflow": 4561788,
+   "end_balance": 3447286,
+   "avg_daily_balance": 3529183
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-11",
+   "inflow": 4573734,
+   "outflow": 4696484,
+   "end_balance": 3324536,
+   "avg_daily_balance": 3284679
+  },
+  {
+   "customer_id": "B009",
+   "month": "2025-12",
+   "inflow": 5029043,
+   "outflow": 5180556,
+   "end_balance": 3173023,
+   "avg_daily_balance": 3220825
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-01",
+   "inflow": 4636581,
+   "outflow": 4624818,
+   "end_balance": 3184786,
+   "avg_daily_balance": 3138001
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-02",
+   "inflow": 4735963,
+   "outflow": 4683168,
+   "end_balance": 3237581,
+   "avg_daily_balance": 3150810
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-03",
+   "inflow": 4677109,
+   "outflow": 4792170,
+   "end_balance": 3122520,
+   "avg_daily_balance": 3113166
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-04",
+   "inflow": 4828872,
+   "outflow": 4988941,
+   "end_balance": 2962451,
+   "avg_daily_balance": 3105271
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-05",
+   "inflow": 4833400,
+   "outflow": 4995851,
+   "end_balance": 2800000,
+   "avg_daily_balance": 2900691
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-06",
+   "inflow": 5851384,
+   "outflow": 5285702,
+   "end_balance": 3365682,
+   "avg_daily_balance": 2368864
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-07",
+   "inflow": 5515422,
+   "outflow": 3942967,
+   "end_balance": 4938137,
+   "avg_daily_balance": 4145054
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-08",
+   "inflow": 6474279,
+   "outflow": 3098467,
+   "end_balance": 8313949,
+   "avg_daily_balance": 6034046
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-09",
+   "inflow": 4243979,
+   "outflow": 4104142,
+   "end_balance": 8453786,
+   "avg_daily_balance": 7798329
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-10",
+   "inflow": 5110702,
+   "outflow": 4395209,
+   "end_balance": 9169279,
+   "avg_daily_balance": 8796942
+  },
+  {
+   "customer_id": "B009",
+   "month": "2026-11",
+   "inflow": 4703956,
+   "outflow": 5058768,
+   "end_balance": 8814467,
+   "avg_daily_balance": 7780199
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-01",
+   "inflow": 4404602,
+   "outflow": 4394564,
+   "end_balance": 816357,
+   "avg_daily_balance": 798363
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-02",
+   "inflow": 4369210,
+   "outflow": 4361367,
+   "end_balance": 824200,
+   "avg_daily_balance": 806381
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-03",
+   "inflow": 4929479,
+   "outflow": 4961792,
+   "end_balance": 791887,
+   "avg_daily_balance": 802291
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-04",
+   "inflow": 4883217,
+   "outflow": 4862393,
+   "end_balance": 812711,
+   "avg_daily_balance": 781177
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-05",
+   "inflow": 4028824,
+   "outflow": 4018335,
+   "end_balance": 823200,
+   "avg_daily_balance": 822762
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-06",
+   "inflow": 4959623,
+   "outflow": 4937899,
+   "end_balance": 844924,
+   "avg_daily_balance": 841138
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-07",
+   "inflow": 4017815,
+   "outflow": 3977920,
+   "end_balance": 884819,
+   "avg_daily_balance": 858356
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-08",
+   "inflow": 4510037,
+   "outflow": 4483997,
+   "end_balance": 910859,
+   "avg_daily_balance": 922834
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-09",
+   "inflow": 4358548,
+   "outflow": 4346144,
+   "end_balance": 923263,
+   "avg_daily_balance": 890398
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-10",
+   "inflow": 4923227,
+   "outflow": 4917932,
+   "end_balance": 928558,
+   "avg_daily_balance": 941857
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-11",
+   "inflow": 4739090,
+   "outflow": 4692008,
+   "end_balance": 975640,
+   "avg_daily_balance": 953492
+  },
+  {
+   "customer_id": "B010",
+   "month": "2024-12",
+   "inflow": 4184830,
+   "outflow": 4201700,
+   "end_balance": 958770,
+   "avg_daily_balance": 938487
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-01",
+   "inflow": 3881556,
+   "outflow": 3880640,
+   "end_balance": 959686,
+   "avg_daily_balance": 949334
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-02",
+   "inflow": 3616246,
+   "outflow": 3609208,
+   "end_balance": 966724,
+   "avg_daily_balance": 972790
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-03",
+   "inflow": 4267670,
+   "outflow": 4312181,
+   "end_balance": 922213,
+   "avg_daily_balance": 970477
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-04",
+   "inflow": 4208278,
+   "outflow": 4181992,
+   "end_balance": 948499,
+   "avg_daily_balance": 961355
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-05",
+   "inflow": 3648404,
+   "outflow": 3674113,
+   "end_balance": 922790,
+   "avg_daily_balance": 923671
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-06",
+   "inflow": 4355727,
+   "outflow": 4375029,
+   "end_balance": 903488,
+   "avg_daily_balance": 931745
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-07",
+   "inflow": 3934556,
+   "outflow": 3908590,
+   "end_balance": 929454,
+   "avg_daily_balance": 900142
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-08",
+   "inflow": 4282363,
+   "outflow": 4299246,
+   "end_balance": 912571,
+   "avg_daily_balance": 944396
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-09",
+   "inflow": 3806394,
+   "outflow": 3770943,
+   "end_balance": 948022,
+   "avg_daily_balance": 950317
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-10",
+   "inflow": 3839704,
+   "outflow": 3868385,
+   "end_balance": 919341,
+   "avg_daily_balance": 941078
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-11",
+   "inflow": 3911929,
+   "outflow": 3959800,
+   "end_balance": 871470,
+   "avg_daily_balance": 920860
+  },
+  {
+   "customer_id": "B010",
+   "month": "2025-12",
+   "inflow": 4038655,
+   "outflow": 3996185,
+   "end_balance": 913940,
+   "avg_daily_balance": 910241
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-01",
+   "inflow": 4974520,
+   "outflow": 4933108,
+   "end_balance": 955352,
+   "avg_daily_balance": 957139
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-02",
+   "inflow": 4450520,
+   "outflow": 4398979,
+   "end_balance": 1006893,
+   "avg_daily_balance": 993588
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-03",
+   "inflow": 4721326,
+   "outflow": 4674580,
+   "end_balance": 1053639,
+   "avg_daily_balance": 1017419
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-04",
+   "inflow": 4850626,
+   "outflow": 4813850,
+   "end_balance": 1090415,
+   "avg_daily_balance": 1082635
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-05",
+   "inflow": 4713187,
+   "outflow": 4733602,
+   "end_balance": 1070000,
+   "avg_daily_balance": 1093743
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-06",
+   "inflow": 5202713,
+   "outflow": 3405318,
+   "end_balance": 2867395,
+   "avg_daily_balance": 2004818
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-07",
+   "inflow": 4867312,
+   "outflow": 3375604,
+   "end_balance": 4359103,
+   "avg_daily_balance": 4494602
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-08",
+   "inflow": 4646733,
+   "outflow": 1790596,
+   "end_balance": 7215240,
+   "avg_daily_balance": 5796649
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-09",
+   "inflow": 6125755,
+   "outflow": 3949265,
+   "end_balance": 9391730,
+   "avg_daily_balance": 8359977
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-10",
+   "inflow": 5740655,
+   "outflow": 3987858,
+   "end_balance": 11144527,
+   "avg_daily_balance": 9694467
+  },
+  {
+   "customer_id": "B010",
+   "month": "2026-11",
+   "inflow": 7506406,
+   "outflow": 2830156,
+   "end_balance": 15820777,
+   "avg_daily_balance": 14613154
+  }
+ ]
+}

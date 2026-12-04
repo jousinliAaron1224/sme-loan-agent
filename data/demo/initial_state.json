@@ -1,0 +1,56 @@
+{
+ "note": "demo 初始狀態；protagonist 是企業主端預設案件",
+ "protagonist": "CR-001",
+ "rm_name": "陳經理",
+ "branch": "信義分行",
+ "cases": {
+  "CR-001": {
+   "stage": "consult",
+   "product_code": null,
+   "documents": []
+  },
+  "CR-002": {
+   "stage": "rm_review",
+   "product_code": "SME-05"
+  },
+  "CR-003": {
+   "stage": "supplement",
+   "product_code": "SME-01",
+   "return_items": [
+    "D05",
+    "D07"
+   ]
+  },
+  "CR-004": {
+   "stage": "in_review",
+   "product_code": "SME-05"
+  },
+  "CR-005": {
+   "stage": "rm_review",
+   "product_code": "SME-05"
+  },
+  "CR-006": {
+   "stage": "prepare",
+   "product_code": "SME-02"
+  },
+  "CR-007": {
+   "stage": "rm_review",
+   "product_code": "SME-05"
+  },
+  "CR-008": {
+   "stage": "supplement",
+   "product_code": "SME-02",
+   "return_items": [
+    "D09"
+   ]
+  },
+  "CR-009": {
+   "stage": "prepare",
+   "product_code": "SME-02"
+  },
+  "CR-010": {
+   "stage": "in_review",
+   "product_code": "SME-05"
+  }
+ }
+}

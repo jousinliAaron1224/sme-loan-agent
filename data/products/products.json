@@ -1,0 +1,207 @@
+{
+ "note": "示範資料：方案名稱、利率、額度為黑客松示範值，非華南銀行實際條件。信保成數與手續費區間參考國發會公開資料。",
+ "as_of": "2026-12-04",
+ "purpose_labels": {
+  "working_capital": "週轉金（買料、發薪、備貨）",
+  "capex": "買設備、廠房裝修",
+  "startup": "創業開辦",
+  "green": "節能減碳"
+ },
+ "items": [
+  {
+   "code": "SME-01",
+   "name": "中小企業週轉金貸款（信保）",
+   "target": "一般中小企業，需要買料、發薪、備貨等短期資金",
+   "purpose": [
+    "working_capital"
+   ],
+   "amount_max": 10000000,
+   "tenor_months_max": 36,
+   "rate_range": [
+    2.6,
+    3.4
+   ],
+   "sme_guarantee": {
+    "required": true,
+    "ratio": 0.8,
+    "fee_rate_range": [
+     0.005,
+     0.015
+    ]
+   },
+   "eligibility": {
+    "is_sme": true,
+    "min_years": 1
+   },
+   "documents_extra": [
+    "D09"
+   ],
+   "plain_summary": "沒有房子土地可以擔保也能借，信保基金幫你保證 8 成，要多付一筆保證手續費。",
+   "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
+   "demo": true
+  },
+  {
+   "code": "SME-02",
+   "name": "中小企業資本性支出貸款（信保）",
+   "target": "要買機器設備、廠房裝修的中小企業",
+   "purpose": [
+    "capex"
+   ],
+   "amount_max": 30000000,
+   "tenor_months_max": 84,
+   "rate_range": [
+    2.5,
+    3.3
+   ],
+   "sme_guarantee": {
+    "required": true,
+    "ratio": 0.8,
+    "fee_rate_range": [
+     0.005,
+     0.015
+    ]
+   },
+   "eligibility": {
+    "is_sme": true,
+    "min_years": 1
+   },
+   "documents_extra": [
+    "D09"
+   ],
+   "plain_summary": "買設備、裝修用，可以分 7 年慢慢還，信保基金保證 8 成。",
+   "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
+   "demo": true
+  },
+  {
+   "code": "SME-03",
+   "name": "青年創業貸款（信保）",
+   "target": "負責人 18–45 歲、成立 5 年內的事業",
+   "purpose": [
+    "working_capital",
+    "capex",
+    "startup"
+   ],
+   "amount_max": 6000000,
+   "tenor_months_max": 84,
+   "rate_range": [
+    1.7,
+    2.2
+   ],
+   "sme_guarantee": {
+    "required": true,
+    "ratio": 0.9,
+    "fee_rate_range": [
+     0.005,
+     0.0075
+    ]
+   },
+   "eligibility": {
+    "is_sme": true,
+    "max_years": 5,
+    "owner_age_max": 45
+   },
+   "documents_extra": [
+    "D09"
+   ],
+   "plain_summary": "剛創業 5 年內可以申請，利率比較低，信保保證成數也比較高。",
+   "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
+   "demo": true
+  },
+  {
+   "code": "SME-04",
+   "name": "小規模營業人簡易貸款",
+   "target": "員工少、營業額小的小店或工作室",
+   "purpose": [
+    "working_capital"
+   ],
+   "amount_max": 1000000,
+   "tenor_months_max": 60,
+   "rate_range": [
+    2.8,
+    3.6
+   ],
+   "sme_guarantee": {
+    "required": true,
+    "ratio": 0.95,
+    "fee_rate_range": [
+     0.005,
+     0.01
+    ]
+   },
+   "eligibility": {
+    "is_sme": true,
+    "employees_max": 10
+   },
+   "documents_extra": [
+    "D09"
+   ],
+   "plain_summary": "小店、工作室適用，金額小、文件比較少。",
+   "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
+   "demo": true
+  },
+  {
+   "code": "SME-05",
+   "name": "不動產擔保週轉金貸款",
+   "target": "有不動產或定存可以擔保的企業",
+   "purpose": [
+    "working_capital",
+    "capex"
+   ],
+   "amount_max": 50000000,
+   "tenor_months_max": 60,
+   "rate_range": [
+    2.3,
+    2.9
+   ],
+   "sme_guarantee": {
+    "required": false,
+    "ratio": 0,
+    "fee_rate_range": [
+     0,
+     0
+    ]
+   },
+   "eligibility": {
+    "has_collateral": true
+   },
+   "documents_extra": [
+    "D06"
+   ],
+   "plain_summary": "用房子土地或定存擔保，利率較低、不用付信保手續費，但要做鑑價。",
+   "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
+   "demo": true
+  },
+  {
+   "code": "SME-06",
+   "name": "綠色轉型貸款",
+   "target": "要買節能設備、裝太陽能、做減碳改善的企業",
+   "purpose": [
+    "capex",
+    "green"
+   ],
+   "amount_max": 30000000,
+   "tenor_months_max": 84,
+   "rate_range": [
+    2.2,
+    2.9
+   ],
+   "sme_guarantee": {
+    "required": false,
+    "ratio": 0.8,
+    "fee_rate_range": [
+     0.005,
+     0.01
+    ]
+   },
+   "eligibility": {
+    "is_sme": true
+   },
+   "documents_extra": [
+    "D09"
+   ],
+   "plain_summary": "錢用在節能減碳設備，利率有優惠，可搭配信保。",
+   "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
+   "demo": true
+  }
+ ]
+}

@@ -1,0 +1,415 @@
+{
+ "note": "虛構示範資料，模擬資料",
+ "as_of": "2026-11-30",
+ "items": [
+  {
+   "customer_id": "B001",
+   "name": "晨光烘焙有限公司（虛構）",
+   "tax_id": "FAKE-TAX-B001",
+   "history": "2012 年成立，主要經營食品製造／烘焙（虛構）",
+   "founded_year": 2012,
+   "capital": 28000000,
+   "employees": 30,
+   "industry_code": "food_mfg",
+   "industry_label": "食品製造",
+   "industry_doc": "KB-IND-05",
+   "sme_category": "manufacturing",
+   "responsible_person": {
+    "name": "吳欣怡（虛構）",
+    "id_no": "FAKE-ID-C3218835",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "吳欣怡（虛構）",
+     "pct": 100
+    }
+   ],
+   "related_companies": [
+    {
+     "name": "吳氏投資有限公司（虛構）",
+     "tax_id": "FAKE-TAX-R001",
+     "relation": "負責人相同",
+     "credit_balance": 0
+    }
+   ],
+   "same_related_parties": [
+    {
+     "name": "吳○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 550000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B002",
+   "name": "青田咖啡股份有限公司（虛構）",
+   "tax_id": "FAKE-TAX-B002",
+   "history": "2018 年成立，經營自家烘豆與連鎖咖啡門市（虛構）",
+   "founded_year": 2018,
+   "capital": 15000000,
+   "employees": 22,
+   "industry_code": "food_service",
+   "industry_label": "餐飲",
+   "industry_doc": "KB-IND-03",
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "王家豪（虛構）",
+    "id_no": "FAKE-ID-U5269078",
+    "title": "董事長"
+   },
+   "shareholders": [
+    {
+     "name": "王家豪（虛構）",
+     "pct": 80
+    },
+    {
+     "name": "林姓股東（虛構）",
+     "pct": 20
+    }
+   ],
+   "related_companies": [],
+   "same_related_parties": [
+    {
+     "name": "王○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 100000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B003",
+   "name": "永和精密五金有限公司（虛構）",
+   "tax_id": "FAKE-TAX-B003",
+   "history": "2009 年成立，主要經營金屬製品製造（虛構）",
+   "founded_year": 2009,
+   "capital": 22000000,
+   "employees": 29,
+   "industry_code": "metal_mfg",
+   "industry_label": "金屬製品製造",
+   "industry_doc": null,
+   "sme_category": "manufacturing",
+   "responsible_person": {
+    "name": "郭柏翰（虛構）",
+    "id_no": "FAKE-ID-J2709310",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "郭柏翰（虛構）",
+     "pct": 100
+    }
+   ],
+   "related_companies": [
+    {
+     "name": "郭氏投資有限公司（虛構）",
+     "tax_id": "FAKE-TAX-R003",
+     "relation": "負責人相同",
+     "credit_balance": 1800000
+    }
+   ],
+   "same_related_parties": [
+    {
+     "name": "郭○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 450000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B004",
+   "name": "小島文創工作室（虛構）",
+   "tax_id": "FAKE-TAX-B004",
+   "history": "2013 年成立，主要經營文創設計（虛構）",
+   "founded_year": 2013,
+   "capital": 13000000,
+   "employees": 18,
+   "industry_code": "design",
+   "industry_label": "文創設計",
+   "industry_doc": null,
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "楊承恩（虛構）",
+    "id_no": "FAKE-ID-I3201073",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "楊承恩（虛構）",
+     "pct": 70
+    },
+    {
+     "name": "許姓股東（虛構）",
+     "pct": 30
+    }
+   ],
+   "related_companies": [],
+   "same_related_parties": [
+    {
+     "name": "楊○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 850000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B005",
+   "name": "北辰物流有限公司（虛構）",
+   "tax_id": "FAKE-TAX-B005",
+   "history": "2019 年成立，主要經營物流運輸（虛構）",
+   "founded_year": 2019,
+   "capital": 12000000,
+   "employees": 37,
+   "industry_code": "logistics",
+   "industry_label": "物流運輸",
+   "industry_doc": "KB-IND-04",
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "李詩涵（虛構）",
+    "id_no": "FAKE-ID-V7203528",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "李詩涵（虛構）",
+     "pct": 100
+    }
+   ],
+   "related_companies": [
+    {
+     "name": "李氏投資有限公司（虛構）",
+     "tax_id": "FAKE-TAX-R005",
+     "relation": "負責人相同",
+     "credit_balance": 2000000
+    }
+   ],
+   "same_related_parties": [
+    {
+     "name": "李○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 400000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B006",
+   "name": "綠野有機農產行（虛構）",
+   "tax_id": "FAKE-TAX-B006",
+   "history": "2021 年成立，向契作農戶收購有機蔬果，批發給超市與餐廳（虛構）",
+   "founded_year": 2021,
+   "capital": 12000000,
+   "employees": 29,
+   "industry_code": "agri_wholesale",
+   "industry_label": "農產品批發",
+   "industry_doc": "KB-IND-02",
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "鄭淑芬（虛構）",
+    "id_no": "FAKE-ID-B9159207",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "鄭淑芬（虛構）",
+     "pct": 70
+    },
+    {
+     "name": "張姓股東（虛構）",
+     "pct": 30
+    }
+   ],
+   "related_companies": [],
+   "same_related_parties": [
+    {
+     "name": "鄭○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 150000
+    }
+   ],
+   "bank_interested_party": {
+    "relation": "負責人為本行某分行職員之二親等血親（虛構）",
+    "note": "依 KB-CR-05 判定為本行利害關係人；只能承作擔保授信，條件不得優於同類授信對象"
+   },
+   "is_sme": true
+  },
+  {
+   "customer_id": "B007",
+   "name": "光點牙醫診所（虛構）",
+   "tax_id": "FAKE-TAX-B007",
+   "history": "2015 年成立，主要經營醫療服務（虛構）",
+   "founded_year": 2015,
+   "capital": 14000000,
+   "employees": 15,
+   "industry_code": "medical",
+   "industry_label": "醫療服務",
+   "industry_doc": null,
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "劉承恩（虛構）",
+    "id_no": "FAKE-ID-G6489364",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "劉承恩（虛構）",
+     "pct": 70
+    },
+    {
+     "name": "林姓股東（虛構）",
+     "pct": 30
+    }
+   ],
+   "related_companies": [],
+   "same_related_parties": [
+    {
+     "name": "劉○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 350000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B008",
+   "name": "築夢室內裝修有限公司（虛構）",
+   "tax_id": "FAKE-TAX-B008",
+   "history": "2011 年成立，主要經營室內裝修（虛構）",
+   "founded_year": 2011,
+   "capital": 12000000,
+   "employees": 42,
+   "industry_code": "renovation",
+   "industry_label": "室內裝修",
+   "industry_doc": null,
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "黃雅婷（虛構）",
+    "id_no": "FAKE-ID-N5447911",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "黃雅婷（虛構）",
+     "pct": 70
+    },
+    {
+     "name": "張姓股東（虛構）",
+     "pct": 30
+    }
+   ],
+   "related_companies": [
+    {
+     "name": "黃氏投資有限公司（虛構）",
+     "tax_id": "FAKE-TAX-R008",
+     "relation": "負責人相同",
+     "credit_balance": 300000
+    }
+   ],
+   "same_related_parties": [
+    {
+     "name": "黃○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 800000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B009",
+   "name": "雲端旅宿股份有限公司（虛構）",
+   "tax_id": "FAKE-TAX-B009",
+   "history": "2011 年成立，主要經營旅宿業（虛構）",
+   "founded_year": 2011,
+   "capital": 22000000,
+   "employees": 40,
+   "industry_code": "hospitality",
+   "industry_label": "旅宿業",
+   "industry_doc": null,
+   "sme_category": "other",
+   "responsible_person": {
+    "name": "鄭雅琪（虛構）",
+    "id_no": "FAKE-ID-P4676517",
+    "title": "董事長"
+   },
+   "shareholders": [
+    {
+     "name": "鄭雅琪（虛構）",
+     "pct": 100
+    }
+   ],
+   "related_companies": [
+    {
+     "name": "鄭氏投資有限公司（虛構）",
+     "tax_id": "FAKE-TAX-R009",
+     "relation": "負責人相同",
+     "credit_balance": 1200000
+    }
+   ],
+   "same_related_parties": [
+    {
+     "name": "鄭○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 550000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  },
+  {
+   "customer_id": "B010",
+   "name": "匠心木作家具行（虛構）",
+   "tax_id": "FAKE-TAX-B010",
+   "history": "2021 年由負責人創立，自有工坊製作實木家具並經營門市與網路通路（虛構）",
+   "founded_year": 2021,
+   "capital": 10000000,
+   "employees": 13,
+   "industry_code": "furniture",
+   "industry_label": "家具製造",
+   "industry_doc": "KB-IND-01",
+   "sme_category": "manufacturing",
+   "responsible_person": {
+    "name": "李欣怡（虛構）",
+    "id_no": "FAKE-ID-V0512432",
+    "title": "負責人"
+   },
+   "shareholders": [
+    {
+     "name": "李欣怡（虛構）",
+     "pct": 80
+    },
+    {
+     "name": "蔡姓股東（虛構）",
+     "pct": 20
+    }
+   ],
+   "related_companies": [
+    {
+     "name": "李氏投資有限公司（虛構）",
+     "tax_id": "FAKE-TAX-R010",
+     "relation": "負責人相同",
+     "credit_balance": 2600000
+    }
+   ],
+   "same_related_parties": [
+    {
+     "name": "李○○（虛構）",
+     "relation": "配偶",
+     "credit_balance": 650000
+    }
+   ],
+   "bank_interested_party": null,
+   "is_sme": true
+  }
+ ]
+}
