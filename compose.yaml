@@ -1,9 +1,9 @@
-name: sme-loan-agent
+name: ai-banking-partner
 
 services:
   app:
     build: .
-    image: sme-loan-agent:latest
+    image: ai-banking-partner:latest
     env_file:
       - path: .env
         required: false

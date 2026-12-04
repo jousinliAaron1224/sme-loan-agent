@@ -1,4 +1,4 @@
-"""離線 provider：用關鍵字決定工具，用工具的 say 當回覆。能跑完整條 demo 主線。"""
+"""離線 provider：用關鍵字決定工具。能跑完整條 demo 主線；render_panel 依步驟回固定 spec。"""
 from __future__ import annotations
 
 import itertools
@@ -8,16 +8,22 @@ import re
 from ..types import LLMResponse, Message, ToolCall, ToolSpec
 
 _ids = itertools.count(1)
-FALLBACK = "這個我查不到，按「找真人行員」，由行員回覆你。"
-PURPOSE = [("green", "太陽能|節能|減碳|綠能"), ("startup", "創業|開店|開辦|剛開"),
-           ("capex", "設備|機器|機台|廠房|裝修"), ("working_capital", "買料|備料|木料|原料|發薪|薪水|備貨|進貨|週轉|周轉|買木")]
-IND = [("家具製造", "家具|木作|木工"), ("餐飲", "餐飲|餐廳|咖啡|小吃"), ("物流運輸", "物流|貨運"), ("食品製造", "食品|烘焙"),
-       ("農產品批發", "農產|蔬果"), ("金屬製品製造", "五金|金屬"), ("文創設計", "設計|文創"), ("旅宿業", "旅宿|民宿|旅館"),
-       ("室內裝修", "室內裝修|裝潢公司"), ("醫療服務", "診所|牙醫")]
+FALLBACK = "這個我查不到，可以預約行員回電。"
+PURPOSE = [("green", "太陽能|節能|減碳|綠能"), ("startup", "創業|開店|開辦|剛開"), ("capex", "設備|機器|機台|廠房|裝修"),
+           ("working_capital", "買料|備料|料款|木料|原料|發薪|薪水|備貨|進貨|週轉|周轉|買木")]
+IND = [("家具製造", "家具|木作|木工"), ("餐飲", "餐飲|餐廳|咖啡|小吃"), ("物流運輸", "物流|貨運"), ("食品製造", "食品|烘焙"), ("農產品批發", "農產|蔬果"),
+       ("金屬製品製造", "五金|金屬"), ("文創設計", "設計|文創"), ("旅宿業", "旅宿|民宿|旅館"), ("室內裝修", "室內裝修|裝潢公司"), ("醫療服務", "診所|牙醫")]
+PANELS = {
+    "terms": {"panel_id": "terms", "title": "金額與期數", "components": [{"type": "slider", "id": "amount", "bind": "case.requested_amount"},
+                                                                 {"type": "slider", "id": "months", "bind": "case.tenor_months"}, {"type": "calc_card", "id": "calc"}]},
+    "plans": {"panel_id": "plans", "title": "適合的方案", "components": [{"type": "product_cards", "id": "cards"}]},
+    "D01": {"panel_id": "form-D01", "title": "授信申請書", "components": [{"type": "doc_preview", "id": "D01", "props": {"code": "D01"}}]},
+    "D09": {"panel_id": "form-D09", "title": "信用保證申請書", "components": [{"type": "doc_preview", "id": "D09", "props": {"code": "D09"}}]},
+}
 
 
 def extract(text: str) -> dict:
-    from ...service import _cn, parse_amount
+    from ...modules.sme_loan.service import cn, parse_amount
     a: dict = {}
     for k, pat in PURPOSE:
         if re.search(pat, text):
@@ -30,67 +36,57 @@ def extract(text: str) -> dict:
         if re.search(pat, text):
             a["industry"] = k
             break
-    m = re.search(r"(?:成立|開了|做了|經營)\D{0,3}(\d{1,2}|[一二兩三四五六七八九十]+)\s*年", text) or re.fullmatch(r"\s*(\d{1,2})\s*年\s*", text)
+    m = re.search(r"(?:成立|開了|做了|經營)\D{0,3}(\d{1,2}|[一二兩三四五六七八九十]+)\s*年", text)
     if m:
-        a["years"] = int(m.group(1)) if m.group(1).isdigit() else _cn(m.group(1))
-    if re.search(r"(沒有?|無)[^，。]{0,6}(擔保|抵押|房|土地|定存)", text):
+        a["years"] = int(m.group(1)) if m.group(1).isdigit() else cn(m.group(1))
+    if re.search(r"(沒有?|無)[^，。？?]{0,6}(擔保|抵押|房|土地|定存)", text):
         a["collateral"] = False
-    elif re.search(r"(有|提供)[^，。]{0,6}(擔保|抵押|房|土地|定存|廠房可)", text):
+    elif re.search(r"(有|提供)[^，。？?]{0,6}(擔保|抵押|房|土地|定存)", text) and not re.search(r"有沒有|[？?嗎]", text):
         a["collateral"] = True
     return a
 
 
-def pick(text: str, role: str, consulting: bool) -> tuple[str, dict] | None:
+def pick(text: str, stage: str) -> tuple[str, dict] | None:
+    from ...modules.sme_loan.service import parse_amount
     code = re.search(r"SME-\d{2}", text, re.I)
-    if role == "rm":
-        if re.search(r"退回|補件|請他補|要他補", text):
-            codes = [c.upper() for c in re.findall(r"[DS]\d{2}", text, re.I)]
-            for pat, c in (("401|營業稅", "D05"), ("他行存摺|別家存摺|存摺", "S01"), ("應收", "S02"), ("訂單|合約", "S03"), ("延遲|繳款", "S06"),
-                           ("差異|對不起來", "S05")):
-                if re.search(pat, text) and c not in codes:
-                    codes.append(c)
-            return "request_supplement", {"codes": codes}
-        if re.search(r"送審", text) and not re.search(r"條件|規定|內規", text):
-            return "send_to_review", {}
-        if re.search(r"報告", text) and not re.search(r"規定|內規|查核", text):
-            return "draft_credit_report", {}
-        if re.search(r"待確認|要問|疑點|問題|風險|差異", text) and not re.search(r"規定|內規|怎麼處理", text):
-            return "list_open_questions", {}
-        if code:
-            return "get_product", {"code": code.group().upper()}
-        if re.search(r"進度|階段", text):
-            return "get_case_status", {}
-        if re.search(r"缺什麼|缺件|文件齊|文件狀態", text):
-            return "build_document_checklist", {}
-        return "search_policy", {"query": text}
-    if re.search(r"真人|行員|專員|打電話|客服", text):
-        return "handoff_to_human", {}
-    if re.search(r"送出|送件|幫我送", text):
-        return "submit_for_review", {}
-    if re.search(r"月付|每月|每個月|手續費|利息|成本|試算|要還多少|信保", text):
-        args = {"code": code.group().upper()} if code else {}
-        from ...service import parse_amount
+    months = re.search(r"(\d{1,3})\s*(?:個月|期)", text)
+    if re.search(r"真人|行員.*(電話|聯絡|談|講|問)|找行員|專員|打給我|回電|客服", text):
+        return "book_callback", {}
+    ask = bool(re.search(r"[？?]|什麼|怎麼|怎樣|為什麼|哪裡|哪一|是誰|多久|嗎|呢", text))
+    if re.search(r"(幫我|我要|直接)?(送出|送件)", text) and not ask:
+        return "submit_application", {}
+    if stage != "諮詢" and (parse_amount(text) or months) and re.search(r"改|調|降|換|拉", text):
+        return "set_terms", {**({"amount": parse_amount(text)} if parse_amount(text) else {}), **({"months": int(months.group(1))} if months else {})}
+    if re.search(r"(月付|每月|每個月|一個月).*(多少|還)|要還多少|試算|總共.*(利息|成本)|利息.*多少|手續費.*多少|如果借|借.*要還", text):
+        a = {"code": code.group()} if code else {}
         if parse_amount(text):
-            args["amount"] = parse_amount(text)
-        m = re.search(r"(\d{1,3})\s*(?:個月|期)", text)
-        if m:
-            args["months"] = int(m.group(1))
-        return "estimate_guarantee_cost", args
+            a["amount"] = parse_amount(text)
+        if months:
+            a["months"] = int(months.group(1))
+        return "estimate", a
+    if re.search(r"(看|打開|開|給我).*(申請書|申請表)", text):
+        return "render_panel", {"spec": PANELS["D09" if "信保" in text or "保證" in text else "D01"]}
+    if re.search(r"(看|打開|回到|顯示).*(滑桿|金額|期數|試算)", text):
+        return "render_panel", {"spec": PANELS["terms"]}
+    if re.search(r"(看|打開|回到|換|比較|其他).*方案", text):
+        return "render_panel", {"spec": PANELS["plans"]}
     if code:
-        return "get_product", {"code": code.group().upper()}
-    if re.search(r"進度|到哪|待辦|補什麼|要補", text):
-        return "get_case_status", {}
-    if re.search(r"體檢|扣分|會問什麼|檢查|哪裡不好", text):
-        return "run_health_check", {}
-    if re.search(r"文件|資料|準備什麼|缺什麼|還缺", text):
-        return "build_document_checklist", {}
-    if consulting:
+        return "get_product", {"code": code.group()}
+    if stage == "諮詢" and not ask:
         a = extract(text)
         if a:
-            return "save_answers", a
-    if re.search(r"方案|適合|推薦|借哪", text):
-        return "recommend_products", {}
-    return None
+            return "save_fields", a
+    if re.search(r"缺什麼|還缺|要準備什麼|哪些文件|什麼文件|文件清單", text):
+        return "list_documents", {}
+    if re.search(r"體檢|會問什麼|扣分|哪裡不好|問題在哪", text):
+        return "health_check", {}
+    if re.search(r"進度|到哪|下一步|接下來|現在要做什麼", text):
+        return "status", {}
+    if stage == "諮詢":
+        a = extract(text)
+        if a and not ask:
+            return "save_fields", a
+    return "focus_field", {"question": text}
 
 
 class MockProvider:
@@ -103,16 +99,15 @@ class MockProvider:
         if results:
             says = [json.loads(b["content"]).get("say", "") for b in results]
             return self._text("\n".join(s for s in says if s) or FALLBACK)
-        text = next((b["text"] for b in reversed(last) if b.get("type") == "text"), "").splitlines()[-1:]
-        text = text[0] if text else ""
-        names = {t.name for t in tools}
-        role = "rm" if "send_to_review" in names else "customer"
-        hit = pick(text, role, '"階段": "諮詢"' in system) if names else None
+        text = next((b["text"] for b in reversed(last) if b.get("type") == "text"), "")
+        lines = text.splitlines()
+        stage = re.search(r'"階段": "(\w+)"', system)
+        hit = pick(lines[-1] if lines else "", stage.group(1) if stage else "諮詢") if tools else None
         if not hit:
             return self._text(FALLBACK)
         call = ToolCall(id=f"mock-{next(_ids)}", name=hit[0], input=hit[1])
-        return LLMResponse(content=[{"type": "tool_use", "id": call.id, "name": call.name, "input": call.input}], text="",
-                           tool_calls=[call], stop_reason="tool_use", provider="mock", model="mock")
+        return LLMResponse(content=[{"type": "tool_use", "id": call.id, "name": call.name, "input": call.input}], text="", tool_calls=[call],
+                           stop_reason="tool_use", provider="mock", model="mock")
 
     def _text(self, t: str) -> LLMResponse:
         return LLMResponse(content=[{"type": "text", "text": t}], text=t, provider="mock", model="mock")

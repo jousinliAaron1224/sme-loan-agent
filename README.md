@@ -2,7 +2,7 @@
 
 華南銀行黑客松（AI Banking Agents）作品。一個多模組的銀行 AI Agent，之後會涵蓋個人理財與各類銀行服務。
 
-第一個模組「企業貸款」：幫不懂銀行的中小企業主搞清楚「該申請哪個方案、還缺哪些文件、哪裡會被扣分」，並讓行員收到已整理好、可直接覆核的案件。貸款准駁由行員決定。
+第一個模組「企業貸款」：幫不懂銀行的中小企業主搞清楚「該申請哪個方案、還缺哪些文件、哪裡會被扣分」，送出後看得到每一步在做什麼。貸款准駁由行員決定。
 
 - 建置指引：[docs/指引_20261204_AI金融夥伴.md](docs/指引_20261204_AI金融夥伴.md)
 - 給 Claude Code 的規則：[CLAUDE.md](CLAUDE.md)
@@ -29,7 +29,7 @@ ai-banking-partner/   （原 sme-loan-agent/，待改名）
 │   ├── products/       示範貸款方案目錄
 │   └── demo/           demo 用檔案
 ├── templates/          台灣銀行公開表單欄位摘要（銀行文件格式參考）
-├── backend/app/        engine（計算）/ agent / tools / llm / kb / service（動作）/ report（表單）
-├── frontend/src/       pages（企業主、行員）/ ui（共用元件）
+├── backend/app/        共用：evidence / panels / progress / bank / agent / llm；modules/sme_loan（企業貸款）；engine（計算）
+├── frontend/src/       pages / components（憑證檢視器、工作頁、進度軸）
 └── reference/          舊專案程式片段（只參考，不 import）
 ```

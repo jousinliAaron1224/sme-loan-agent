@@ -87,10 +87,6 @@ def documents_plain() -> dict[str, dict]:
     return {d["code"]: d for d in load("products/documents_plain.json")["items"]}
 
 
-def supplements() -> dict[str, dict]:
-    return {d["code"]: d for d in load("products/supplements.json")["items"]}
-
-
 def short_debt(cid: str) -> tuple[int, int]:
     """(本行短借, 他行短借)。舊專案的放款檔沒有帶過來，本行短借＝財報短期借款－聯徵他行短借。"""
     other = sum(int(o["balance"]) for o in jcic(cid)["other_bank_loans"] if o["short_term"])

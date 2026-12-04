@@ -18,10 +18,3 @@ export async function call<T>(path: string, body?: unknown): Promise<T> {
   if (!r.ok) throw new Error(data.error || "處理失敗，請再試一次");
   return data as T;
 }
-
-export const wan = (n: number) => {
-  const v = n / 10000;
-  return `${v.toLocaleString("zh-TW", { maximumFractionDigits: Math.abs(v) >= 10 ? 0 : 1 })} 萬`;
-};
-export const ntd = (n: number) => n.toLocaleString("zh-TW");
-export const range = (r: [number, number], f = ntd) => (r[0] === r[1] ? f(r[0]) : `${f(r[0])}–${f(r[1])}`);

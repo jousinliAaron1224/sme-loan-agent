@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from ..config import DEMO_DATE
-from . import crossval, documents, financials, fivep, health, need, store
+from . import crossval, documents, financials, fivep, need, store
 
 
 def effective_case(case_id: str, over: dict) -> dict:
@@ -41,5 +41,4 @@ def run(case: dict) -> dict:
     cov = fivep.coverage(case, store.collateral(case["collateral_ids"]), case.get("guarantee_ratio", pol["sme_guarantee_ratio"]), pol)
     rows = financials.rows(fin)
     fp = fivep.score(case, b, jc, ext, rows, cv, nd, cov, pol, DEMO_DATE)
-    return {"borrower": b, "financials": rows, "crossval": cv, "need": nd, "coverage": cov, "fivep": fp, "jcic": jc,
-            "external": ext, "issues": health.issues(cv, fp, jc, b, store.supplements())}
+    return {"borrower": b, "financials": rows, "crossval": cv, "need": nd, "coverage": cov, "fivep": fp, "jcic": jc, "external": ext}
