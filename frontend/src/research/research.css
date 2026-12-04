@@ -219,3 +219,18 @@
   .rs-layout { display: block; }
   .rs-head { position: static; }
 }
+
+/* 第五份 F-370：頁首大標 28px＋副標 16px */
+.rs-cover h2 { font-size: 28px; margin: 2px 0 6px; }
+.rs-cover-sub { font-size: 16px; color: var(--muted); }
+/* 第五份 F-371：出處滑過（或點）才顯示；底色變淡粉 */
+.rs-has-src { position: relative; cursor: help; border-radius: 4px; outline: none; }
+.rs-has-src:hover, .rs-has-src:focus, .rs-has-src.on { background: #fdecef; }
+.rs-has-src:hover > .rs-pop, .rs-has-src:focus > .rs-pop, .rs-has-src.on > .rs-pop { display: flex; }
+.rs-has-src > .rs-pop { width: 300px; font-size: 15px; gap: 6px; }
+.rs-pop-h { font-size: 15px; }
+.rs-pop-row { display: flex; flex-direction: column; gap: 0; }
+.rs-pop .rs-pop-big { font-size: 15px; }
+/* 第五份 F-372：編輯中事實唯讀 */
+.rs-readonly { opacity: 0.85; }
+.rs-edit-actions { display: flex; gap: 8px; align-items: center; }

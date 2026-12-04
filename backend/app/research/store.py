@@ -20,6 +20,7 @@ from .types import STATUS_LABEL, ComplianceLink, HouseView, Report, Section, Vie
 
 RESEARCH_FILES = ("news", "macro", "house_view_prev", "templates", "reports", "policy_research")
 MARKET_SOURCE = "data/wealth/market_monthly.json"
+MARKET_SOURCE_LABEL = "本行月報酬資料"   # 報告正文與畫面用的名稱（F-373：不寫檔案路徑）
 
 
 class ResearchError(ValueError):
@@ -56,7 +57,8 @@ def appendix_text(report: Report, policy: dict, edition: str = "advisor") -> str
     sigma = policy.get("move_sigma", 2)
     lookback = policy.get("lookback_months", 60)
     parts = [
-        f"資料來源：市場數據為示範銀行模擬月報酬（{MARKET_SOURCE}，模擬資料）；新聞與總經數據為虛構示範資料。",
+        # F-373（第五份 4.2、4.5）：報告正文不出現檔案路徑與「示範／模擬／虛構」；資料檔照舊標示虛構（data/research/*.json 的 note）
+        f"資料來源：市場數據為{MARKET_SOURCE_LABEL}；新聞與總經數據為本行整理之資料。",
         f"資料基準日：{report.as_of}。",
         "計算方法：期間報酬為月報酬連乘；年化波動為近 12 個月月報酬標準差乘以根號 12；"
         "最大回撤為近 12 個月淨值自前高的最大跌幅；"

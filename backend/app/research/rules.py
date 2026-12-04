@@ -11,6 +11,7 @@
 - R-RS04、R-RS05 命中詞前 negation_window 個字內（同一子句）有否定詞就不算（「本報告不提供目標價」）。
 - R-RS05 的詞＝policy_research.certainty_phrases＋財管 policy.banned_phrases（不重複存主清單）。
 - R-RS06 只看「跟上月不同」的資產類別：理由要有、證據 ≥ min_evidence_for_change 個且都存在。
+  F-375（UIUX 第五份 4.3）：嚴重度降成 INFO（不擋、步驟欄不顯示），判斷邏輯不變；Agent 撰寫時照樣補理由與證據。
 - R-RS07 商品不在貨架上 → BLOCK；在貨架上但同段沒有標 RR 或適合的風險屬性 → WARN。
 - R-RS09 觀點區的數字要出現在同段事實區，或是觀點區自己引用的事實的值；觀點區引用的 ID 要存在。
 - R-RS10 只在 edition="client" 檢查；理專版回 pass（不適用）。
@@ -25,7 +26,7 @@ from ..wealth.numbers import collect_facts, extract_numbers, is_traced, untraced
 from .store import ResearchStore, disclaimer_texts, get_store
 from .types import ASSET_CLASSES, VIEWS, Report, Section
 
-BLOCK, WARN = "BLOCK", "WARN"
+BLOCK, WARN, INFO = "BLOCK", "WARN", "INFO"
 
 CITATION = re.compile(r"[\[【［]\s*([A-Za-z][A-Za-z0-9_\-]*(?:\s*[、,，;；/]\s*[A-Za-z][A-Za-z0-9_\-]*)*)\s*[\]】］]")
 _SPLIT = re.compile(r"(?<=[。！？!?；;])|\n")
@@ -416,7 +417,7 @@ RULES: dict[str, tuple[str, str, list[str], Callable[[Ctx], tuple[bool, str, dic
     "R-RS03": ("引用資料不晚於基準日、市場數據基準日一致", BLOCK, ["示範內規"], rule_rs03),
     "R-RS04": ("不做價位或點位預測", BLOCK, ["鐵律 26", "示範內規"], rule_rs04),
     "R-RS05": ("不用確定性與保證用語", BLOCK, ["鐵律 26", "KB-POL-04"], rule_rs05),
-    "R-RS06": ("觀點變更有理由與至少 2 個證據", BLOCK, ["示範內規"], rule_rs06),
+    "R-RS06": ("觀點變更有理由與至少 2 個證據", INFO, ["示範內規"], rule_rs06),
     "R-RS07": ("提到的商品在貨架上並標 RR 與適合的風險屬性", BLOCK, ["KB-POL-02"], rule_rs07),
     "R-RS08": ("必要聲明", BLOCK, ["示範內規"], rule_rs08),
     "R-RS09": ("觀點區不引用不存在的事實、不出現新數字", BLOCK, ["鐵律 25"], rule_rs09),

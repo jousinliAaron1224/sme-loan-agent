@@ -86,22 +86,27 @@ def test_T_HN_161_research_rs_2026_11_walkthrough(rs):
     s, err, _ = ev(rs, "next")
     assert not err and s["at"] == "review"
     assert len(r.review_questions) >= 3
-    _, err, _ = ev(rs, "next")
-    assert err  # 審稿意見沒處理完不能下一步
+    # 第五份 F-350（T-HN-236）：審稿意見沒處理完「下一步」照樣可按（原本擋下）
+    assert open_step(s)["can_next"] and open_step(s)["bulk"]
     for _ in range(10):
         d = comp(s, "review")["data"]
         if d.get("decision"):
             break
-        s, err, _ = ev(rs, "accept", {"component_id": "review", "key": d["key"], "value": "接受"})
+        s, err, _ = ev(rs, "accept", {"component_id": "review", "key": d["key"], "value": "已處理"})
         assert not err
     s, err, _ = ev(rs, "next")
     assert not err and s["at"] == "client"
     assert r.open_high() == 0 and r.compliance.case_id
     s, err, _ = ev(rs, "next")
-    assert s["at"] == "publish" and open_step(s)["status"] == "stopped"  # 法遵未核決 → 停止
+    # 第五份 F-376：法遵未核決不再停止，改成最後一步的提醒；送出時 publish_report 的發布條件仍在（不呼叫 Agent、回一句中文）
+    assert s["at"] == "publish" and open_step(s)["status"] == "current"
+    assert any("法遵" in t["text"] and not t["block"] for t in open_step(s)["todo"])
+    _, err, _ = ev(rs, "submit")
+    assert err and "R-RS" not in err[0]
     sign_case(r.compliance.case_id)
-    s, _, _ = ev(rs, "select", {"component_id": "sync"})
-    assert open_step(s)["status"] == "current"
+    s, _, _ = ev(rs, "goto", {"step": "client"})
+    s, _, _ = ev(rs, "next")
+    assert open_step(s)["todo"] == []
     s, err, _ = ev(rs, "submit")
     assert not err and s["stage"] == "submitted"
     assert rw.publish_pending(r) and r.status == "pending_publish"

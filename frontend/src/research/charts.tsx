@@ -1,7 +1,12 @@
 // 圖表（F-165）：後端 make_chart 給規格，前端用 SVG 畫（README 第 3 節：不加圖表套件）。
 // 色票：類別色依固定順序（藍、橘、綠），通過色盲分離檢查；對比不足的用「看表格」與 hover 數值補足。
+// 第五份 F-348／F-349／F-373：不顯示圖表代碼與檔案路徑；名稱經 displayText（「示範」字樣不顯示）。
 import { useState } from "react";
+import { displayName, displayText } from "../lib/displayText";
 import type { ChartSpec } from "./types";
+
+/** 資料來源若是檔案路徑（data/….json），畫面上寫中文名稱 */
+const sourceLabel = (src: string) => (/[/\\]|\.json|market_monthly/.test(src) ? "本行月報酬資料" : displayText(src));
 
 const SERIES = ["#257de0", "#f47230", "#00b894"];
 const fmt = (v: number, unit: string) => `${v > 0 ? "+" : ""}${v.toFixed(unit === "σ" ? 2 : 1)}${unit}`;
@@ -138,12 +143,14 @@ function LineChart({ spec }: { spec: ChartSpec }) {
   );
 }
 
-export function Chart({ spec }: { spec: ChartSpec }) {
+export function Chart({ spec: raw }: { spec: ChartSpec }) {
   const [table, setTable] = useState(false);
+  const spec: ChartSpec = { ...raw, title: displayText(raw.title), x_labels: raw.x_labels.map(displayName),
+    series: raw.series.map((x) => ({ ...x, name: displayName(x.name) })) };
   return (
     <figure className="rs-chart">
       <figcaption>
-        <b>{spec.chart_id}</b> {spec.title}
+        {spec.title}
         <button className="rs-link" onClick={() => setTable((t) => !t)}>{table ? "看圖" : "看表格"}</button>
       </figcaption>
       <Legend spec={spec} />
@@ -159,7 +166,7 @@ export function Chart({ spec }: { spec: ChartSpec }) {
           </tbody>
         </table>
       ) : spec.type === "line" ? <LineChart spec={spec} /> : <BarChart spec={spec} />}
-      <div className="rs-chart-src">資料：{spec.source}・基準日 {spec.as_of}</div>
+      <div className="rs-chart-src">資料：{sourceLabel(spec.source)}・基準日 {spec.as_of}</div>
     </figure>
   );
 }

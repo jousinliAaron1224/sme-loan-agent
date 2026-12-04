@@ -92,7 +92,10 @@ def test_T_HN_118_rs_2026_11_mock_end_to_end(rs, no_network):
               "write_report_section", "check_research"):
         assert t in called, t
     res = checks(ev)
-    assert {"R-RS04", "R-RS06"} <= set(res[0]["blocks"]), res[0]["blocks"]
+    assert "R-RS04" in res[0]["blocks"], res[0]["blocks"]
+    # 第五份 F-375（T-HN-252）：R-RS06 照樣判定 fail，但嚴重度是 INFO、不算 BLOCK；Agent 照樣補足證據
+    rs06 = next(x for x in res[0]["results"] if x["rule_id"] == "R-RS06")
+    assert rs06["status"] == "fail" and rs06["severity"] == "INFO" and "R-RS06" not in res[0]["blocks"]
     assert res[-1]["block_count"] == 0, [(r["rule_id"], r["message"]) for r in res[-1]["results"] if r["status"] == "fail"]
     steps = {e["step"] for e in ev if e["type"] == "report_progress"}
     assert steps == set(range(1, 9))

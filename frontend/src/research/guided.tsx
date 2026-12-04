@@ -1,6 +1,7 @@
 // F-294 投研報告引導式工作頁（變更文件 7.5，文件型）：中間是月報本體（既有 ReportView），右邊是步驟。
-// 審稿意見那一步捲到被問的段落；客戶版與法遵、送主管發布兩步預設看客戶版，可切回理專版。
+// 審稿意見那一步捲到被問的段落；起草步驟按「前往該段」捲到那段；客戶版與法遵、送主管發布兩步預設看客戶版，可切回理專版。
 import { useEffect, useState } from "react";
+import { authFetch } from "../api";
 import { GuidedPage, type GuidedConfig } from "../guided/GuidedPage";
 import type { GuidedState } from "../guided/types";
 import { ReportView } from "./ReportView";
@@ -14,7 +15,10 @@ const CLIENT_STEPS = ["client", "publish"];
 function focusOf(state: GuidedState): string {
   const step = state.steps.find((s) => s.open);
   const f = step?.components.find((c) => c.type === "finding");
-  return f?.data?.section_id ? String(f.data.section_id) : "";
+  if (f?.data?.section_id) return String(f.data.section_id);
+  // 第五份 F-374：起草步驟每個問題的「前往該段」（choice，選了 value 才有值）
+  const g = step?.components.find((c) => c.type === "choice" && c.data?.section_id && c.data?.value);
+  return g ? String(g.data.section_id) : "";
 }
 
 function ReportDoc({ state, refresh }: { state: GuidedState; refresh: () => void }) {
@@ -59,6 +63,9 @@ function ReportDoc({ state, refresh }: { state: GuidedState; refresh: () => void
         focus={focusOf(state)}
         onSaveView={async (sectionId, text) => {
           setReport(await api.patchSection(id, sectionId, { view: text }));
+          // 第五份 F-372：儲存後重跑規則檢查（純程式，不呼叫模型）；有 BLOCK 時該段下方顯示一行中文
+          await authFetch(`/api/research/reports/${encodeURIComponent(id)}/check`, { method: "POST" }).catch(() => undefined);
+          setReport(await api.get(id));
           refresh();
         }}
         onRewrite={(sectionId, instruction) => {

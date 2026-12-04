@@ -62,8 +62,8 @@ def test_T_HN_161_service_qa_walkthrough(sq):
     s, err, _ = ev(sq, "next")
     assert not err and s["at"] == "handle"
     assert comp(s, "handle")["data"]["key"] == "QA-03"
-    _, err, _ = ev(sq, "next")
-    assert err  # T-HN-157：逐通未處理完不能下一步
+    # 第五份 F-350（T-HN-236）：逐通未處理完「下一步」照樣可按（原 T-HN-157 擋下改成不擋，未處理的帶到最後一步）
+    assert next(x for x in s["steps"] if x["open"])["can_next"]
     s = handle_all(sq, s)
     s, err, _ = ev(sq, "next")
     assert not err and s["at"] == "coaching"

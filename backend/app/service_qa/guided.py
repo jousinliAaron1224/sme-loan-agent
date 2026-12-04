@@ -6,6 +6,14 @@
 - 今日摘要：engine.summary 的平均分數、通過率、需回電清單
 
 subject_id 固定是 "today"（今日這一批通話）。
+
+UIUX 第五份（F-356 原 F-325、F-326～F-329；F-348／F-350）：
+- 待處理通話（F-326）：卡片平常一行（通話編號＋名稱、客服姓名）；點開的那一張（ctx["open"]）才帶分數、風險、問題＋時間點；
+  同時只展開一張、再點收起；不放燈號、長說明、規則代碼。「正常 N 通」不加說明。
+- 逐通處理（F-327）：標題＝通話名稱＋客服姓名＋問題名稱（時間點）；不放原文框（中間逐字稿照舊捲到並標色）與燈號；
+  「全部採用建議」（bulk／accept_all）＝把還沒處理的都設成「送輔導」（依建議處理）。
+- 今日摘要（F-328）：每格只有標題＋數字；不放「通過」「N 通」小字與「常見問題」。
+- F-350：中間步驟「下一步」一律可按；沒處理的通話由 todo() 帶到最後一步彙總（不擋，客服品質沒有送出關卡）。
 """
 from __future__ import annotations
 
@@ -17,6 +25,7 @@ from ..guided.texts import script as _script
 
 mock_guided = _script()  # 固定文字劇本（不呼叫模型；經 app/guided/texts.py 取用）
 from .store import get_store
+from .types import CATEGORY_LABEL, mmss
 
 SUBJECT = "today"
 
@@ -37,6 +46,22 @@ def _engine():
 def _consume(it) -> None:
     for _ in it:
         pass
+
+
+def _problem(c) -> str:
+    """問題名稱＋時間點：「不當推銷（02:18）」。程式沒通過的規則用規則中文名；AI 判讀的發現用第一句。"""
+    failed = [r for r in c.rules if r.status == "fail"]
+    failed.sort(key=lambda r: (not r.major, r.rule_id != "R-QA05", r.rule_id))
+    if failed:
+        name, t = failed[0].label, failed[0].time
+    elif c.findings:
+        f = c.findings[0]
+        name, t = CATEGORY_LABEL.get(f.category, f.category), f.time
+    elif c.risk and c.risk.reasons:
+        name, t = c.risk.reasons[0], None
+    else:
+        name, t = "需複核", None
+    return f"{name}（{mmss(t)}）" if t is not None else name
 
 
 def _issue(c) -> dict:
@@ -79,7 +104,7 @@ class ServiceQaFlow(BaseFlow):
             raise KeyError(subject_id)
         st = get_store()
         return {"user": user, "call_ids": st.call_ids(), "start": "", "decisions": {}, "edits": {},
-                "sent": [], "escalated": [], "coaching_ok": "", "total": len(st.call_ids())}
+                "sent": [], "escalated": [], "coaching_ok": "", "total": len(st.call_ids()), "open": ""}
 
     def title(self, ctx: dict) -> str:
         return f"今日通話品檢（{ctx['total']} 通）"
@@ -114,22 +139,24 @@ class ServiceQaFlow(BaseFlow):
         if step == "batch":
             done = sum(1 for c in calls if c.status == "scored")
             return [{"type": "calc_card", "id": "batch", "data": {"items": [
-                ["今日通話", f"{len(calls)} 通"], ["已品檢", f"{done} 通"],
-                ["品檢內容", "逐通評分、情緒分析、AI 判讀"]]}}]
+                ["今日通話", f"{len(calls)} 通"], ["已品檢", f"{done} 通"]]}}]   # 第五份：不放「品檢內容」說明格
         if step == "pending":
             rows = self.pending(ctx)
-            items = [{"id": c.call_id, "title": f"{c.call_id} {c.topic}",
-                      "nums": [["分數", f"{c.score} 分"], ["風險", {"high": "高", "medium": "中", "low": "低"}.get(
-                          c.risk.level if c.risk else "low", "低")]],
-                      "lines": [c.agent_name, _issue(c)["title"]],
-                      "light": "red" if (c.risk and c.risk.level == "high") or any(r.major for r in c.rules if r.status == "fail")
-                      else "yellow"} for c in rows]
+            order = {cid: i for i, cid in enumerate(ctx["call_ids"])}
+            opened = ctx.get("open", "")
+            items = []
+            for c in sorted(rows, key=lambda x: order.get(x.call_id, 0)):   # 卡片照通話順序，點了不跳位
+                it: dict[str, Any] = {"id": c.call_id, "title": f"{c.call_id} {c.topic}　{c.agent_name}　"
+                                      + ("▾" if c.call_id == opened else "▸")}
+                if c.call_id == opened:
+                    risk = {"high": "高", "medium": "中", "low": "低"}.get(c.risk.level if c.risk else "low", "低")
+                    it["lines"] = [f"分數 {c.score} 分　風險 {risk}", _problem(c)]
+                items.append(it)
             normal = len(calls) - len(rows)
-            comps: list[dict[str, Any]] = [{"type": "cards", "id": "pending", "data": {"value": ctx.get("start") or "",
-                                                                                  "items": items}}]
+            comps: list[dict[str, Any]] = [{"type": "cards", "id": "pending", "data": {"value": opened, "items": items}}]
             if normal:
                 comps.append({"type": "lights", "id": "normal", "data": {"items": [
-                    {"label": f"{normal} 通正常", "light": "green", "text": "沒有扣分，不需處理"}]}})
+                    {"label": f"{normal} 通", "light": "green"}]}})
             return comps
         if step == "handle":
             rows = self.pending(ctx)
@@ -139,11 +166,10 @@ class ServiceQaFlow(BaseFlow):
                 return []
             iss = _issue(cur)
             sugg = cur.coaching.items[0].suggestion if (cur.coaching and cur.coaching.items) else ""
+            # F-327：不放燈號、原文框（quote）、規則代碼與 AI 判讀字樣；標題不重複
             return [{"type": "finding", "id": "handle", "data": {
                 "key": cur.call_id, "index": rows.index(cur) + 1, "total": len(rows),
-                "light": "red" if (cur.risk and cur.risk.level == "high") or iss["rule_id"] in ("R-QA02", "R-QA05")
-                else "yellow",
-                "title": f"{cur.call_id} {cur.agent_name}：{iss['title']}", "quote": iss["quote"],
+                "title": f"{cur.call_id} {cur.topic}　{cur.agent_name}　{_problem(cur)}",
                 "suggestion": sugg, "actions": self._actions(cur), "decision": dec.get(cur.call_id),
                 "time": iss["time"]}}]
         if step == "coaching":
@@ -153,10 +179,9 @@ class ServiceQaFlow(BaseFlow):
                      "data": {"title": "輔導卡", "editable": True, "sections": secs}}]
         if step == "daily":
             s = _engine().summary(get_store())
-            items = [["平均分數", f"{s['avg_score']} 分", f"{s['scored']} 通"]]
-            items += [[p["label"], f"{p['passed']}／{p['total']}", "通過"] for p in s["pass_rates"]]
-            top = "、".join(f"{x['label']} {x['count']} 通" for x in s["top_issues"]) or "沒有扣分"
-            items.append(["常見問題", top])
+            # F-328：每格只有標題＋數字（不放「通過」「N 通」小字、不放「常見問題」）
+            items = [["平均分數", f"{s['avg_score']} 分"]]
+            items += [[p["label"], f"{p['passed']}／{p['total']}"] for p in s["pass_rates"]]
             cb = "、".join(f"{x['call_id']} {x['agent_name']}" for x in s["callbacks"]) or "無"
             items.append(["需回電", cb])
             items.append(["輔導卡已送出", f"{len(ctx['sent'])} 張"])
@@ -184,11 +209,25 @@ class ServiceQaFlow(BaseFlow):
         return ""
 
     def can_next(self, step: str, ctx: dict) -> bool:
-        if step == "pending":
-            return self._scored(ctx)
-        if step == "handle":
-            return all(c.call_id in ctx["decisions"] for c in self.pending(ctx))
+        """F-350：中間步驟一律可按；沒處理的通話由 todo() 帶到最後一步（不擋）。"""
         return True
+
+    # ── F-350 ──
+    def todo(self, ctx: dict) -> list[dict]:
+        if not self._scored(ctx):
+            return []
+        return [{"text": f"{c.call_id} {c.topic}　{c.agent_name}", "step": "handle"}
+                for c in self.pending(ctx) if c.call_id not in ctx["decisions"]]
+
+    def bulk(self, step: str, ctx: dict) -> bool:
+        return step == "handle" and any(c.call_id not in ctx["decisions"] for c in self.pending(ctx))
+
+    def accept_all(self, step: str, ctx: dict) -> None:
+        """全部採用建議＝還沒處理的通話都「送輔導」（依建議處理）；已個別決定的不動。"""
+        if step != "handle":
+            return
+        for c in self.pending(ctx):
+            ctx["decisions"].setdefault(c.call_id, ACT_COACH)
 
     def inputs(self, step: str, ctx: dict) -> Any:
         if step == "pending":
@@ -211,7 +250,7 @@ class ServiceQaFlow(BaseFlow):
                     risk = {"high": "高", "medium": "中", "low": "低"}.get(c.risk.level if c.risk else "low", "低")
                     return f"{cid} {c.score} 分・風險{risk}"
                 yield Task("qa_call", run, activity=f"第 {n}／{len(ids)} 通", eta_seconds=15,
-                           basis=[{"code": "R-QA01～R-QA06", "title": "客服品質評分表"}] if n == 1 else [])
+                           basis=[{"title": "客服品質評分表"}] if n == 1 else [])
         elif step == "coaching":
             def drafts() -> str:
                 return f"{len(self._to_coach(ctx))} 張輔導卡已備妥"
@@ -266,7 +305,10 @@ class ServiceQaFlow(BaseFlow):
     def on_event(self, event: str, value: dict, ctx: dict) -> None:
         cid = str(value.get("component_id", ""))
         if event == "select" and cid == "pending":
-            ctx["start"] = str(value.get("value", ""))
+            v = str(value.get("value", ""))
+            ctx["open"] = "" if ctx.get("open") == v else v   # F-326：同時只展開一張；再點收起
+            if v:
+                ctx["start"] = v                                # 逐通處理從點過的那一通開始（沿用）
         elif event in ("accept", "reject") and value.get("key"):
             act = str(value.get("value") or (ACT_COACH if event == "accept" else ACT_SKIP))
             ctx["decisions"][str(value["key"])] = act

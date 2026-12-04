@@ -6,9 +6,18 @@
 - 審稿意見：request_research_review.review；接受／略過只記在 ctx，下一步才寫回（同 /review/{q}/answer）
 - 客戶版與法遵：make_client_version.make_client（送流程 C）
 - 送主管發布：既有 publish_report 劇本，停在確認卡，由研究主管確認（/publish/decision）
+
+UIUX 第五份（F-374～F-376；F-348／F-350）：
+- 步驟欄不放規則代碼、「規則檢查 第 N 輪」、燈號；起草只顯示「已完成段落 N／N」，有 BLOCK 時每個一行中文＋「前往該段」。
+  R-RS06 已降成 INFO（F-375），INFO／WARN 都不列。
+- 中間步驟「下一步」一律可按（觀點沒選完除外：沒有觀點就寫不出報告）；審稿意見沒處理的、客戶版法遵未核決 → todo() 在最後一步提醒。
+- 審稿意見：「已處理」「略過」＋「全部採用建議」（＝還沒處理的都標已處理）。
+- 送主管發布：只有規則檢查 BLOCK（數字對不上資料）由 blockers() 擋。publish_report 工具本身的發布條件（審稿 high、法遵核決）
+  不在本模組，沒動；條件不齊時 submit 回一句中文、不呼叫 Agent（見 PROGRESS）。
 """
 from __future__ import annotations
 
+import re
 from typing import Any, Iterator
 
 from ..guided import labels
@@ -18,13 +27,35 @@ from ..guided.texts import script as _script
 mock_guided = _script()  # 固定文字劇本（不呼叫模型；經 app/guided/texts.py 取用）
 
 VIEW_OPTIONS = ["加碼", "中立", "減碼"]
-ACT_ACCEPT, ACT_SKIP = "接受", "略過"
+ACT_ACCEPT, ACT_SKIP = "已處理", "略過"
+ACCEPT_WORDS = (ACT_ACCEPT, "接受")   # 舊值「接受」照樣當已處理
+SEV_WORD = {"high": "高", "medium": "中", "low": "低"}
+GOTO = "前往該段"
+
+
+def _section_of(ev) -> str:
+    """在規則結果的 evidence（任意巢狀）裡找第一個 section_id（同前端 adapt.ts）。"""
+    if isinstance(ev, dict):
+        if isinstance(ev.get("section_id"), str):
+            return ev["section_id"].split(".")[0]
+        for k, v in ev.items():
+            if isinstance(k, str) and re.fullmatch(r"s\d+", k):
+                return k
+            found = _section_of(v)
+            if found:
+                return found
+    elif isinstance(ev, list):
+        for v in ev:
+            found = _section_of(v)
+            if found:
+                return found
+    return ""
 
 # 進度軸中文名稱（howto：labels.py 投研段落可補；子代理只改自己的檔，先在這裡補，主代理可搬進 labels.py）
 for _k, _v in {"detect_moves": ("顯著變動", "讀市場資料、找超過 2σ 的變動"),
                "draft_report": ("AI 起草", "依資料與觀點撰寫各段"),
                "apply_house_view": ("寫入觀點", "寫入研究員選的觀點並做規則檢查"),
-               "request_research_review": ("AI 審稿", "模擬審稿員提出意見"),
+               "request_research_review": ("AI 審稿", "審稿員提出意見"),
                "answer_review": ("審稿回覆", "記錄研究員的處理"),
                "make_client_version": ("客戶版與法遵", "產生客戶版、送法遵檢核")}.items():
     labels.TOOLS.setdefault(_k, _v)
@@ -110,7 +141,7 @@ class ResearchFlow(BaseFlow):
         r = self.report(ctx)
         if step == "highlights":
             return [{"type": "choice", "id": "highlights", "data": {
-                "key": "highlights", "label": "本月顯著變動（超過 2σ）與重要事件，可多選",
+                "key": "highlights", "label": "選本月重點（可多選）",
                 "options": [m["label"] for m in ctx["moves"]], "value": ctx["highlights"], "multi": True}}]
         if step == "views":
             comps: list[dict[str, Any]] = []
@@ -123,50 +154,53 @@ class ResearchFlow(BaseFlow):
                 for code, name, _ in self._assets(ctx)]}})
             return comps
         if step == "draft":
-            chk = r.last_check or {}
-            fails = [x for x in chk.get("results", []) if x.get("status") == "fail"]
-            items = [{"label": f"{x.get('rule_id', '')} {x.get('title') or x.get('label') or ''}".strip(),
-                      "light": "red" if x.get("severity") == "BLOCK" else "yellow", "text": x.get("message", "")}
-                     for x in fails]
-            if not items:
-                items = [{"label": "規則檢查", "light": "green", "text": "沒有 BLOCK"}]
             done = sum(1 for s in r.sections if (s.fact_text or s.view_text))
-            return [{"type": "calc_card", "id": "draft", "data": {"items": [
-                        ["已完成段落", f"{done}／{len(r.sections)} 段"], ["規則檢查", f"第 {r.check_rounds} 輪"]]}},
-                    {"type": "lights", "id": "checks", "data": {"items": items}}]
+            comps = [{"type": "calc_card", "id": "draft", "data": {"items": [
+                ["已完成段落", f"{done}／{len(r.sections)} 段"]]}}]
+            blocks = self._blocks(r)
+            if blocks:
+                comps[0]["data"]["items"].append(["還有", f"{len(blocks)} 個問題"])
+            for i, (msg, sec) in enumerate(blocks):
+                comps.append({"type": "choice", "id": f"goto-{i}", "data": {
+                    "key": "goto", "label": msg, "options": [GOTO] if sec else [],
+                    "value": GOTO if (sec and ctx.get("focus") == sec) else "", "section_id": sec}})
+            return comps
         if step == "review":
             qs = self._open_questions(ctx)
             if not qs:
-                return [{"type": "lights", "id": "review", "data": {"items": [
-                    {"label": "審稿意見", "light": "green", "text": "沒有審稿意見"}]}}]
+                return [{"type": "calc_card", "id": "review", "data": {"items": [["審稿意見", "0 則"]]}}]
             cur = next((q for q in qs if q.q_id not in ctx["review"]), qs[-1])
-            sev = {"high": "red", "medium": "yellow", "low": "green"}.get(cur.severity, "yellow")
-            sec = r.section(cur.section_id)
+            dec = ctx["review"].get(cur.q_id)
             return [{"type": "finding", "id": "review", "data": {
-                "key": cur.q_id, "index": qs.index(cur) + 1, "total": len(qs), "light": sev,
-                "title": cur.question, "quote": (sec.title if sec else ""),
-                "suggestion": "接受：依意見補充理由；略過：維持原內容", "actions": [ACT_ACCEPT, ACT_SKIP],
-                "decision": ctx["review"].get(cur.q_id), "section_id": cur.section_id}}]
+                "key": cur.q_id, "index": qs.index(cur) + 1, "total": len(qs),
+                "title": f"{SEV_WORD.get(cur.severity, '中')}　{cur.question}", "actions": [ACT_ACCEPT, ACT_SKIP],
+                "decision": ACT_ACCEPT if dec in ACCEPT_WORDS else dec, "section_id": cur.section_id}}]
         if step == "client":
-            c = r.compliance
-            light = "green" if (c.status == "signed" and c.conclusion != "reject") else (
-                "red" if c.conclusion == "reject" else "yellow")
-            text = {"signed": f"法遵已核決（{c.conclusion}）", "submitted": f"已送法遵 {c.case_id}，待核決",
-                    "not_submitted": "尚未送法遵"}.get(c.status, c.status)
-            cc = (r.last_check or {})
-            return [{"type": "lights", "id": "compliance", "data": {"items": [
-                        {"label": "客戶版法遵", "light": light, "text": text}]}},
-                    {"type": "calc_card", "id": "client", "data": {"items": [
-                        ["客戶版段落", f"{len(r.client_sections)} 段"],
-                        ["客戶版規則檢查", f"BLOCK {cc.get('block_count', 0)} 項"]]}}]
+            return [{"type": "calc_card", "id": "client", "data": {"items": [
+                ["客戶版法遵", self._compliance_word(r)]]}}]
         if step == "publish":
-            rw = _rw()
-            probs = rw.publish_problems(r)
-            items = [["報告", f"{r.report_id} {r.title}"], ["資料基準日", r.as_of],
+            items = [["報告", r.title], ["資料基準日", r.as_of],
                      ["狀態", _types().STATUS_LABEL.get(r.status, r.status)]]
-            items += [["待處理", p] for p in probs]
             return [{"type": "calc_card", "id": "publish", "data": {"items": items}}]
         return []
+
+    # ── 第五份 F-374／F-376 小工具 ──
+    def _blocks(self, r) -> list[tuple[str, str]]:
+        """最新規則檢查的 BLOCK：(一行中文, 段落 ID)。WARN、INFO（含 R-RS06）不列。"""
+        chk = r.last_check or {}
+        out = []
+        for x in chk.get("results", []):
+            if x.get("status") == "fail" and x.get("severity") == "BLOCK":
+                out.append((str(x.get("message") or x.get("title") or "數字或出處對不上資料"),
+                            _section_of(x.get("evidence"))))
+        return out
+
+    @staticmethod
+    def _compliance_word(r) -> str:
+        c = r.compliance
+        if c.status == "signed":
+            return "已核決"
+        return "審查中" if c.status == "submitted" else "未送出"
 
     def summary(self, step: str, ctx: dict) -> str:
         r = self.report(ctx)
@@ -187,24 +221,44 @@ class ResearchFlow(BaseFlow):
         return ""
 
     def can_next(self, step: str, ctx: dict) -> bool:
+        """F-350：只留「沒有就寫不出下一步」的必填（本月重點、每類觀點、起草跑完有檢查結果）；BLOCK 與審稿意見不擋。"""
         if step == "highlights":
             return bool(ctx["highlights"])
         if step == "views":
             return all(ctx["views"].get(code) for code, _, _ in self._assets(ctx))
         if step == "draft":
-            lc = self.report(ctx).last_check
-            return bool(lc) and not lc.get("block_count")
-        if step == "review":
-            return all(q.q_id in ctx["review"] for q in self._open_questions(ctx))
+            return bool(self.report(ctx).last_check)
         return True
 
-    def stop(self, step: str, ctx: dict):
-        if step != "publish" or ctx["requested"]:
-            return None
-        probs = _rw().publish_problems(self.report(ctx))
-        if not probs:
-            return None
-        return (probs[0], [{"label": "重新查詢法遵結果", "event": "select", "value": {"component_id": "sync"}}])
+    # ── F-350 ──
+    def blockers(self, ctx: dict) -> list[dict]:
+        """送主管發布時只擋 BLOCK（數字或出處對不上資料）。"""
+        if ctx["requested"]:
+            return []
+        return [{"text": msg, "step": "draft"} for msg, _ in self._blocks(self.report(ctx))]
+
+    def todo(self, ctx: dict) -> list[dict]:
+        """提醒（不擋）：審稿意見沒處理、客戶版法遵未核決。"""
+        if ctx["requested"]:
+            return []
+        r = self.report(ctx)
+        out = [{"text": f"審稿意見：{q.question}", "step": "review"}
+               for q in self._open_questions(ctx) if q.q_id not in ctx["review"] and q.status != "resolved"]
+        _rw().sync_compliance(r)
+        if r.compliance.status != "signed":
+            out.append({"text": f"客戶版法遵{self._compliance_word(r)}", "step": "client"})
+        elif r.compliance.conclusion == "reject":
+            out.append({"text": "客戶版法遵不同意，請修改後重新送審", "step": "client"})
+        return out
+
+    def bulk(self, step: str, ctx: dict) -> bool:
+        return step == "review" and any(q.q_id not in ctx["review"] for q in self._open_questions(ctx))
+
+    def accept_all(self, step: str, ctx: dict) -> None:
+        if step != "review":
+            return
+        for q in self._open_questions(ctx):
+            ctx["review"].setdefault(q.q_id, ACT_ACCEPT)
 
     def inputs(self, step: str, ctx: dict) -> Any:
         if step == "highlights":
@@ -243,8 +297,13 @@ class ResearchFlow(BaseFlow):
             yield Task("answer_review", lambda: self._answer_review(ctx))
 
             def client() -> str:
+                from ..bank.store import BankError
                 from ..tools.make_client_version import make_client, summarize
-                return summarize(make_client(self.report(ctx), ctx["user"]))
+                try:
+                    return summarize(make_client(self.report(ctx), ctx["user"]))
+                except BankError:
+                    # F-350：起草還有 BLOCK 也能往下；客戶版等 BLOCK 處理完再產生（最後一步會擋送出）
+                    return "理專版還有問題，客戶版尚未產生"
             yield Task("make_client_version", client)
 
     def _apply_views(self, ctx: dict) -> str:
@@ -277,7 +336,7 @@ class ResearchFlow(BaseFlow):
             act = ctx["review"].get(q.q_id)
             if not act or q.status == "resolved":
                 continue
-            q.reply = "接受意見，已補充理由與資料依據。" if act == ACT_ACCEPT else "研究員評估後維持原內容。"
+            q.reply = "接受意見，已補充理由與資料依據。" if act in ACCEPT_WORDS else "研究員評估後維持原內容。"
             q.status = "resolved"
             audit.append(name, "answer_review", r.report_id, {"q_id": q.q_id, "severity": q.severity}, actor_id=uid)
             n += 1
@@ -312,16 +371,36 @@ class ResearchFlow(BaseFlow):
         elif event == "field" and cid == "reasons":
             ctx["reasons"][str(value.get("field", ""))] = str(value.get("value", ""))
         elif event in ("accept", "reject") and cid == "review" and value.get("key"):
+            if value["key"] == "__all__":          # finding 的 bulk_label 寫法（同 accept_all）
+                self.accept_all("review", ctx)
+                return
             ctx["review"][str(value["key"])] = str(value.get("value") or (ACT_ACCEPT if event == "accept" else ACT_SKIP))
+        elif event == "select" and cid.startswith("goto-"):
+            # 起草步驟「前往該段」：中間文件捲到那一段（不呼叫模型）
+            comps = self.components("draft", ctx)
+            sec = next((c["data"].get("section_id", "") for c in comps if c["id"] == cid), "")
+            ctx["focus"] = "" if ctx.get("focus") == sec else sec
 
     def submit(self, ctx: dict) -> str:
         from ..api_research import PUBLISH_MESSAGE
+        from ..guided.engine import GuidedError
         r = self.report(ctx)
+        probs = _rw().publish_problems(r)
+        if probs and not _rw().publish_pending(r):
+            # publish_report 工具的發布條件（不在本模組、沒改）：條件不齊時不呼叫 Agent，回一句中文
+            raise GuidedError(_plain(probs[0]))
         _run_agent(r, ctx["user"], PUBLISH_MESSAGE.format(report_id=r.report_id))
         if _rw().publish_pending(r):
             ctx["requested"] = True
             return f"{r.report_id} 已送研究主管發布，待主管確認。"
         return "發布條件尚未齊備，請依待處理項目補齊後再送。"
+
+
+def _plain(text: str) -> str:
+    """發布條件的中文句拿掉規則代碼、工具名與 high 字樣（F-348）。"""
+    text = re.sub(r"（[a-z_]+）", "", text)
+    text = re.sub(r"[：:]\s*R-RS\d+(?:、R-RS\d+)*", "", text)
+    return text.replace(" high ", "高嚴重度").replace("AI 審稿員", "審稿意見")
 
 
 FLOW = ResearchFlow()

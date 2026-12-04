@@ -165,3 +165,6 @@
 @media (max-width: 1100px) {
   .sq-grid { grid-template-columns: 240px minmax(0, 1fr) 320px; }
 }
+
+/* 第五份 F-329：中間空白狀態只放淡色線條圖示 */
+.sq-empty-icon { display: flex; align-items: center; justify-content: center; min-height: 360px; color: #d5d9e0; }

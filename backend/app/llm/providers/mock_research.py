@@ -4,7 +4,7 @@
 RS-2026-11 劇本（「起草」）：get_market_snapshot → detect_moves → get_news → get_macro → make_chart × 3
   → propose_house_view（投資等級債 中立→加碼 3 個證據；新興股 中立→減碼只給 1 個證據）
   → write_report_section s1～s7（s2 第一版觀點寫「美股科技指數年底可望上看新高」）
-  → check_research（R-RS04、R-RS06 BLOCK）→ 新興股補證據、s2 改寫 → 再檢查通過 → 停在預覽。
+  → check_research（R-RS04 BLOCK；R-RS06 只提醒，F-375）→ 新興股補證據、s2 改寫 → 再檢查通過 → 停在預覽。
 「審稿」：request_research_review；「客戶版」：make_client_version；「發布」：publish_report（確認卡）。
 其他問題（有 search_bank_docs 時）：照流程 B 的知識問答。段落文字是模板，數字與出處一律取自工具結果。
 """
@@ -90,7 +90,7 @@ class ResearchScript:
         if any(t.name == "search_bank_docs" for t in self.tools):
             from .mock_wealth import WealthScript
             return WealthScript(self.system, self.messages, self.tools).knowledge()
-        return self.reply("（離線示範模式）我可以幫研究員起草市場月報：市場快照、顯著變動、新聞與總經、圖表、觀點表、撰寫、規則檢查，"
+        return self.reply("我可以幫研究員起草市場月報：市場快照、顯著變動、新聞與總經、圖表、觀點表、撰寫、規則檢查，"
                           "再請 AI 審稿員挑毛病、產生客戶版送法遵、送主管發布。試試看：「請起草 RS-2026-11 市場月報」。")
 
     def single(self, tool: str, compose) -> LLMResponse:
@@ -135,7 +135,10 @@ class ResearchScript:
         idx = max(i for i, c in enumerate(self.calls) if c["name"] == "check_research")
         after = [c for c in self.calls[idx + 1:]]
         blocks = last.get("blocks", [])
-        if "R-RS06" in blocks and not any(c["name"] == "propose_house_view" for c in after):
+        # F-375：R-RS06 降成 INFO 不再擋，但 Agent 照樣補足證據（看 results 裡 R-RS06 有沒有 fail）
+        rs06 = "R-RS06" in blocks or any(x.get("rule_id") == "R-RS06" and x.get("status") == "fail"
+                                         for x in last.get("results", []))
+        if rs06 and not any(c["name"] == "propose_house_view" for c in after):
             return self.call("propose_house_view", {"views": self.views(em_evidence=3)},
                              thought="R-RS06：新興股改為減碼只有 1 個證據，補到 3 個（新聞 ID）。")
         if "R-RS04" in blocks and not any(c["name"] == "write_report_section" and c["input"].get("section_id") == "s2" for c in after):
@@ -187,7 +190,7 @@ class ResearchScript:
             return "", ("我們認為降息循環啟動，投資等級債由中立調為加碼；新興國家財政與貨幣壓力升高，新興股由中立調為減碼。"
                         "其他資產維持上月觀點。")
         if sid == "s6":
-            return ("風險情境以示範標準組合回放歷史與假設情境，各情境結果見本段表格 [ST-H2022][ST-S-EQ30]。",
+            return ("風險情境以標準平衡組合回放歷史與假設情境，各情境結果見本段表格 [ST-H2022][ST-S-EQ30]。",
                     "我們認為利率急升與股市大幅修正仍是主要風險，配置宜分散。")
         if sid == "s7":
             return "", ("1. 說明本月債券走強與降息預期的關係，並提醒通膨仍有變數。\n2. 新興股波動可能加大，依客戶風險屬性調整。\n"

@@ -1,6 +1,8 @@
 // 中欄：通話標題、情緒曲線（只標客戶，負面標紅）、逐字稿（違規片段紅底、AI 發現橘底；點時間跳到那句並閃一下）。
 // 逐字稿畫法參考 components/MeetingPanel.tsx（不改它，這裡另寫一份）。
+// 第五份 F-348／F-349：段落標籤用中文規則名（不顯示 R-QA 代碼）；名稱與文字經 displayText；情緒來源不標「示範」。
 import { useEffect, useRef } from "react";
+import { displayName, displayText } from "../lib/displayText";
 import type { QaCallDetail, QaSegment, QaSentiment } from "./types";
 import { maskPii, mmss } from "./util";
 
@@ -38,24 +40,24 @@ export function CallTranscript({ call, focus, onJump }: { call: QaCallDetail; fo
     if (!m.tags.includes(tag)) m.tags.push(tag);
     marks.set(seg.seg_id, m);
   };
-  call.rules.filter((r) => !r.passed).forEach((r) => mark(r.time, "violation", r.rule_id));
-  call.findings.forEach((f) => mark(f.time, "finding", f.rule_id ?? f.category));
+  call.rules.filter((r) => !r.passed).forEach((r) => mark(r.time, "violation", r.label || "扣分"));
+  call.findings.forEach((f) => mark(f.time, "finding", f.category_label || "AI 發現"));
   const negative = new Set((call.sentiment?.points ?? []).filter((p) => p.label === "NEGATIVE").map((p) => p.seg_id));
 
   return (
     <section className="sq-col sq-mid">
       <div className="sq-col-head">
         <h3>
-          {call.call_id} {call.topic}
+          {call.call_id} {displayText(call.topic)}
           <small>
-            {call.agent_id} {call.agent_name}・{mmss(call.duration)}・{call.started_at}
+            {displayName(call.agent_name)}・{mmss(call.duration)}・{call.started_at}
           </small>
         </h3>
       </div>
       {call.sentiment ? (
         <SentimentCurve sentiment={call.sentiment} duration={call.duration} onJump={onJump} />
       ) : (
-        <p className="sq-hint">按「批次品檢」後會出現情緒曲線與違規標色。</p>
+        null
       )}
       <div className="sq-transcript" ref={box}>
         {call.segments.map((s) => {
@@ -67,7 +69,7 @@ export function CallTranscript({ call, focus, onJump }: { call: QaCallDetail; fo
                 {mmss(s.start)}
               </button>
               <b className="sq-who">{s.role}</b>
-              <span className="sq-text">{maskPii(s.text)}</span>
+              <span className="sq-text">{displayText(maskPii(s.text))}</span>
               {m && (
                 <span className="sq-seg-tags">
                   {m.tags.map((t) => (
@@ -98,7 +100,7 @@ function SentimentCurve({ sentiment, duration, onJump }: { sentiment: QaSentimen
   return (
     <div className="sq-curve">
       <div className="sq-curve-label">
-        客戶情緒 <span className="svc-tag">{sentiment.service}{sentiment.mode === "mock" ? "・示範" : ""}</span>
+        客戶情緒
         {negCount > 0 && <span className="sq-curve-neg">負面 {negCount} 段</span>}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`客戶負面情緒曲線，負面 ${negCount} 段`}>
