@@ -230,9 +230,16 @@
 .business-root .sheet-office { margin-top: 18px; padding-top: 10px; border-top: 1px dashed #888; } .business-root .sheet-office h2 { font-size: 13px; color: #555; } .business-root .sheet-office .sign { margin-top: 4px; } .business-root .sheet-office td { height: 48px; }
 
 /* 應備文件：上傳的文件不符（例：401 期別不是最近兩期）— 黃底＋左側粗框、舊檔名劃掉、說明一行、重新上傳按鈕提示 */
-.business-root .doc.bad { background: #fff6dc; border-left: 5px solid #d39a00; border-radius: 8px; padding: 12px 12px 12px 10px; margin: 6px 0; border-bottom: 0; }
-.business-root .doc.bad .st.expired { background: #d39a00; color: #fff; }
-.business-root .doc.bad .old { text-decoration: line-through; color: #8a6d2b; }
-.business-root .doc.bad .why { margin-top: 4px; font-weight: 700; color: #7a4f00; }
+.business-root .doc.bad { background: var(--tint); border-left: 5px solid var(--brand); border-radius: 8px; padding: 12px 12px 12px 10px; margin: 6px 0; border-bottom: 0; }
+.business-root .doc.bad .old { text-decoration: line-through; color: #9a6b6d; }
+.business-root .doc.bad .why { margin-top: 4px; font-weight: 700; color: var(--brand-d); }
 .business-root .doc.bad .btn.primary { animation: pt-nudge 1.6s ease-in-out infinite; }
 @keyframes pt-nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(200, 22, 29, .35); } 50% { box-shadow: 0 0 0 6px rgba(200, 22, 29, 0); } }
+
+/* 文件狀態圖示（取代「已備妥／待補／需更新」文字標籤） */
+.business-root .st-wrap { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.business-root .st { width: 24px; height: 24px; padding: 0; border-radius: 50%; display: inline-grid; place-items: center; flex: none; box-sizing: border-box; }
+.business-root .st.received { background: #1e8e4e; color: #fff; }
+.business-root .st.missing { background: #fff; border: 2px solid #b7b7be; }
+.business-root .st.expired { background: var(--brand); color: #fff; }
+.business-root .st-text { font-size: 13px; }
