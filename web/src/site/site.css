@@ -97,19 +97,7 @@
 }
 .site-door:hover .site-door-cta { background: var(--brand-dark); }
 
-/* ---- 個人端骨架 ---- */
-.site-soon-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 36px; }
-.site-soon {
-  position: relative; display: flex; flex-direction: column; gap: 10px;
-  padding: 26px 22px; border: 1px dashed #cfcfd3; border-radius: 14px; background: #f0f0f2; color: #8a8a8f;
-}
-.site-soon-icon { color: #a5a5aa; }
-.site-soon-title { font-size: 19px; font-weight: 700; color: #6f6f74; }
-.site-soon-desc { font-size: 14px; line-height: 1.6; }
-.site-soon-badge {
-  position: absolute; top: 16px; right: 16px; font-size: 12px; padding: 2px 10px;
-  border-radius: 999px; background: #e2e2e5; color: #6f6f74;
-}
+/* ---- 個人端骨架（卡片改用下方 .site-svc） ---- */
 .site-building { margin-top: 28px; color: var(--muted); text-align: center; }
 
 @media (max-width: 720px) {
@@ -117,28 +105,35 @@
   .site-doors { grid-template-columns: 1fr; gap: 16px; margin-top: 30px; }
   .site-hero h1 .site-hero-zh { font-size: .62em; }
   .site-door { padding: 30px 20px 26px; }
-  .site-soon-grid { grid-template-columns: 1fr; }
   .site-page.site-hero h1 { font-size: 34px; }
 }
 
 /* ---- 企業端首頁 #/business：四項服務卡片（版型同個人端，可點） ---- */
-.site-svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.site-svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 40px; }
 .site-svc {
-  position: relative; display: flex; flex-direction: column; gap: 10px;
-  padding: 26px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+  position: relative; display: flex; flex-direction: column; gap: 14px; min-height: 240px;
+  padding: 40px 38px 34px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel);
   box-shadow: var(--card-shadow); color: var(--ink); text-decoration: none;
   transition: border-color .15s, box-shadow .15s, transform .15s;
 }
 .site-svc:hover { border-color: var(--brand); box-shadow: 0 8px 26px rgba(200, 22, 29, .12); transform: translateY(-2px); }
 .site-svc:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 .site-svc-icon { color: var(--brand); }
-.site-svc-title { font-size: 19px; font-weight: 700; }
-.site-svc-desc { flex: 1; font-size: 14px; line-height: 1.6; color: var(--muted); }
-.site-svc-go { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--brand); }
+.site-svc-title { font-size: 27px; font-weight: 700; }
+.site-svc-desc { flex: 1; font-size: 16px; line-height: 1.65; color: var(--muted); }
+.site-svc-go { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; color: var(--brand); }
 .site-svc-badge {
-  position: absolute; top: 16px; right: 16px; font-size: 12px; padding: 2px 10px;
+  position: absolute; top: 20px; right: 20px; font-size: 13px; padding: 3px 12px;
   border-radius: 999px; background: var(--brand-soft); color: var(--brand);
 }
+/* 個人端「即將推出」：同一套卡片，不可點、灰階 */
+.site-svc-soon { border-style: dashed; background: #f6f6f7; box-shadow: none; cursor: default; }
+.site-svc-soon:hover { border-color: var(--line); box-shadow: none; transform: none; }
+.site-svc-soon .site-svc-icon { color: #a5a5aa; }
+.site-svc-soon .site-svc-title { color: #6f6f74; }
+.site-svc-soon .site-svc-badge { background: #e2e2e5; color: #6f6f74; }
 @media (max-width: 720px) {
-  .site-svc-grid { grid-template-columns: 1fr; }
+  .site-svc-grid { grid-template-columns: 1fr; gap: 18px; }
+  .site-svc { min-height: 0; padding: 30px 24px 26px; }
+  .site-svc-title { font-size: 23px; }
 }

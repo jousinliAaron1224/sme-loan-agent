@@ -5,10 +5,10 @@ import { BIZ_SERVICES } from "../business/services";
 import { IconArrow, IconBank, IconLoan, IconPayroll, IconShip } from "../site/Icons";
 
 const ICON: Record<string, ReactNode> = {
-  "sme-loan": <IconLoan size={32} />,
-  "biz-account": <IconBank size={32} />,
-  payroll: <IconPayroll size={32} />,
-  "trade-lc": <IconShip size={32} />,
+  "sme-loan": <IconLoan size={48} />,
+  "biz-account": <IconBank size={48} />,
+  payroll: <IconPayroll size={48} />,
+  "trade-lc": <IconShip size={48} />,
 };
 
 export function BusinessPage() {
