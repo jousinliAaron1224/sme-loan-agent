@@ -10,7 +10,8 @@
 .shell-loading { display: grid; place-items: center; height: 100vh; color: var(--muted); }
 
 .shell-nav {
-  flex: none; height: 64px; display: flex; align-items: center; gap: 32px; padding: 0 24px;
+  flex: none; height: 72px; display: flex; align-items: center; gap: 32px;  /* F-257：64→72px（工程預設） */
+  padding: 0 24px;
   background: var(--panel); border-bottom: 1px solid var(--line); position: relative; z-index: 5;
 }
 .shell-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; flex: none; }
@@ -20,7 +21,8 @@
 .shell-brand-text small { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
 .shell-links { display: flex; align-items: stretch; gap: 4px; height: 100%; flex: 1; min-width: 0; overflow-x: auto; }
 .shell-links a {
-  display: inline-flex; align-items: center; padding: 0 14px; font-size: 16px; color: #444; text-decoration: none;
+  display: inline-flex; align-items: center; padding: 0 18px; font-size: 17px;  /* F-257 */
+  color: #444; text-decoration: none;
   border-bottom: 3px solid transparent; border-top: 3px solid transparent; white-space: nowrap;
 }
 .shell-links a:hover { color: var(--brand); }

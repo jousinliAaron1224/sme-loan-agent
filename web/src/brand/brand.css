@@ -20,7 +20,7 @@
   --err-soft: var(--block-soft);
   --card-shadow: 0 2px 12px rgba(0, 0, 0, .06);
   /* 官網外框：頂部導覽高度（企業端用它扣掉工作區高度） */
-  --site-nav-h: 60px;
+  --site-nav-h: 72px;  /* F-257：兩個網站導覽列都 72px（工程預設） */
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
   color: var(--ink);
   background: var(--bg);

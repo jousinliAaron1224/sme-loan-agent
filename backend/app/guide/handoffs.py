@@ -1,7 +1,7 @@
 """F-268 留言單（＋F-274 後端）：data/runtime/guide_handoffs.jsonl，只增不改（沿用 audit.py 的寫法）。
 
 每行一個事件：{"event": "created", ...留言單欄位} 或 {"event": "status", "handoff_id", "status", "at", "actor_id"}。
-刻意沒有修改或刪除行的函式；狀態變更另寫一行。稱呼與需求摘要存之前先遮罩（鐵律 33）。
+刻意沒有修改或刪除行的函式；狀態變更另寫一行。稱呼與需求摘要存之前先遮罩（鐵律 37）。
 """
 from __future__ import annotations
 

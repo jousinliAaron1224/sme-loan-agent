@@ -2,9 +2,9 @@
 
 程式在 Agent 前後做、Agent 繞不過去：
   前：遮罩（F-269）→ 緊急規則（F-267，命中就先送 emergency_card，不經模型）
-  中：工具結果由程式驗證——推薦的 id 必須在目錄裡、最多 2 個（鐵律 32）；釐清題數上限（F-263）
+  中：工具結果由程式驗證——推薦的 id 必須在目錄裡、最多 2 個（鐵律 36）；釐清題數上限（F-263）
   後：每段要給客戶看的文字都過禁用語檢查（F-270）
-用量上限（F-271）在 API 層先檢查。log 只記 conversation_id、輪數、工具、規則、推薦 id、耗時，不記原文（鐵律 33）。
+用量上限（F-271）在 API 層先檢查。log 只記 conversation_id、輪數、工具、規則、推薦 id、耗時，不記原文（鐵律 37）。
 """
 from __future__ import annotations
 
@@ -112,6 +112,9 @@ def _ask(conv: Conversation, args: dict, out: list[Event], max_q: int) -> tuple[
     options = [_clip(str(o), 20) for o in (args.get("options") or []) if str(o).strip()][:4]
     if len(options) < 2:
         return {"error": "快速選項要 2～4 個"}, False
+    if question in conv.asked:  # 第三份 4.6：同一題在同一段對話裡最多出現一次
+        return {"error": "這題已經問過了，不要重複問；請照客戶的回答往下（推薦功能、回答問題或建議留言）。"}, False
+    conv.asked.append(question)
     conv.questions += 1
     out.extend(_deltas(question))
     out.append({"type": "choices", "question": question, "options": options})

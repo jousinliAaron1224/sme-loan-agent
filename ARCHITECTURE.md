@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`606a76f`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`5656a89`
 
 ## 1. 鳥瞰
 
@@ -142,7 +142,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/auth/__init__.py` | package 標記 | |
 | `backend/app/auth/roles.py` | 角色表（正本） | `ROLES`（名稱、部門；含法遵專員、法遵主管）、`ROLE_MODULES`（可用模組；`compliance`）、`MODULE_WORKFLOW`、`MODULE_WORKFLOWS_EXTRA`（`compliance` → `compliance_review`、`reg_change`）、`COMPLIANCE_ROLES`、`COMPLIANCE_SIGN_ROLES`、`MARKETING_ROLES`、`MARKETING_APPROVE_ROLES`、`RESEARCH_ROLES`、`RESEARCH_PUBLISH_ROLES`、`SERVICE_QA_ROLES`（流程 D～F 的行銷企劃、行銷主管、投資研究員、研究主管、客服主管）、`ROLE_VIEW`（進模組的視角）、`ROLE_POSTERS`（首頁海報順序）、`PERMS`、`WEALTH_REVIEW_ROLES`、`CREDIT_DECISION_ROLES`；`role_name()`、`modules_for()`、`workflows_for()` |
 | `backend/app/auth/passwords.py` | 密碼（照法巴 acct.js） | `hashlib.scrypt` 加 16 bytes 鹽，存 `scrypt$<鹽>$<雜湊>`；`DEFAULT_PASSWORD`（預設密碼常數，只在這裡、測試與文件）；密碼規則（至少 8 字、英文＋數字、不能同目前密碼） |
-| `backend/app/auth/tokens.py` | token | HMAC-SHA256，`v1.<payload>.<簽章>`；payload 只有 user_id 與到期；一般 12 小時、記住我 7 天；`AUTH_SECRET` 沒填 → 隨機產生存 `AUTH_SECRET_FILE`（預設 `data/runtime/auth_secret`） |
+| `backend/app/auth/tokens.py` | token | HMAC-SHA256，`v1.<payload>.<簽章>`；payload 只有 user_id 與到期；一般 7 天、記住我 30 天（F-258）；`AUTH_SECRET` 沒填 → 隨機產生存 `AUTH_SECRET_FILE`（預設 `data/runtime/auth_secret`；容器重建不保留，伺服器一定要在 `.env` 填，`scripts/deploy.sh` 沒填時自動補） |
 | `backend/app/auth/clock.py` | 可替換時鐘 | `set_clock`、`reset_clock`、`now_iso`（台灣時間）；鎖定與過期測試用 |
 | `backend/app/auth/lockout.py` | 登入鎖定 | 同一 Email 錯 5 次鎖 30 秒，記憶體（重啟就解鎖） |
 | `backend/app/auth/store.py` | 帳號檔 | `ACCOUNTS_FILE`（預設 `data/runtime/accounts.json`，不進 git）；沒檔案時依 `data/auth/demo_accounts.json` 建 5 個示範帳號（預設密碼）；載入既有帳號檔時把姓名結尾的「（虛構）」／「(虛構)」去掉並寫回（F-254 一次性轉換，log「已轉換 N 個帳號姓名」）；寫檔「暫存檔＋`os.replace`」；登入紀錄最近 10 筆；`list_accounts()`、`get()`、`all_users()`、`pub()`（去掉 pw） |
@@ -301,7 +301,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guide/masking.py` | 個資遮罩（先遮罩再給模型，鐵律 34） | |
 | `backend/app/guide/redline.py` | 紅線：讀 `data/wealth/policy.json` 禁用語＋核貸類說法 | |
 | `backend/app/guide/limits.py` | 輪數與 IP 用量上限（時鐘可替換） | |
-| `backend/app/guide/state.py` | 對話狀態（記憶體） | |
+| `backend/app/guide/state.py` | 對話狀態（記憶體） | `asked`：問過的題目文字，`agent._ask` 同一題第二次回錯誤給模型（第三份 4.6） |
 | `backend/app/guide/handoffs.py` | 留言單（只增不改；`pending_count()`） | |
 | `backend/app/guide/prompt.py` | 系統提示詞（只導覽、不辦事，鐵律 33） | |
 | `backend/app/guide/tools.py` | 小幫手工具（只推薦目錄內功能） | |
@@ -392,7 +392,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/llm/providers/mock_partner.py` | 客戶端離線劇本（組員的 mock） | `PartnerMockProvider`、`complete()`、`is_partner(tools)`（工具清單有 `save_fields`／`focus_field`）；`mock_provider.py` 最前面分派 |
 | `backend/app/llm/providers/mock_guided.py` | 引導式工作頁 mock 文字：每模組 `ASK`（提問＋選項）、`RECAP`（總結句）、`<module>_answer` | 每模組一段，子代理只改自己的 |
 | `backend/app/llm/providers/mock_kb_assistant.py` | 知識庫助理離線劇本（F-249） | K1～K3＋其他問題打開第一名；`is_kb_assistant(tools)`（工具清單有 `open_bank_doc`）；`mock_provider.py` 最前面分派 |
-| `backend/app/llm/providers/mock_guide.py` | AI 小幫手離線劇本（F-272） | 劇本 1～6；`is_guide(system, tools)` |
+| `backend/app/llm/providers/mock_guide.py` | AI 小幫手離線劇本（F-272） | 劇本 1～6；`is_guide(system, tools)`；客戶直接點分流選項（官網開場畫面的靜態問題）也當作回答分流題 |
 
 ### backend/app/cloud/
 
@@ -646,7 +646,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_guided_compliance.py` | T-HN-157、158、160、161（法遵） | |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
-| `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
+| `backend/tests/test_guide.py` | T-HN-191～201 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端；T-HN-201 不重複提問（編號照 UI／UX 第三份第 1 點總表：原 161～170 → 191～200） |
+| `backend/tests/test_uiux_third.py` | T-HN-185～189、202 | UI／UX 第三份：登入頁沒標語、首頁沒問候、導覽列 72px、前端只有 401 才清 token、使用者選單分組沒有流程 R、企業端沒有「示範資料」（原始碼靜態檢查；token 期限在 `test_auth_login.py` T-HN-188） |
 | `backend/tests/test_uiux_second.py` | T-HN-180～184 | UI／UX 第二份：官網首頁導覽／精簡／頁尾、帳號管理精簡（原始碼靜態檢查；畫面由瀏覽器驗收）、行員姓名沒有「（虛構）」＋舊帳號檔一次性轉換 |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
 | `backend/tests/test_auth_login.py` | T-HN-058～061、068 | 從路由表自動列出所有 `/api/*`，沒 token 都 401；5 個示範帳號登入與 `/api/me`；鎖定（可替換時鐘）；token 竄改、過期、別的 secret；登入紀錄 10 筆 |
@@ -1111,7 +1112,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `scripts/check_architecture.py` | T-HN-008 | 檢查本檔「目錄地圖」涵蓋所有 git 追蹤的檔案與資料夾 |
 | `scripts/run_checks.sh` | 本機一次跑完檢查 | check_architecture＋pytest＋`eval_kb.py` 的最後一行（recall@5） |
 | `scripts/eval_kb.py` | 檢索評測（F-15） | 跑 `data/kb_golden.jsonl`，逐題印出命中段落與 recall@5、找不到題答對數 |
-| `scripts/deploy.sh` | 伺服器部署（F-07） | 在伺服器 repo 內執行：讀 `.env` 的 `HOST_PORT` → port 被別人佔用就停 → `git pull --ff-only` → `docker compose -p banking-agent-hackathon up -d --build --remove-orphans` → 健康檢查（最多等 60 秒，啟動中的連線錯誤不顯示） |
+| `scripts/deploy.sh` | 伺服器部署（F-07） | 在伺服器 repo 內執行：讀 `.env` 的 `HOST_PORT` → port 被別人佔用就停 → `git pull --ff-only` → `.env` 沒有 `AUTH_SECRET` 就補一組（不輸出值，F-258）→ `docker compose -p banking-agent-hackathon up -d --build --remove-orphans` → 健康檢查（最多等 60 秒，啟動中的連線錯誤不顯示） |
 | `scripts/deploy_remote.sh` | 從筆電觸發部署 | `ssh` 到 `DEPLOY_HOST`（預設 brianlin142@ballast-server.local），第一次 `git clone` 到 `~/banking-agent-hackathon`，再跑 `deploy.sh` |
 | `scripts/check_server_isolation.sh` | T-HN-007 | 在伺服器跑：3000/3100/3200 有回應、ballast 與 radar 容器在跑、本專案健康檢查 200、只監聽 127.0.0.1 |
 
@@ -1295,7 +1296,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `KB_DIR` | 知識庫文件位置；沒填 = `data/kb` | `config.py` → `kb/search._default_kb()` |
 | `KB_CACHE_DIR` | 向量快取位置；沒填 = `data/kb_cache`（不進 git） | `config.py`（F-16，尚未使用） |
 | `BEDROCK_EMBED_MODEL_ID` | Bedrock embedding 模型 ID（F-16，選填；沒填 = 只用兩路召回） | `config.py` → `bedrock_provider.embed()` |
-| `AUTH_SECRET` | token 簽章密鑰（F-83）；沒填 = 自動產生存 `AUTH_SECRET_FILE` | `auth/tokens.py` |
+| `AUTH_SECRET` | token 簽章密鑰（F-83）；沒填 = 自動產生存 `AUTH_SECRET_FILE`（容器重建會換，伺服器要填；`scripts/deploy.sh` 自動補） | `auth/tokens.py` |
 | `ACCOUNTS_FILE` | 帳號檔；沒填 = `data/runtime/accounts.json`（測試用暫存檔） | `auth/store.py` |
 | `AUTH_AUDIT_LOG` | 帳號稽核；沒填 = `data/runtime/auth_audit.jsonl` | `auth/audit.py` |
 | `AUTH_SECRET_FILE` | 自動產生的 secret 位置；沒填 = `data/runtime/auth_secret` | `auth/tokens.py` |

@@ -19,6 +19,7 @@ class Conversation:
     turns: int = 0
     questions: int = 0                 # 這次需求已經問了幾題（給出推薦、回答或留言後歸零；F-263）
     pending_results: list[dict] = field(default_factory=list)  # ask_choice 的 tool_result，等客戶回答時一起送
+    asked: list[str] = field(default_factory=list)  # 問過的題目文字（同一題同一段對話最多問一次；README 變更第三份 4.6）
     last_active: float = 0.0
     lock: threading.Lock = field(default_factory=threading.Lock)
 

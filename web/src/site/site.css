@@ -16,8 +16,9 @@
 .site-lockup-text small { color: var(--muted); font-size: 10.5px; letter-spacing: .08em; }
 .site-menu { display: flex; align-items: center; gap: 6px; height: 100%; }
 .site-tab {
-  display: flex; align-items: center; height: 100%; padding: 0 16px;
-  color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 600;
+  display: flex; align-items: center; height: 100%; padding: 0 20px;
+  color: var(--ink); text-decoration: none; font-size: 17px;  /* F-257 */
+  font-weight: 600;
   border-bottom: 3px solid transparent; border-top: 3px solid transparent;
 }
 .site-tab:hover { color: var(--brand); }

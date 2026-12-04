@@ -1,6 +1,7 @@
 // F-87 右上使用者按鈕與選單。介面約定：沒有 props，外框 AppShell 直接放。
 // 照法巴版 auth.js 的 renderUser：最上方個人資訊整塊可點到個人帳戶；「修改密碼」開對話框（R.pwDialog）；「登出」。
-// 外觀／語言切換、AI 設定不搬；管理員多「帳號管理」「其他示範 › 流程 R」。
+// 外觀／語言切換、AI 設定不搬；管理員多「帳號管理」。
+// F-259：選單兩項一組〔個人帳戶、修改密碼〕〔帳號管理、前往官方網站〕〔管理員工具〕〔登出〕；「其他示範 › 流程 R」拿掉（#/retail 路由保留）。
 import { useEffect, useRef, useState } from "react";
 import { href, navigate } from "../router";
 import { useAuth } from "./AuthContext";
@@ -81,16 +82,17 @@ export function UserMenu() {
               修改密碼
             </button>
           </div>
-          {isAdmin && (
-            <div className="um-menu">
+          <div className="um-menu">
+            {isAdmin && (
               <a role="menuitem" href={href("admin_users")} onClick={close}>
                 帳號管理
               </a>
-              <a role="menuitem" href={href("retail")} onClick={close}>
-                其他示範 › 流程 R
-              </a>
-            </div>
-          )}
+            )}
+            {/* F-242：原本頁尾的「前往官方網站」移到這裡 */}
+            <a role="menuitem" href="/" onClick={close}>
+              前往官方網站
+            </a>
+          </div>
           {isAdmin && (
             <AdminMenuItems
               onPick={(w) => {
@@ -99,12 +101,6 @@ export function UserMenu() {
               }}
             />
           )}
-          <div className="um-menu">
-            {/* F-242：原本頁尾的「前往官方網站」移到這裡 */}
-            <a role="menuitem" href="/" onClick={close}>
-              前往官方網站
-            </a>
-          </div>
           <div className="um-menu">
             <button
               type="button"

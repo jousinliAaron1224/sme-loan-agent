@@ -8,6 +8,7 @@
 //   4. 頁首右邊只放「回首頁」→ #/（行員入口只在官網頁尾）；品牌連結 → #/business。
 //   5. Evidence.tsx 判斷彈窗時只看 .business-root 裡的 .scrim。
 //   6. 外面由官網外框（web/src/site/）套頂部導覽與頁尾。
+//   7. F-320：pages/Customer.tsx 頁首拿掉「示範資料」標籤。
 // 註：檔內的 F-40／F-41／F-42 是組員 repo 的功能編號，不是本 repo 的。
 import { EvidenceProvider } from "./components/Evidence";
 import Customer from "./pages/Customer";
