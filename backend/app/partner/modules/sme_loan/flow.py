@@ -218,7 +218,8 @@ def _form(c, f):
         v = s["answers"].get(k)
         fld = {"key": k, "label": service.FIELD_LABEL[k], "value": v, "src": s["answer_src"].get(k, "empty")}
         if k == "purpose":
-            fld |= {"kind": "choice", "options": [{"label": lb.split("（")[0], "value": kk} for kk, lb in store.purpose_labels().items()]}
+            fld |= {"kind": "select", "note": s["answers"].get("purpose_note"),
+                    "options": [{"label": lb.split("（")[0], "value": kk} for kk, lb in store.purpose_labels().items()] + [{"label": "其他", "value": "other"}]}
         elif k == "collateral":
             fld |= {"kind": "choice", "options": [{"label": "無", "value": False}, {"label": "有", "value": True}]}
         elif k == "industry":
@@ -332,7 +333,8 @@ def event(name: str, value: dict, confirm: bool) -> dict | None:
         state.resume(int(value.get("index") or 0))
         state.audit(service.OWNER, "開啟已送出的申請" if state.get()["stage"] == "submitted" else "繼續填寫申請")
     elif name == "field":
-        service.save_answers({str(value.get("key")): value.get("value")})
+        key = str(value.get("key"))
+        service.save_answers({key: value.get("value")} | ({"purpose_note": value.get("note")} if key == "purpose" else {}))
     elif name == "select":
         service.select_product(str(value.get("code")))
     elif name == "terms":

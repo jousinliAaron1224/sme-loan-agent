@@ -243,3 +243,6 @@
 .business-root .st.missing { background: #fff; border: 2px solid #b7b7be; }
 .business-root .st.expired { background: var(--brand); color: #fff; }
 .business-root .st-text { font-size: 13px; }
+/* 資金用途選「其他」時的說明欄：放在下拉右欄下方 */
+.business-root .field input.note { grid-column: 2; }
+@media (max-width: 820px) { .business-root .field input.note { grid-column: 1; } }

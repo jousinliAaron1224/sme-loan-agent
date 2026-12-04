@@ -99,7 +99,7 @@ function PanelView({ p, send, focus, live }: { p: Panel; send: Send; focus: Focu
 const hl = (focus: string, k: string) => (focus === k ? " hl" : "");
 
 // ---------- form ----------
-interface Field { key: string; label: string; kind: "choice" | "select" | "number" | "text"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string; numeric?: boolean }
+interface Field { key: string; label: string; kind: "choice" | "select" | "number" | "text"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string; numeric?: boolean; note?: string | null }
 function FormView({ c, send, focus }: P) {
   const d = c.data as { fields: Field[]; locked: boolean };
   return (
@@ -113,15 +113,23 @@ function FieldRow({ f, locked, send, focus }: { f: Field; locked: boolean; send:
   const shown = f.value == null ? "" : f.kind === "number" ? String(f.value / (f.scale ?? 1)) : String(f.value);
   const [t, setT] = useState(shown);
   useEffect(() => { setT(shown); }, [shown]);
+  const [other, setOther] = useState(false);
+  const [note, setNote] = useState(f.note ?? "");
+  useEffect(() => { setNote(f.note ?? ""); if (f.value === "other" || (f.value != null && f.value !== "")) setOther(f.value === "other"); }, [f.note, f.value]);
   return (
     <div className={`field ${f.src}${hl(focus, f.key)}`} data-f={f.key}>
       <label htmlFor={`f-${f.key}`}>{f.label}</label>
       {f.kind === "choice" && <div className="chips" id={`f-${f.key}`}>{f.options!.map((o) => (
         <button key={o.label} type="button" disabled={locked} aria-pressed={o.value === f.value} className={o.value === f.value ? "chip on" : "chip"} onClick={() => set(o.value)}>{o.label}</button>))}</div>}
-      {f.kind === "select" && <select id={`f-${f.key}`} disabled={locked} value={f.value ?? ""} onChange={(e) => set(f.numeric ? Number(e.target.value) : e.target.value)}>
-        {f.value == null || f.value === "" ? <option value="" disabled>請選擇</option>
-          : !f.options!.some((o) => o.value === f.value) && <option value={f.value}>{f.value}</option>}
+      {f.kind === "select" && <select id={`f-${f.key}`} disabled={locked} value={other ? "other" : f.value ?? ""}
+        onChange={(e) => { const v = e.target.value; if (v === "other" && f.key === "purpose") { setOther(true); return; } setOther(false); set(f.numeric ? Number(v) : v); }}>
+        {(f.value == null || f.value === "") && !other ? <option value="" disabled>請選擇</option>
+          : !other && !f.options!.some((o) => o.value === f.value) && <option value={f.value}>{f.value}</option>}
         {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
+      {/* 資金用途選「其他」：另填用途說明（存成 purpose_note） */}
+      {f.key === "purpose" && (other || f.value === "other") && <input type="text" className="note" aria-label="其他資金用途" placeholder="請簡述資金用途" disabled={locked} maxLength={30} value={note}
+        onChange={(e) => setNote(e.target.value)} onBlur={() => { if (note.trim() && note !== (f.note ?? "")) send("field", { key: "purpose", value: "other", note: note.trim() }); }}
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />}
       {f.kind === "text" && <input id={`f-${f.key}`} type="text" disabled={locked} maxLength={200} value={t}
         onChange={(e) => setT(e.target.value)} onBlur={() => { if (t.trim() && t !== shown) set(t); }}
         onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />}

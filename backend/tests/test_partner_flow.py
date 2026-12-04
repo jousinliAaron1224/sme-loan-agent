@@ -137,10 +137,23 @@ def test_first_message_grows_panel_with_prefill(client):
     s = say(client, FIRST)["state"]
     assert s["started"] and s["module"] == "企業貸款"
     f = {x["key"]: x for x in panel(s, "basic")["components"][0]["data"]["fields"]}
-    assert "purpose" not in f and state.get()["answers"]["purpose"] == "working_capital"  # 資金用途只在對話問，工作頁不重複
+    assert list(f) == ["amount", "purpose", "industry", "years", "collateral"]
+    assert f["purpose"]["value"] == "working_capital" and f["purpose"]["kind"] == "select"
+    assert {"label": "其他", "value": "other"} in f["purpose"]["options"]
     assert f["amount"]["value"] == 5_000_000 and f["amount"]["src"] == "ai"
     assert f["years"]["value"] == 5 and f["collateral"]["value"] is None
     ev(client, "next", status=400)  # 還有一格沒填
+
+
+def test_purpose_select_other_needs_note(client):
+    """工作頁資金用途選「其他」：要附用途說明才收，存成 purpose_note。"""
+    say(client, FIRST)
+    ev(client, "field", status=400, key="purpose", value="other")
+    s = ev(client, "field", key="purpose", value="other", note="償還供應商貨款")["state"]
+    f = {x["key"]: x for x in panel(s, "basic")["components"][0]["data"]["fields"]}
+    assert f["purpose"]["value"] == "other" and f["purpose"]["note"] == "償還供應商貨款"
+    ev(client, "field", key="purpose", value="working_capital")
+    assert "purpose_note" not in state.get()["answers"]
 
 
 def test_out_of_scope_goes_to_human(client):
