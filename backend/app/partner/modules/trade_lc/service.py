@@ -13,8 +13,10 @@ ID = "trade-lc"
 OWNER, AI = "客戶", "AI 夥伴"
 OPENING = "您好，我是華南銀行 AI 金融夥伴，將協助貴公司完成開發信用狀申請準備。信用狀開立由本行外匯人員審核後辦理。"
 INCOTERMS = ["FOB", "CFR", "CIF", "FCA", "CPT", "CIP"]
+# 幣別（下拉式選單）：代碼＋中文名稱，順序即選單順序
+CURRENCY_LABEL = {"USD": "美元", "EUR": "歐元", "JPY": "日圓", "CNY": "人民幣", "HKD": "港幣", "GBP": "英鎊", "AUD": "澳幣", "CAD": "加拿大幣", "SGD": "新加坡幣", "CHF": "瑞士法郎", "NZD": "紐西蘭幣", "THB": "泰銖", "ZAR": "南非幣", "SEK": "瑞典克朗", "KRW": "韓元", "VND": "越南盾", "MYR": "馬來西亞令吉", "PHP": "菲律賓披索", "IDR": "印尼盾"}
 DEAL = [("beneficiary_name", "受益人英文名稱", "text"), ("beneficiary_country", "受益人國家", "text"), ("applicant_name", "申請人英文名稱", "text"),
-        ("applicant_tax", "申請人統一編號", "text"), ("currency", "幣別", "choice", ["USD", "EUR", "JPY", "CNY"]), ("amount", "金額", "number"),
+        ("applicant_tax", "申請人統一編號", "text"), ("currency", "幣別", "select", list(CURRENCY_LABEL)), ("amount", "金額", "number"),
         ("tolerance", "金額容差", "choice", ["無", "約（±10%）"]), ("incoterm", "貿易條件", "choice", INCOTERMS), ("transport", "運輸方式", "choice", ["海運", "空運"]),
         ("advising_swift", "通知銀行 SWIFT 代碼（選填）", "text")]
 IMPORT = [("goods", "貨品名稱", "text"), ("hs", "貨品分類號列", "text")]
@@ -78,7 +80,7 @@ def next_question() -> tuple[str, list[str]]:
     if not miss:
         return "", []
     k = miss[0]
-    return QUESTION.get(k, f"請填寫{FIELDS[k][0]}。"), FIELDS[k][2] or []
+    return QUESTION.get(k, f"請填寫{FIELDS[k][0]}。"), (FIELDS[k][2] or []) if FIELDS[k][1] == "choice" else []  # 下拉式選單不出對話選項
 
 
 def parse_date(v: str) -> str:
@@ -106,7 +108,14 @@ def save(values: dict, src: str = "user") -> dict:
             if isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0:
                 raise ActionError(f"{lb}須為正數")
             v = float(v) if k == "amount" else int(v)
-        elif kind == "choice":
+        elif k == "tolerance" and v not in opts:  # 金額容差可自行輸入「+x%／-y%」
+            pc = engine.custom_tolerance(v)
+            if not pc:
+                raise ActionError("金額容差請以「+x%／-y%」輸入")
+            if max(pc) > engine.TOL_MAX:
+                raise ActionError(f"金額容差上限為 {engine.TOL_MAX}%，超過請預約外匯人員確認")
+            v = "無" if pc == (0, 0) else f"+{pc[0]:g}%／-{pc[1]:g}%"
+        elif kind in ("choice", "select"):
             if v not in opts:
                 raise ActionError(f"請選擇{lb}")
         elif kind == "date":

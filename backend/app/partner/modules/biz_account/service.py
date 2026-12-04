@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 
 from ... import progress, state
 from ...config import DEMO_DATE
@@ -15,7 +16,7 @@ OPENING = "您好，我是華南銀行 AI 金融夥伴，將協助貴公司完�
 # (key, 標籤, 種類, 選項)
 COMPANY = [("tax_id", "統一編號", "text", None), ("name", "公司名稱", "text", None),
            ("org", "組織型態", "choice", ["有限公司", "股份有限公司", "獨資", "合夥"]), ("rep", "代表人", "text", None),
-           ("capital", "資本額", "number", None), ("founded", "設立日期", "text", None), ("address", "登記地址", "text", None),
+           ("capital", "資本額", "number", None), ("founded", "設立日期", "date", None), ("address", "登記地址", "text", None),
            ("office", "主要營業處所", "text", None), ("officers", "董監事／經理人", "text", None), ("industry", "產業", "text", None)]
 PURPOSE = [("purpose", "開戶目的", "choice", ["營業收付", "薪資轉帳", "貸款撥還款", "其他"]),
            ("volume", "預估每月往來金額", "choice", [o["label"] for o in engine.policy()["volume_options"]]),
@@ -109,6 +110,12 @@ def save(values: dict, src: str = "user") -> dict:
         elif kind == "choice":
             if v not in opts:
                 raise ActionError(f"請選擇{lb}")
+        elif kind == "date":  # 日曆選單送 ISO 日期；對話可能是「2019 年 3 月」或民國年
+            v = to_date(v)
+            if not v:
+                raise ActionError(f"請選擇{lb}")
+            if v > DEMO_DATE:
+                raise ActionError(f"{lb}不得晚於今日")
         else:
             v = _clean(v)
             if k == "tax_id" and not re.fullmatch(r"\d{8}", v):
@@ -157,12 +164,26 @@ def ubo() -> dict:
     return engine.identify_ubo(m()["holders"], officers())
 
 
+def to_date(v) -> str | None:
+    """「2019-03-15」「2019 年 3 月（15 日）」「民國 108 年 3 月」→ ISO 日期；沒寫月日就用 1 日。"""
+    t = str(v).strip()
+    x = re.fullmatch(r"(\d{4})-(\d{1,2})-(\d{1,2})", t) or re.search(r"(?:民國\s*)?(\d{2,4})\s*年(?:\s*(\d{1,2})\s*月)?(?:\s*(\d{1,2})\s*日)?", t)
+    if not x:
+        return None
+    y = int(x.group(1))
+    y = y + 1911 if y < 1000 else y
+    try:
+        return date(y, int(x.group(2) or 1), int(x.group(3) or 1)).isoformat()
+    except ValueError:
+        return None
+
+
 def months_since_founded() -> int | None:
-    y = re.search(r"(\d{4})\s*年(?:\s*(\d{1,2})\s*月)?", m()["f"].get("founded", ""))
-    if not y:
+    d = to_date(m()["f"].get("founded", "")) if m()["f"].get("founded") else None
+    if not d:
         return None
     ty, tm = int(DEMO_DATE[:4]), int(DEMO_DATE[5:7])
-    return (ty - int(y.group(1))) * 12 + tm - int(y.group(2) or 1)
+    return (ty - int(d[:4])) * 12 + tm - int(d[5:7])
 
 
 def _risk() -> str:
@@ -200,8 +221,9 @@ def upload(code: str) -> None:
 
 # ---------- 預約 ----------
 def slots() -> dict:
+    # 日曆可選：之後 20 個工作天（約 4 週，不含週末）
     p = engine.policy()
-    return {"branches": p["branches"], "dates": engine.business_days(DEMO_DATE, 5), "times": p["times"], "who": ["負責人本人", "代理人"]}
+    return {"branches": p["branches"], "dates": engine.business_days(DEMO_DATE, 20), "times": p["times"], "who": ["負責人本人", "代理人"]}
 
 
 def set_booking(key: str, value) -> None:
@@ -209,6 +231,8 @@ def set_booking(key: str, value) -> None:
         raise ActionError("已完成預約")
     opts = slots()
     allowed = {"branch": opts["branches"], "date": opts["dates"], "time": opts["times"], "who": opts["who"]}
+    if key == "date" and value not in allowed["date"]:
+        raise ActionError("請選擇營業日（週一至週五，四週內）")
     if key not in allowed or value not in allowed[key]:
         raise ActionError("請選擇預約項目")
     m()["booking"][key] = value

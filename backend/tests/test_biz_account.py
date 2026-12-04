@@ -188,3 +188,12 @@ def test_loan_still_dispatches_first():
     from app.partner.modules import registry
     assert registry.dispatch("想借 500 萬買木料")[0] == "sme-loan"
     assert registry.dispatch("我們公司想開一個公司戶")[0] == "biz-account"
+
+
+def test_founded_date_picker_and_text():
+    """設立日期：日曆選單送 ISO；對話的「2019 年 3 月」、民國年也收；不得晚於今日。"""
+    from app.partner.modules.biz_account import service as ba
+    assert ba.to_date("2019-03-15") == "2019-03-15"
+    assert ba.to_date("2019 年 3 月") == "2019-03-01"
+    assert ba.to_date("民國 108 年 3 月 15 日") == "2019-03-15"
+    assert ba.to_date("234") is None and ba.to_date("2019-02-30") is None

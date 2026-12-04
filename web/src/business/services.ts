@@ -1,5 +1,5 @@
 // 企業服務首頁（#/business）的四項服務：卡片文字、路由、點進去後代客戶送出的第一句話。
-// opener 走既有的第一句話分派（partner/modules/registry.py）；企業貸款沒有 opener，直接顯示企業貸款原本的開場（資金用途選項）。
+// opener 走既有的第一句話分派（partner/modules/registry.py）；企業貸款沒有 opener，點「開始辦理」直接進對話＋工作頁（POST /customer/start），開場問句與資金用途選項顯示在對話裡。
 export interface BizService {
   id: string; // = 後端模組 id（registry.py）
   title: string;

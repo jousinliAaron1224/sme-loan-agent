@@ -164,8 +164,10 @@ def _ba_form(c, f):
         lb, kind, opts = service.FIELDS[k]
         x = v.get(k)
         unit = v.get("currency", "") if k == "amount" else "天" if k in ("presentation", "tenor_days") else ""
-        out.append({"key": k, "label": lb, "mark": f.m(f"lc.{k}", lb) if x not in (None, "") else lb, "kind": "text" if kind == "date" else kind,
-                    "value": x, "src": st["src"].get(k, "empty"), "options": opts or [], "unit": unit, "scale": 1})
+        out.append({"key": k, "label": lb, "mark": f.m(f"lc.{k}", lb) if x not in (None, "") else lb, "kind": kind,
+                    "value": x, "src": st["src"].get(k, "empty"), "options": opts or [], "unit": unit, "scale": 1,
+                    **({"labels": {c: f"{c} {n}" for c, n in service.CURRENCY_LABEL.items()}} if k == "currency" else {}),
+                    **({"custom": True} if k == "tolerance" else {})})
     return {"fields": out, "consent": None, "locked": not drafting(), "lines": []}
 
 

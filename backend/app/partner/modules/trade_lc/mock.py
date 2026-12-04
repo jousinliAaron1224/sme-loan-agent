@@ -11,7 +11,8 @@ from . import service
 _ids = itertools.count(1)
 ASK = re.compile(r"[？?]|什麼|為何|為什麼|如何|怎麼|嗎|要不要|需不需要|多久")
 COUNTRY = r"越南|泰國|印尼|馬來西亞|日本|韓國|中國|美國|德國|義大利|印度|菲律賓|澳洲|加拿大"
-CUR = {"美金": "USD", "美元": "USD", "USD": "USD", "歐元": "EUR", "EUR": "EUR", "日圓": "JPY", "日幣": "JPY", "JPY": "JPY", "人民幣": "CNY", "CNY": "CNY"}
+CUR = {"美金": "USD", "美元": "USD", "USD": "USD", "歐元": "EUR", "EUR": "EUR", "日圓": "JPY", "日幣": "JPY", "JPY": "JPY", "人民幣": "CNY", "CNY": "CNY",
+       "港幣": "HKD", "港元": "HKD", "英鎊": "GBP", "澳幣": "AUD", "澳元": "AUD", "加拿大幣": "CAD", "加幣": "CAD", "加元": "CAD", "新加坡幣": "SGD", "新幣": "SGD", "瑞士法郎": "CHF", "瑞郎": "CHF", "紐西蘭幣": "NZD", "紐幣": "NZD", "泰銖": "THB", "南非幣": "ZAR", "瑞典克朗": "SEK", "韓元": "KRW", "韓幣": "KRW", "越南盾": "VND", "令吉": "MYR", "披索": "PHP", "印尼盾": "IDR", "HKD": "HKD", "GBP": "GBP", "AUD": "AUD", "CAD": "CAD", "SGD": "SGD", "CHF": "CHF", "NZD": "NZD", "THB": "THB", "ZAR": "ZAR", "SEK": "SEK", "KRW": "KRW", "VND": "VND", "MYR": "MYR", "PHP": "PHP", "IDR": "IDR"}
 DATE = r"(\d{4}\s*[-/年.]\s*\d{1,2}\s*[-/月.]\s*\d{1,2}\s*日?|\d{1,2}\s*月\s*\d{1,2}\s*日)"
 
 

@@ -13,6 +13,8 @@ interface Ev {
   open: (fid: string, facts: Facts) => void;
   openDoc: (docIds: string[], title: string) => void;
   hover: (fid: string | null, facts?: Facts) => void;
+  /** 這個數字有沒有對應的原始文件（憑證頁）；沒有就顯示純文字，不能點也不能懸停 */
+  has: (fid: string, facts: Facts) => boolean;
   active: string | null;
 }
 const Ctx = createContext<Ev>(null!);
@@ -38,6 +40,7 @@ export function EvidenceProvider({ children }: { children: (viewer: ReactNode) =
     open: show,
     openDoc: (ids, title) => { setCur({ fid: "", facts: {}, docs: { ids, title } }); setSel(""); },
     hover: (fid, facts) => { if (cur && fid && facts && facts[fid]) { if (fid !== cur.fid) show(fid, facts); else setFlash((n) => n + 1); } },
+    has: (fid, facts) => !!facts[fid]?.evidence.some((k) => !!sources[k.split("#")[0]]),
   };
   return <Ctx.Provider value={ev}>{children(cur && <Viewer key={cur.docs?.title} cur={cur} sources={sources} sel={sel} setSel={setSel} flash={flash} close={() => setCur(null)} />)}</Ctx.Provider>;
 }
@@ -132,6 +135,7 @@ export function Num({ fid, text, facts }: { fid: string; text: string; facts?: F
   const ctx = useContext(FactsCtx);
   const all = facts ?? ctx;
   if (!all[fid]?.evidence.length) return null; // 沒有出處的數字不顯示
+  if (!ev.has(fid, all)) return <>{text}</>; // 沒有對應的原始文件：純文字，不連結、不懸停
   return <button type="button" className={ev.active === fid ? "n on" : "n"} onClick={(e) => { e.stopPropagation(); ev.open(fid, all); }}
     onMouseEnter={() => ev.hover(fid, all)}>{text}</button>;
 }

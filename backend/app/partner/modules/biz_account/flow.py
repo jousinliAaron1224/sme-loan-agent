@@ -5,6 +5,8 @@ import sys
 
 from ... import panels, state
 from ... import steps as steps_
+from ...config import DEMO_DATE
+from ...engine.text import roc
 from ...evidence import Facts
 from .. import registry
 from . import engine, forms, service
@@ -153,7 +155,7 @@ def facts() -> Facts:
     st = service.m()
     for k, v in st["f"].items():
         lb, kind, _ = service.FIELDS[k]
-        f.said(f"ba.{k}", v, f"{v / 10000:,.0f} 萬元" if kind == "number" else str(v), lb)
+        f.said(f"ba.{k}", v, f"{v / 10000:,.0f} 萬元" if kind == "number" else roc(service.to_date(v)) if kind == "date" and service.to_date(v) else str(v), lb)
     for i, h in enumerate(st["holders"]):
         f.said(f"ba.h.{i}", h["pct"], f"{h['pct']:.1f}%", f"股東名冊：{h['name']} 持股比例")
     return f
@@ -171,7 +173,8 @@ def _ba_form(c, f):
         lb, kind, opts = service.FIELDS[k]
         v = st["f"].get(k)
         out.append({"key": k, "label": lb, "mark": f.m(f"ba.{k}", lb) if v not in (None, "") else lb, "kind": kind, "value": v,
-                    "src": st["src"].get(k, "empty"), "options": opts or [], "unit": "萬元" if kind == "number" else ""})
+                    "src": st["src"].get(k, "empty"), "options": opts or [], "unit": "萬元" if kind == "number" else "",
+                    **({"max": DEMO_DATE} if k == "founded" else {})})  # 設立日期不能選未來
     return {"fields": out, "consent": st["consent"] if c["id"] == "company" else None, "locked": not drafting()}
 
 

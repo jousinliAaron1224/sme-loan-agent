@@ -3,7 +3,7 @@
  "margin_ratio": 0.1,
  "fee_rate": 0.0025,
  "fee_min_twd": 1000,
- "fx_demo": {"USD": 31.0, "EUR": 33.5, "JPY": 0.21, "CNY": 4.3},
+ "fx_demo": {"USD": 31.0, "EUR": 33.5, "JPY": 0.21, "CNY": 4.3, "HKD": 3.98, "GBP": 39.2, "AUD": 20.3, "CAD": 22.4, "SGD": 23.6, "CHF": 35.0, "NZD": 18.3, "THB": 0.92, "ZAR": 1.72, "SEK": 2.95, "KRW": 0.022, "VND": 0.0012, "MYR": 7.0, "PHP": 0.53, "IDR": 0.0019},
  "presentation_days": 21,
  "tolerance_pct": 10,
  "insurance_pct": 110,

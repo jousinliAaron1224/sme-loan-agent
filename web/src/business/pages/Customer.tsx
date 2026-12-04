@@ -48,7 +48,11 @@ export default function Customer({ viewer, start }: { viewer: React.ReactNode; s
     if (!svc || (s.started && s.module_id === start)) return;
     const open = async () => {
       const text = svc.opener;
-      if (!text) return;
+      if (!text) { // 沒有 opener（企業貸款）：直接進對話＋工作頁，不經首頁開場畫面
+        inflight.current++;
+        try { await act("/customer/start", { module: start }, (r) => apply(r.state)); } finally { inflight.current--; }
+        return;
+      }
       inflight.current++;
       setBusy(true);
       set((p) => p && { ...p, chat: [...p.chat, { id: -1, who: "owner", text, at: "", facts: {}, step: "", options: [] }] });

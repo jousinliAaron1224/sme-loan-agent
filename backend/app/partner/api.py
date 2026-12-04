@@ -125,6 +125,19 @@ def chat(body: dict = Body(default={})):
         return {"state": view(res["focus"], res["callback"]), "confirm": clean(res["confirm"])}
 
 
+@router.post("/customer/start")
+def start(body: dict = Body(default={})):
+    """從企業服務首頁點「開始辦理」直接進入模組（不經首頁開場畫面）；開場問句沿用對話紀錄。"""
+    mod = str(body.get("module") or "")
+    if mod not in {m["id"] for m in registry.active()}:
+        raise ActionError("查無此服務")
+    with state.LOCK:
+        if not state.get()["module"]:
+            handlers.get(mod).begin()
+            state.save()
+        return {"state": view()}
+
+
 @router.post("/customer/event")
 def event(body: dict = Body(default={})):
     value = body.get("value") if isinstance(body.get("value"), dict) else {}

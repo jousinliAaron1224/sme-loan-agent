@@ -774,3 +774,13 @@ def test_other_purpose_free_text(client):
     s = ev(client, "next")["state"]
     assert s["at"] == "plans" and "償還供應商貨款" in next(x for x in s["steps"] if x["panel_id"] == "basic")["summary"]
     ev(client, "field", key="purpose", value="other", status=400)  # 沒有輸入內容不收
+
+
+def test_start_from_service_card_skips_home(client):
+    """企業服務首頁點「開始辦理」直接進對話＋工作頁，開場問句與資金用途選項留在對話裡。"""
+    s = client.post("/api/partner/customer/start", json={"module": "sme-loan"}).json()["state"]
+    assert s["started"] and s["module_id"] == "sme-loan" and len(s["chat"]) == 2
+    assert s["chat"][-1]["options"] == service.OPTIONS["purpose"]
+    say(client, "購置設備")
+    assert state.get()["answers"]["purpose"] == "capex"
+    assert client.post("/api/partner/customer/start", json={"module": "nope"}).status_code == 400

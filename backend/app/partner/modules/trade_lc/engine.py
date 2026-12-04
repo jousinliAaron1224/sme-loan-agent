@@ -31,7 +31,7 @@ def lookup_goods(name: str) -> dict | None:
 
 _ONES = "ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE TEN ELEVEN TWELVE THIRTEEN FOURTEEN FIFTEEN SIXTEEN SEVENTEEN EIGHTEEN NINETEEN".split()
 _TENS = "_ _ TWENTY THIRTY FORTY FIFTY SIXTY SEVENTY EIGHTY NINETY".split()
-CURRENCY_WORDS = {"USD": "U.S. DOLLARS", "EUR": "EUROS", "JPY": "JAPANESE YEN", "CNY": "CHINESE YUAN"}
+CURRENCY_WORDS = {"USD": "U.S. DOLLARS", "EUR": "EUROS", "JPY": "JAPANESE YEN", "CNY": "CHINESE YUAN", "HKD": "HONG KONG DOLLARS", "GBP": "POUNDS STERLING", "AUD": "AUSTRALIAN DOLLARS", "CAD": "CANADIAN DOLLARS", "SGD": "SINGAPORE DOLLARS", "CHF": "SWISS FRANCS", "NZD": "NEW ZEALAND DOLLARS", "THB": "THAI BAHT", "ZAR": "SOUTH AFRICAN RAND", "SEK": "SWEDISH KRONOR", "KRW": "KOREAN WON", "VND": "VIETNAMESE DONG", "MYR": "MALAYSIAN RINGGIT", "PHP": "PHILIPPINE PESOS", "IDR": "INDONESIAN RUPIAH"}
 
 
 def _words(n: int) -> str:
@@ -52,6 +52,23 @@ def amount_words(currency: str, amount: float) -> str:
     cents = round((amount - whole) * 100)
     s = f"{CURRENCY_WORDS.get(currency, currency)} {_words(whole)}"
     return s + (f" AND CENTS {_words(cents)}" if cents else "") + " ONLY"
+
+
+CUSTOM_TOL = re.compile(r"^\s*\+?\s*(\d+(?:\.\d+)?)\s*%?\s*[/／]\s*[-－]?\s*(\d+(?:\.\d+)?)\s*%?\s*$")
+TOL_MAX = 10  # 自行輸入的容差上限（示範內規，%）
+
+
+def custom_tolerance(text: str) -> tuple[float, float] | None:
+    """「+5%／-3%」→ (5, 3)（上限、下限百分比，對應 SWIFT 39A）；格式不對回 None。"""
+    m = CUSTOM_TOL.match(str(text))
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+
+def tolerance_pcts(value: str | None) -> tuple[float, float]:
+    """金額容差 → (上限 %, 下限 %)。無＝0；約＝UCP 600 第 30 條 a 項 ±10%；其他為客戶自行輸入。"""
+    if value == "約（±10%）":
+        return float(policy()["tolerance_pct"]), float(policy()["tolerance_pct"])
+    return custom_tolerance(value or "") or (0.0, 0.0)
 
 
 def tolerance_range(amount: float, about: bool) -> tuple[float, float]:
@@ -78,7 +95,9 @@ def check_terms(t: dict) -> list[dict]:
         else:
             out.append({"key": "insurance", "ok": "insurance" not in docs, "title": "保險單據", "rule": "Incoterms 2020", "need": False})
     if t.get("amount"):
-        lo, hi = tolerance_range(float(t["amount"]), t.get("tolerance") == "約（±10%）")
+        up, down = tolerance_pcts(t.get("tolerance"))
+        a = float(t["amount"])
+        lo, hi = round(a * (1 - down / 100), 2), round(a * (1 + up / 100), 2)
         out.append({"key": "tolerance", "ok": True, "title": "金額容差", "rule": "UCP 600 第 30 條 a 項", "lo": lo, "hi": hi})
     out.append({"key": "partial", "ok": True, "title": "分批裝運與轉運", "rule": "UCP 600 第 31 條 a 項",
                 "partial": t.get("partial") or "准許", "transship": t.get("transship") or "准許"})
