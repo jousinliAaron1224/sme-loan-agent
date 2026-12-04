@@ -196,6 +196,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/research/moves.py` | 顯著變動（F-163） | `detect_moves()`：z＝(本月－過去 60 個月平均)÷母體標準差，門檻 2σ；`zscore_moves()`、`combo_signals()` |
 | `backend/app/research/charts.py` | 圖表規格（F-165） | `make_chart(preset)`：returns、returns_1m、cumulative、zscore；只產規格，前端用 SVG 畫 |
 | `backend/app/research/rules.py` | 研究規則（F-168，R-RS） | `check_research(report, edition)`（格式同 B 的合規結果）、`validate_house_view()`、`known_ids()`、`extract_citations()`；不 import 模型 |
+| `backend/app/research/guided.py` | 投研報告引導式工作頁（F-294，文件型） | 觀點由研究員選、AI 起草後跑規則；客戶版送法遵，法遵未核決停在發布前；RS-2026-11 |
 
 ### backend/app/service_qa/
 
@@ -210,6 +211,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/service_qa/rules.py` | 評分表與 R-QA 規則（純程式） | 依評分表權重算分；R-QA05 程式觸發先標「待 AI 確認」不扣分；客訴風險三條件（2 個以上高、1 個中） |
 | `backend/app/service_qa/masking.py` | 個資遮罩 | 身分證字號、帳號、電話遮罩後才顯示與儲存 |
 | `backend/app/service_qa/engine.py` | 品檢流程 | 逐字稿 → 程式檢核 → 情緒 → AI 發現 → 分數與風險 → 輔導卡草稿；批次摘要（平均分、通過率、常見問題、需回電） |
+| `backend/app/service_qa/guided.py` | 客服品質引導式工作頁（F-295，文件型） | 案件 `today`＝今日一批通話；逐通品檢（沿用 `_batch`）、送輔導、轉法遵、今日摘要 |
 
 ### backend/app/partner/
 
@@ -313,6 +315,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/guided/__init__.py` | package 標記 | |
 | `backend/app/guided/types.py` | `GuidedState` 狀態格式（23.4.1） | 前端 `frontend/src/guided/types.ts` 同一份；元件白名單 `COMPONENT_TYPES` |
 | `backend/app/guided/labels.py` | 中文對照表：六個模組的步驟 id／標題、工具 → 進度軸名稱與「正在做什麼」 | 沒對照 → 「處理中」＋log；每模組一段 |
+| `backend/app/guided/texts.py` | 固定文字劇本取用入口 | 各模組 `guided.py` 經這裡取 `mock_guided` 的提問與回答（不直接 import `app.llm`，T-HN-027／056） |
 | `backend/app/guided/engine.py` | 步驟引擎：`BaseFlow`、`Task`、`Session`（current／done／stale／locked／stopped）、next／back／goto／submit／restart、進度事件 | 只有 `prepare` 跑 AI；field／select／answer 不呼叫模型；mock 每段停 1.2 秒（`GUIDED_DELAY`） |
 | `backend/app/guided/api.py` | 共用 router `/api/{module}/guided/{subject_id}`（GET、`/event`、`/chat`，NDJSON） | 依 `{module}` 找 `app.<module>.guided.FLOW`，沒有 → 404；權限 `modules_for` |
 
@@ -546,7 +549,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/wealth/proposal.py` | 建議書狀態（F-24） | `SECTIONS`（封面、1～9 段、附錄、客戶版摘要 `client_summary`、理專面談重點 `talking_points`）、`Proposal`（plans、fact_values、citations、compliance_history、status、review、review_history）：`cover_text()`（AI 聲明）、`disclosure_text()`（必要揭露＋每檔費用）、`compliance_input()`、`unaddressed_warns()`、`submit_problems()`、`public()`；ID `PRP-日期-序號` |
 | `backend/app/wealth/audit.py` | 稽核紀錄（F-28） | 只增不改：`append(actor, action, proposal_id, detail, actor_id=None)`（F-94：`actor_id`＝登入帳號，舊紀錄沒有這欄） 寫記憶體＋`data/runtime/audit.jsonl`（不進 git，路徑 `AUDIT_LOG`；寫檔失敗只印警告）、`entries(proposal_id)`、`now_text()`（固定台灣時間 UTC+8，容器沒有時區資料）；刻意沒有修改／刪除函式（T-HN-029） |
 | `backend/app/wealth/workbench.py` | 工具共用 | `client_info()`、`proposal()`（KYC 過期丟 BankError、不建立）、`require_editable()`、`record()`（收數字、更新段落資料、附 `proposal_updated` 事件；事件裡的建議書是深拷貝，避免互相參照） |
-| `backend/app/wealth/guided.py` | 財管引導式工作頁 `FLOW = WealthFlow()`（F-290，變更文件 7.1） | 6 步：面談目的→現況健檢→選擇方案→合規確認→建議書確認→送主管覆核；每步呼叫既有工具 handler；合規 BLOCK 自動修正最多 3 輪；mock_guided 用 importlib 取（T-HN-027） |
+| `backend/app/wealth/guided.py` | 財管引導式工作頁 `FLOW = WealthFlow()`（F-290，變更文件 7.1） | 6 步：面談目的→現況健檢→選擇方案→合規確認→建議書確認→送主管覆核；每步呼叫既有工具 handler；合規 BLOCK 自動修正最多 3 輪；文字劇本經 `app/guided/texts.py` 取用（T-HN-027） |
 | `backend/app/wealth/guided_mock.py` | 財管引導式工作頁的固定文字：候選方案、建議書段落模板、WARN 預備說明、摘要 | 數字全部來自工具結果（R-W14）；方案權重與 mock_wealth 一致（測試比對） |
 
 ### backend/app/credit/
@@ -571,6 +574,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/credit/approval.py` | 核決層級 | `approval_level(policy, amount, secured, rating)`：依 `policy_credit.json` 的 `approval_tiers`（跟 KB-CR-04 一致），都不符合用 `approval_default_level` |
 | `backend/app/credit/terms.py` | 條件建議（F-65） | `default_conditions()`、`propose_terms(store, case_id, amount, need, score, case_override, conditions, tenor_months)`（「建議，不是核准」） |
 | `backend/app/credit/compliance.py` | 授信合規規則（F-62） | `check_credit_compliance(ci, store)` → R-C01～R-C15（輸出格式同流程 B，前端共用）；`build_results()` 一次跑完全部引擎；`ci` 缺結果就從 store 重算；R-C03 一律用重算的疑點比對報告存的；規則出錯當 BLOCK；整份遮罩 |
+| `backend/app/credit/guided.py` | 授信報告引導式工作頁（F-291） | `FLOW = CreditFlow`；六步呼叫既有工具，結果存在既有授信報告（審查部清單、稽核照常）；CR-001／002／003 |
+| `backend/app/credit/guided_mock.py` | 授信固定文字表 | 疑點問句、預備回覆 |
 | `backend/app/credit/reviewer.py` | 審查員題目（F-64） | `rule_questions(view, policy)`：每個 high 疑點一題、DSO／營授比／聯徵等，數字從 facts 帶入，至少 3 題；`parse_llm_questions(text)`：解析模型回的 JSON，格式錯丟 `CreditError` |
 | `backend/app/credit/report.py` | 授信報告狀態（F-66、F-68） | `SECTIONS`（c0 封面～c15 附錄；c9 擔保、c14 審查員問答由程式產生）、`STATUS_LABELS`（草稿／待審查部審查／核准／附條件核准／退回）、`CreditReport`（`results`、`case_override`、`recorded_findings`、`fact_values`、`compliance_history`、`review_questions`、`review_runs`、`review`）：`compliance_input()`、`submit_problems()`、`reviewer_view()`（唯讀摘要）、`refresh_generated()`、`public()`（形狀跟建議書一樣，多 `kind="credit"`） |
 | `backend/app/credit/workbench.py` | 工具共用 | `case_info()`（store、套過修改的案件、借戶）、`report()`（第一次需要時建立，借戶先遮罩）、`require_editable()`、`record()`（收結果與數字、更新段落資料、附 `proposal_updated` 事件）、`engine_results()`（合規檢查需要但 Agent 沒呼叫過的結果由程式直接算） |
@@ -631,6 +636,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_biz_account.py` | 企業開戶：UBO 25% 邊界、高階管理人員、間接持股、文件規則、從空白走到預約、中途問答不改步驟、代理人改文件、開啟新對話清空、客戶端無內部用語 | 一律 mock |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
 | `backend/tests/test_guided_engine.py` | T-HN-157、158（引擎部分） | 假模組走狀態機：必填、回上一步保留值、stale、stopped、改值不跑 AI、送出、重新開始 |
+| `backend/tests/test_guided_wealth.py` | T-HN-155、157～161（財管） | 主線走完、步驟由人推進、不顯示程式碼 |
+| `backend/tests/test_guided_credit.py` | T-HN-155、157、158、160、161（授信） | 主線走完、步驟由人推進、不顯示程式碼 |
+| `backend/tests/test_guided_research.py` | T-HN-157、158、160、161（投研） | 主線走完、步驟由人推進、不顯示程式碼 |
+| `backend/tests/test_guided_service_qa.py` | T-HN-157、158、160、161（客服） | 主線走完、步驟由人推進、不顯示程式碼 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
 | `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
@@ -952,6 +961,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/marketing/marketing.css` | 樣式 | class 前綴 `mk-` |
 | `frontend/src/research/` | 投研報告頁 | |
 | `frontend/src/research/ResearchPage.tsx` | 投研報告頁（F-173） | 狀態條（BLOCK／WARN、審稿 high、法遵、發布）＋4 階段＋下一步；按鈕 AI 起草／AI 審稿／產生客戶版／送主管發布（不能按時顯示 `publish_problems`）；法遵審查中每 5 秒 `compliance/sync`，附「到法遵檢核看案件」連結；研究主管走 `/publish/decision` |
+| `frontend/src/research/guided.tsx` | 投研引導式工作頁 | `config`、`ResearchGuided`；研究主管視角與 `?classic=1` 用舊頁 |
 | `frontend/src/research/ReportView.tsx` | 中欄報告 | 理專版／客戶版；事實區（藍）與觀點區（黃）分開；出處 ID 滑過看數值與算法 |
 | `frontend/src/research/SidePanels.tsx` | 右欄 | 進度｜資料（快照、新聞、總經、上月觀點）｜觀點｜審稿意見｜檢查｜AI 步驟 |
 | `frontend/src/research/charts.tsx` | 圖表 | 自己用 SVG 畫（不加套件） |
@@ -962,6 +972,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/research/research.css` | 樣式 | class 前綴 `rs-` |
 | `frontend/src/service_qa/` | 客服品質頁 | |
 | `frontend/src/service_qa/ServiceQaPage.tsx` | 客服品質頁（F-197） | 三欄：通話清單｜逐字稿｜評分；`?call=QA-03` 直接打開、`?demo=1` 用假資料；advisor 視角唯讀；送輔導確認卡（`ConfirmCard`） |
+| `frontend/src/service_qa/guided.tsx` | 客服品質引導式工作頁 | `config`、`ServiceQaGuided`；`?classic=1` 用舊頁 |
 | `frontend/src/service_qa/CallList.tsx` | 左欄 | 「批次品檢」、摘要（平均分、需回電、通過率、常見問題）、需回電清單、通話列表（分數、風險燈、輔導／轉法遵標籤） |
 | `frontend/src/service_qa/CallTranscript.tsx` | 中欄 | 客戶情緒曲線（SVG，點了跳到那句）、逐字稿（違規紅底、AI 發現橘底、規則代號、負面發言紅線） |
 | `frontend/src/service_qa/ScorePanel.tsx` | 右欄 | 分數＋風險、評分表（✓／✗、時間、得分／權重、重大缺失）、客訴風險卡、AI 判讀（不計分）與未驗證發現 |
@@ -1037,6 +1048,17 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/components/Panels.tsx` | 工作面板 | 照抄 |
 | `web/src/business/components/Progress.tsx` | 進度軸 | 照抄 |
 | `web/src/business/business.css` | 樣式 | 全部限縮在 `.business-root`；`@keyframes` 加 `pt-` 前綴；擋住行員端同名 class 滲入 |
+
+### frontend/src/wealth/、frontend/src/credit/
+
+這兩個資料夾做什麼：財管、授信的引導式工作頁（README 第 23 節）。`App.tsx` 預設顯示引導式；`?classic=1` 或主管／審查部視角用舊的 `WorkbenchPage`。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `frontend/src/wealth/` | 財管引導式 | |
+| `frontend/src/wealth/guided.tsx` | 財管工作頁 | `config`（清單 `/api/wealth/clients`：待準備／需重做 KYC）、`WealthGuided`（包 `GuidedPage`） |
+| `frontend/src/credit/` | 授信引導式 | |
+| `frontend/src/credit/guided.tsx` | 授信工作頁 | `config`、`CreditGuided` |
 
 ### frontend/src/components/
 

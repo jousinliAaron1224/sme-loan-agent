@@ -13,7 +13,9 @@ from typing import Any, Iterator
 
 from ..guided import labels
 from ..guided.engine import BaseFlow, Task
-from ..llm.providers import mock_guided
+from ..guided.texts import script as _script
+
+mock_guided = _script()  # 固定文字劇本（不呼叫模型；經 app/guided/texts.py 取用）
 
 VIEW_OPTIONS = ["加碼", "中立", "減碼"]
 ACT_ACCEPT, ACT_SKIP = "接受", "略過"

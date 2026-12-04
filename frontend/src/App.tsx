@@ -17,6 +17,10 @@ import { KbPage } from "./shell/KbPage";
 import { needRoleText } from "./shell/nav";
 import "./shell/shell.css";
 import WorkbenchPage, { type ViewRole, type WorkflowId } from "./WorkbenchPage";
+import WealthGuided from "./wealth/guided";
+import CreditGuided from "./credit/guided";
+import ResearchGuided from "./research/guided";
+import ServiceQaGuided from "./service_qa/guided";
 
 type WbRoute = "wealth" | "credit" | "retail";
 const WORKBENCHES: { route: WbRoute; workflowId: WorkflowId; param: string }[] = [
@@ -104,6 +108,7 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
     return () => window.clearTimeout(t);
   }, [flash]);
 
+  const classic = route.params.classic === "1"; // ?classic=1：回到改版前的工作台畫面
   const viewFor = (r: WbRoute): ViewRole => (r === "retail" ? "advisor" : isAdmin ? adminView[r] : me.view);
 
   return (
@@ -112,6 +117,7 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
       {page === "kb" && <KbPage params={route.params} />}
       {page === "account" && <AccountPage />}
       {page === "admin_users" && <AdminUsersPage />}
+      {/* 後台引導式工作頁（README 第 23 節）：預設用引導式；網址加 ?classic=1 回到舊畫面；主管／審查部的覆核畫面照舊 */}
       {MOD_PAGES.map((m) => {
         if (!visited[m] && page !== m) return null;
         const props = { params: page === m ? route.params : {}, view: (isAdmin ? "admin" : me.view) as "advisor" | "supervisor" | "admin" };
@@ -119,14 +125,19 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
           <div key={m} className="shell-page" hidden={page !== m}>
             {m === "compliance" && <CompliancePage {...props} />}
             {m === "marketing" && <MarketingPage {...props} />}
-            {m === "research" && <ResearchPage {...props} />}
-            {m === "service_qa" && <ServiceQaPage {...props} />}
+            {m === "research" && (classic || props.view === "supervisor" ? <ResearchPage {...props} /> : <ResearchGuided subjectId={props.params.report} />)}
+            {m === "service_qa" && (classic ? <ServiceQaPage {...props} /> : <ServiceQaGuided subjectId={props.params.call} />)}
           </div>
         );
       })}
       {WORKBENCHES.map((w) =>
         visited[w.route] || page === w.route ? (
           <div key={w.route} className="shell-page" hidden={page !== w.route}>
+            {!classic && w.route === "wealth" && viewFor(w.route) === "advisor" ? (
+              <WealthGuided subjectId={page === w.route ? route.params[w.param] : undefined} />
+            ) : !classic && w.route === "credit" && viewFor(w.route) === "advisor" ? (
+              <CreditGuided subjectId={page === w.route ? route.params[w.param] : undefined} />
+            ) : (
             <WorkbenchPage
               workflowId={w.workflowId}
               role={viewFor(w.route)}
@@ -134,6 +145,7 @@ function Workspace({ me, route }: { me: Me; route: Route }) {
               initialCustomer={page === w.route ? route.params[w.param] : undefined}
               onOpenKb={me.modules.includes("kb") ? (docId, hl) => navigate("kb", { doc: docId, ...(hl ? { hl } : {}), from: w.route }) : undefined}
             />
+            )}
           </div>
         ) : null,
       )}
