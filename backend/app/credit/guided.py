@@ -7,7 +7,7 @@ request_ai_review、submit_credit_case…），結果照舊存在 agent session 
 
 步驟（labels.STEPS["credit"]）：documents 文件齊備 → external 外部查核 → doubts 疑點確認 → terms 額度與條件
 → review 審查員提問 → submit 報告確認與送審。
-- on_event（field／select／answer／accept／reject）只改 ctx、呼叫純程式工具，不呼叫模型（鐵律 35）。
+- on_event（field／select／answer／accept／reject）只改 ctx、呼叫純程式工具，不呼叫模型（鐵律 34）。
 - 句型在 `llm/providers/mock_guided.py` 的授信段落與 `credit/guided_mock.py`（疑點問句、預備回覆）。
 - 報告段落沿用 `mock_credit.CreditScript.section_text` 的模板（數字來自工具結果，過數字追溯 R-C13）。鐵律編號照變更文件：34 不顯示程式碼、35 步驟由人推進。
 """
@@ -465,7 +465,7 @@ def _option(ctx: dict, step: str, option: str) -> None:
         pending = [q["key"] for q in _review_qs(ctx) if not q["answer"]]
         if pending and r is not None:
             _answer_review(ctx, pending[0], option)
-    # 其他（開始、採用、送審…）：按鈕只表示同意，推進仍由「下一步」／「送審」按鈕做（鐵律 35）
+    # 其他（開始、採用、送審…）：按鈕只表示同意，推進仍由「下一步」／「送審」按鈕做（鐵律 34）
 
 
 def _search(ctx: dict) -> str:

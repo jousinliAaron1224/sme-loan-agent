@@ -1,5 +1,5 @@
 // F-281：管理員工具移到使用者選單（原本在模組頁的「檢視身分」「重置 Demo」、服務狀態列＋LLM 模式）。
-// 非管理員看不到（UserMenu 只在 isAdmin 時放這一塊）。鐵律 35：模組頁不顯示模型與環境模式，只在這裡。
+// 非管理員看不到（UserMenu 只在 isAdmin 時放這一塊）。鐵律 34：模組頁不顯示模型與環境模式，只在這裡。
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { CloudStatusBar } from "../components/CloudStatusBar";

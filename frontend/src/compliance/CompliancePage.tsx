@@ -68,7 +68,7 @@ export function CompliancePage({ params, view }: { params: Record<string, string
         </nav>
         <span className="cp-view">{VIEW_LABEL[view]}</span>
         {demo && <span className="badge badge-warn">示範資料（?demo=1）</span>}
-        {/* F-280：「LLM：…」與「重置 Demo」移到管理員的使用者選單（F-281，鐵律 35） */}
+        {/* F-280：「LLM：…」與「重置 Demo」移到管理員的使用者選單（F-281，鐵律 34） */}
       </header>
       <div className="cp-body" key={resetKey}>
         <div className="cp-tabpane" hidden={tab !== "review"}>

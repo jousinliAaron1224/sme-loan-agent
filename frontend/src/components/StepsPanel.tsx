@@ -53,7 +53,7 @@ export interface Turn {
   events: AgentEvent[];
 }
 
-// F-280（鐵律 35）：模組頁不顯示工具英文名、參數 JSON、模型名稱、思考文字；只列中文名稱＋結果句。
+// F-280（鐵律 34）：模組頁不顯示工具英文名、參數 JSON、模型名稱、思考文字；只列中文名稱＋結果句。
 function Step({ event, results }: { event: AgentEvent; results: Map<string, Extract<AgentEvent, { type: "tool_result" }>> }) {
   switch (event.type) {
     case "tool_call": {

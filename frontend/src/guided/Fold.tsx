@@ -1,5 +1,5 @@
 // 複製自 web/src/business/ui.tsx 的 Fold（收合區），改了什麼：class 加 g- 前綴；另外加 F-282「AI 做了什麼」與「依據」兩個收合區（README 23.2.4）。
-// 依據：點了用 onOpenBasis 開知識庫那一段（規則代碼、文件代碼只出現在這裡，鐵律 35）。
+// 依據：點了用 onOpenBasis 開知識庫那一段（規則代碼、文件代碼只出現在這裡，鐵律 34）。
 import { useState, type ReactNode } from "react";
 import type { Basis } from "./types";
 

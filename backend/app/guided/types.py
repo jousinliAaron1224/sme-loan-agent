@@ -9,7 +9,7 @@ GuidedState
  ├─ focus?          {step_id, component_id, field}
  └─ confirm?        確認卡（沿用既有 ConfirmCard 格式：title、lines…）
 
-鐵律 35（變更文件寫 34）：ai_did 只放中文句子；工具英文名、參數、JSON 不進這份狀態。
+鐵律 34（變更文件寫 34）：ai_did 只放中文句子；工具英文名、參數、JSON 不進這份狀態。
 """
 from __future__ import annotations
 

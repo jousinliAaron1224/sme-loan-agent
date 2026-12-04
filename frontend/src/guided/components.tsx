@@ -1,7 +1,7 @@
 // 複製自 web/src/business/components/Panels.tsx 的工作頁元件（VIEWS：form／choice／lights／cards／slider／calc_card／qa…），改了什麼：
 // 拿掉企業端專用（BaForm、Booking、UboTable、估算 API、Evidence 出處）；資料格式改成後台版（見 docs/guided-module-howto.md）；
 // 新增 checklist、finding、doc_preview；class 加 g- 前綴、用後台色票。白名單 = 第 6.5 節，其他類型不畫、console 記一筆。
-// 鐵律 36（變更文件寫 35）：這些元件只送 field／select／answer／accept／reject，後端不呼叫模型。
+// 鐵律 35（變更文件寫 35）：這些元件只送 field／select／answer／accept／reject，後端不呼叫模型。
 import { useState, type ReactElement } from "react";
 import type { Component, Send } from "./types";
 
