@@ -6,13 +6,11 @@ submit_for_review…），不複製引擎邏輯，也不改既有的對話流程
 建議書段落用 guided_mock.py 的模板（數字全部來自工具結果，通過 R-W14）。
 
 步驟：1 面談目的 → 2 現況健檢 → 3 選擇方案 → 4 合規確認（BLOCK 自動修正最多 3 輪）→ 5 建議書確認 → 6 送主管覆核。
-本套件不得靜態 import app.llm（T-HN-027）：Agent 提問句在 app/llm/providers/mock_guided.py（純文字劇本，不是閘道），
-用 importlib 在執行時取用。
+Agent 提問句是 app/llm/providers/mock_guided.py 的純文字劇本，經 app/guided/texts.py 取用（不直接 import app.llm，T-HN-027）。
 鐵律 34（畫面不顯示程式碼）、35（步驟由人推進：field／select／goto／back 不呼叫模型）。
 """
 from __future__ import annotations
 
-import importlib
 import re
 import uuid
 from typing import Any
@@ -25,7 +23,8 @@ MAX_ROUNDS = 3
 
 
 def _texts():
-    return importlib.import_module("app.llm.providers.mock_guided")
+    from ..guided.texts import script
+    return script()
 
 
 def _wealth():
