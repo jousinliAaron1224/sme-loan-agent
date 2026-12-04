@@ -546,6 +546,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/wealth/proposal.py` | 建議書狀態（F-24） | `SECTIONS`（封面、1～9 段、附錄、客戶版摘要 `client_summary`、理專面談重點 `talking_points`）、`Proposal`（plans、fact_values、citations、compliance_history、status、review、review_history）：`cover_text()`（AI 聲明）、`disclosure_text()`（必要揭露＋每檔費用）、`compliance_input()`、`unaddressed_warns()`、`submit_problems()`、`public()`；ID `PRP-日期-序號` |
 | `backend/app/wealth/audit.py` | 稽核紀錄（F-28） | 只增不改：`append(actor, action, proposal_id, detail, actor_id=None)`（F-94：`actor_id`＝登入帳號，舊紀錄沒有這欄） 寫記憶體＋`data/runtime/audit.jsonl`（不進 git，路徑 `AUDIT_LOG`；寫檔失敗只印警告）、`entries(proposal_id)`、`now_text()`（固定台灣時間 UTC+8，容器沒有時區資料）；刻意沒有修改／刪除函式（T-HN-029） |
 | `backend/app/wealth/workbench.py` | 工具共用 | `client_info()`、`proposal()`（KYC 過期丟 BankError、不建立）、`require_editable()`、`record()`（收數字、更新段落資料、附 `proposal_updated` 事件；事件裡的建議書是深拷貝，避免互相參照） |
+| `backend/app/wealth/guided.py` | 財管引導式工作頁 `FLOW = WealthFlow()`（F-290，變更文件 7.1） | 6 步：面談目的→現況健檢→選擇方案→合規確認→建議書確認→送主管覆核；每步呼叫既有工具 handler；合規 BLOCK 自動修正最多 3 輪；mock_guided 用 importlib 取（T-HN-027） |
+| `backend/app/wealth/guided_mock.py` | 財管引導式工作頁的固定文字：候選方案、建議書段落模板、WARN 預備說明、摘要 | 數字全部來自工具結果（R-W14）；方案權重與 mock_wealth 一致（測試比對） |
 
 ### backend/app/credit/
 
