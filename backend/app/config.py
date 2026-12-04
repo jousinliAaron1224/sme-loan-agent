@@ -28,6 +28,22 @@ class Settings:
     static_dir: Path          # 停用（F-226 起改用 staff_static_dir；保留欄位，值與 staff_static_dir 相同）
     staff_static_dir: Path    # 後台（frontend/）build 位置，掛在 /staff（F-226）
     web_static_dir: Path      # 官網（web/）build 位置，掛在 /（F-226）
+    # 官網 AI 小幫手（F-262～F-272）；數字是工程預設，可用環境變數調
+    guide_llm_provider: str = ""          # 空白 = 跟著 LLM_PROVIDER；mock = 官網小幫手固定用劇本
+    guide_max_turns: int = 20             # 每段對話最多幾輪（F-271）
+    guide_ip_per_hour: int = 60           # 每個 IP 每小時最多幾則訊息（F-271）
+    guide_max_chars: int = 500            # 每則訊息最多幾字（F-271）
+    guide_max_questions: int = 3          # 釐清最多幾題（F-263）
+    guide_idle_minutes: int = 30          # 對話閒置多久清掉（7.4）
+    guide_public_dir: Path = REPO_ROOT / "data" / "public"
+    guide_handoffs_file: Path = REPO_ROOT / "data" / "runtime" / "guide_handoffs.jsonl"
+
+
+def _int(name: str, default: int) -> int:
+    try:
+        return max(1, int(_env(name, str(default))))
+    except ValueError:
+        return default
 
 
 def load_settings() -> Settings:
@@ -46,4 +62,12 @@ def load_settings() -> Settings:
         static_dir=staff,
         staff_static_dir=staff,
         web_static_dir=Path(_env("WEB_STATIC_DIR", str(REPO_ROOT / "web" / "dist"))),
+        guide_llm_provider=_env("GUIDE_LLM_PROVIDER").lower(),
+        guide_max_turns=_int("GUIDE_MAX_TURNS", 20),
+        guide_ip_per_hour=_int("GUIDE_IP_PER_HOUR", 60),
+        guide_max_chars=_int("GUIDE_MAX_CHARS", 500),
+        guide_max_questions=_int("GUIDE_MAX_QUESTIONS", 3),
+        guide_idle_minutes=_int("GUIDE_IDLE_MINUTES", 30),
+        guide_public_dir=Path(_env("GUIDE_PUBLIC_DIR", str(REPO_ROOT / "data" / "public"))),
+        guide_handoffs_file=Path(_env("GUIDE_HANDOFFS_FILE", str(REPO_ROOT / "data" / "runtime" / "guide_handoffs.jsonl"))),
     )

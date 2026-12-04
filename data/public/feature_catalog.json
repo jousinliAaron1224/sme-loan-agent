@@ -1,0 +1,85 @@
+{
+  "_note": "官網 AI 小幫手的功能目錄（F-262，單一來源）：小幫手只能推薦這裡的功能（鐵律 32）。個人端內容未定案；企業端子路由以 web/src 程式為準（目前只有 #/business）。",
+  "as_of": "2026-12-04",
+  "features": [
+    {
+      "id": "personal.planning",
+      "name": "理財規劃",
+      "segment": "personal",
+      "summary": "了解自己的收支，AI 幫你排出存錢與投資的方向",
+      "when_to_use": "想開始存錢、理財、投資，或想知道每月可以存多少",
+      "keywords": ["存錢", "理財", "投資", "儲蓄", "收支", "預算", "基金", "股票"],
+      "route": "#/personal",
+      "status": "coming_soon"
+    },
+    {
+      "id": "personal.retirement",
+      "name": "退休試算",
+      "segment": "personal",
+      "summary": "算算退休要準備多少錢、每月要存多少",
+      "when_to_use": "想規劃退休、想知道退休金夠不夠",
+      "keywords": ["退休", "老後", "退休金", "勞退", "養老"],
+      "route": "#/personal",
+      "status": "coming_soon"
+    },
+    {
+      "id": "personal.account",
+      "name": "帳戶與轉帳",
+      "segment": "personal",
+      "summary": "查餘額、轉帳、常用帳戶",
+      "when_to_use": "要查餘額、轉帳、設定常用帳戶，或有帳戶操作的問題",
+      "keywords": ["帳戶", "餘額", "轉帳", "匯款", "常用帳戶", "網銀"],
+      "route": "#/personal",
+      "status": "coming_soon"
+    },
+    {
+      "id": "business.loan_apply",
+      "name": "貸款申請",
+      "segment": "business",
+      "summary": "週轉金、設備等融資，線上先填基本資料",
+      "when_to_use": "公司或商家需要資金：週轉、買設備、進貨、發薪、裝修、創業",
+      "keywords": ["貸款", "借錢", "資金", "週轉", "設備", "現金不夠", "融資", "開店"],
+      "route": "#/business",
+      "status": "available"
+    },
+    {
+      "id": "business.documents",
+      "name": "文件準備",
+      "segment": "business",
+      "summary": "申請前要準備哪些文件，AI 逐項檢查",
+      "when_to_use": "要申請企業貸款，想知道要準備哪些文件、文件齊不齊",
+      "keywords": ["文件", "資料", "應備", "財報", "報稅", "證明"],
+      "route": "#/business",
+      "status": "available"
+    },
+    {
+      "id": "business.precheck",
+      "name": "送件前體檢",
+      "segment": "business",
+      "summary": "送件前先看哪裡可能被退件",
+      "when_to_use": "已經準備要送件，想先知道哪裡可能被退件或要補件；想知道貸不貸得到",
+      "keywords": ["體檢", "退件", "補件", "檢查", "貸得到", "會過"],
+      "route": "#/business",
+      "status": "available"
+    },
+    {
+      "id": "business.tracking",
+      "name": "進度追蹤",
+      "segment": "business",
+      "summary": "查詢已送出申請的進度",
+      "when_to_use": "已經送出申請，想知道審核到哪裡了",
+      "keywords": ["進度", "到哪", "審核", "查詢", "結果"],
+      "route": "#/business",
+      "status": "available"
+    }
+  ],
+  "openers": [
+    {"label": "我想開始存錢／理財", "text": "我想開始存錢或理財"},
+    {"label": "規劃退休", "text": "我想規劃退休"},
+    {"label": "帳戶、轉帳問題", "text": "我有帳戶或轉帳的問題"},
+    {"label": "公司需要資金", "text": "我的公司需要資金"},
+    {"label": "準備貸款文件", "text": "我要準備貸款文件"},
+    {"label": "查申請進度", "text": "我想查申請進度"},
+    {"label": "卡片遺失／被詐騙", "text": "我的卡片遺失或可能被詐騙"}
+  ]
+}
