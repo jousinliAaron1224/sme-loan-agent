@@ -20,7 +20,7 @@ interface Props {
   onRole?: (role: "advisor" | "supervisor") => void;
 }
 
-export function CustomerBar({ customers, customerId, detail, health, busy, onSwitch, onReset, workflowId, title, role = "advisor", onRole }: Props) {
+export function CustomerBar({ customers, customerId, detail, health, busy, onSwitch, onReset, workflowId, title }: Props) {
   const wealth = workflowId === "wealth_proposal";
   const credit = workflowId === "credit_memo";
   return (
@@ -56,21 +56,17 @@ export function CustomerBar({ customers, customerId, detail, health, busy, onSwi
       </div>
       </>
       )}
-      <div className="provider" title={health?.llm_error ?? ""}>
-        LLM：{health ? `${health.llm_provider}${health.model ? ` (${health.model})` : ""}` : "…"}
-        {health?.llm_error && <span className="badge badge-err">設定錯誤</span>}
-      </div>
-      <button className="btn-reset" disabled={busy} onClick={onReset}>
-        重置 Demo
-      </button>
-      {(wealth || credit) && onRole && (
-        <label className="picker shell-view-picker">
-          檢視身分
-          <select value={role} disabled={busy} onChange={(e) => onRole(e.target.value as "advisor" | "supervisor")}>
-            <option value="advisor">{credit ? "RM：陳經理（虛構）" : "理專：周理專（虛構）"}</option>
-            <option value="supervisor">{credit ? "審查部：林襄理（虛構）" : "主管：林主管（虛構）"}</option>
-          </select>
-        </label>
+      {/* F-280／F-281：「LLM：…」「重置 Demo」「檢視身分」只留在流程 R 示範頁；財管、授信改到管理員的使用者選單 */}
+      {!(wealth || credit) && (
+        <>
+          <div className="provider" title={health?.llm_error ?? ""}>
+            LLM：{health ? `${health.llm_provider}${health.model ? ` (${health.model})` : ""}` : "…"}
+            {health?.llm_error && <span className="badge badge-err">設定錯誤</span>}
+          </div>
+          <button className="btn-reset" disabled={busy} onClick={onReset}>
+            重置 Demo
+          </button>
+        </>
       )}
     </header>
   );

@@ -12,7 +12,7 @@ from typing import Any
 from ..bank.store import BankError
 from .proposal import Proposal
 
-ADVISOR_NAME = "周理專（虛構）"
+ADVISOR_NAME = "周理專"
 
 
 def wealth_store():

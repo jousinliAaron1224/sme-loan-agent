@@ -48,7 +48,7 @@ def test_T_HN_017_every_file_marked_fictional():
     for c in load("clients")["items"]:
         assert "（虛構）" in c["name"]
     for a in load("advisors")["items"]:
-        assert "（虛構）" in a["name"]
+        assert "虛構" not in a["name"]   # F-254：行員姓名不加「（虛構）」
 
 
 def test_T_HN_017_products_complete():

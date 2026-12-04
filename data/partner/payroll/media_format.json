@@ -1,0 +1,8 @@
+{
+ "note": "示範媒體檔格式（批次轉帳使用的資料檔）。固定長度，以 cp950 位元組計；本格式為示範格式，實際格式依本行規定。",
+ "encoding": "cp950",
+ "length": 80,
+ "header": [["type", 1], ["tax_id", 8], ["account", 14], ["date", 7], ["memo", 14]],
+ "detail": [["type", 1], ["seq", 6], ["bank", 3], ["branch", 4], ["account", 16], ["amount", 13], ["id_no", 10], ["emp_no", 10]],
+ "trailer": [["type", 1], ["count", 6], ["total", 15]]
+}

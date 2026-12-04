@@ -432,7 +432,7 @@ def build_cases(rng: random.Random, borrowers: dict, fin: list[dict], collateral
                 short_debt: dict[str, int]) -> list[dict]:
     wc_caps = {cid: wc_cap_financials(fin, cid, short_debt.get(cid, 0)) for cid in BORROWERS}
     rp = {cid: b["responsible_person"] for cid, b in borrowers.items()}
-    base = {"rm_id": "RM01", "rm_name": "陳經理（虛構）", "status": "draft"}
+    base = {"rm_id": "RM01", "rm_name": "陳經理", "status": "draft"}
     cases = [
         {"case_id": "CR-001", "customer_id": "B010", **base, "requested_amount": 5_000_000,
          "facility_type": "working_capital", "purpose_code": "inventory_purchase",

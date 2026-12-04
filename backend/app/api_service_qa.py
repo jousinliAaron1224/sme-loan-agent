@@ -174,7 +174,7 @@ def _batch(ids: list[str], user: dict | None) -> Iterator[str]:
 
 def request_actor_from(user: dict | None) -> tuple[str, str | None]:
     from .auth.deps import actor_of
-    return actor_of(user, "客服主管（虛構）")
+    return actor_of(user, "客服主管")
 
 
 @router.post("/batch/run")
@@ -194,7 +194,7 @@ class CoachingIn(BaseModel):
 def patch_coaching(call_id: str, body: CoachingIn, request: Request) -> dict:
     from .wealth import audit
     c = _call(call_id)
-    name, uid = request_actor(request, "客服主管（虛構）")
+    name, uid = request_actor(request, "客服主管")
     try:
         engine.update_coaching(c.call_id, body.items, body.note, name)
     except QAError as exc:

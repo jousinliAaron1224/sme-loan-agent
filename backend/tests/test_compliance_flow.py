@@ -181,7 +181,7 @@ def test_T_HN_080_only_head_can_sign(client, officer, head, no_network):
     events = events_of(client.post(f"/api/actions/{card['action_id']}", headers=head, json={"session_id": sid, "approve": True}))
     assert any(e["type"] == "tool_result" and e["tool"] == "submit_opinion" and e["ok"] for e in events)
     c = case_json(client, "CP-001", head)
-    assert c["locked"] and c["status"] == "signed" and c["opinion"]["signed_by"] == "許主管（虛構）"
+    assert c["locked"] and c["status"] == "signed" and c["opinion"]["signed_by"] == "許主管"
     fid = c["findings"][0]["finding_id"]
     assert client.patch(f"/api/compliance/reviews/CP-001/findings/{fid}", headers=head,
                         json={"decision": "reject", "reason": "x"}).status_code == 409

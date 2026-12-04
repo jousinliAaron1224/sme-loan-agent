@@ -138,5 +138,5 @@ def test_F94_audit_records_logged_in_user(client, no_network):
     res = client.post(f"/api/credit/reports/{r.report_id}/review/{q['question_id']}/answer", json={"answer": "已補他行存摺（模擬）"})
     assert res.status_code == 200, res.text
     entry = [e for e in client.get(f"/api/credit/reports/{r.report_id}/audit").json() if e["action"] == "answer_review"][-1]
-    assert entry["actor_id"] == "RM01" and entry["actor"] == "陳經理（虛構）"
+    assert entry["actor_id"] == "RM01" and entry["actor"] == "陳經理"
     assert {"at", "actor", "action", "proposal_id", "detail"} <= set(entry)

@@ -5,7 +5,7 @@ import { FactsProvider } from "../components/Evidence";
 import Panels, { type Send } from "../components/Panels";
 import Progress from "../components/Progress";
 import type { Confirm, Focus, State } from "../types";
-import { ChatLog, Composer, useAct, useUi } from "../ui";
+import { ChatLog, Chips, Composer, useAct, useUi } from "../ui";
 
 export default function Customer({ viewer }: { viewer: React.ReactNode }) {
   const ui = useUi();
@@ -63,7 +63,7 @@ export default function Customer({ viewer }: { viewer: React.ReactNode }) {
         {!s.started ? (
           <main className="home">
             <div className="hello">{s.chat.map((m) => m.who === "agent" ? <p key={m.id}>{m.text}</p> : <div key={m.id} className="msg me"><div className="bub">{m.text}</div></div>)}</div>
-            {s.chat[s.chat.length - 1]?.options?.length > 0 && !busy && <div className="chips">{s.chat[s.chat.length - 1].options.map((o) => <button key={o} className="chip" onClick={() => chat(o)}>{o}</button>)}</div>}
+            {s.chat[s.chat.length - 1]?.options?.length > 0 && !busy && <Chips options={s.chat[s.chat.length - 1].options} pick={chat} />}
             <Composer big placeholder="因年底訂單增加，擬申請 500 萬元購置木料" busy={busy} onSend={chat} />
           </main>
         ) : (

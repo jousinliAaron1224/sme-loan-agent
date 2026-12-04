@@ -99,7 +99,7 @@ function baseCases(): ReviewCase[] {
       versions: [version(1, "sample", ["新戶首刷禮 最高 10% 回饋\n活動期間 2026/12/1～2027/2/28，回饋上限 500 元\n謹慎理財 信用至上\n循環信用年利率 6.75%～15%\n客服 0800-000-000；金融消費評議中心 0800-789-885"])],
       findings: [],
       warnings_check: [{ text: "謹慎理財 信用至上", ok: true, rule_id: "R-CP12" }, { text: "循環信用年利率區間", ok: true, rule_id: "R-CP12" }],
-      opinion: opinion({ suggested: "approve", chosen: "approve", comment: "條件揭露完整。", summary: "未發現違反事項。", reviewer: "吳法遵（虛構）", signed_by: "許主管（虛構）", signed_at: "2026-11-29T15:00:00" }),
+      opinion: opinion({ suggested: "approve", chosen: "approve", comment: "條件揭露完整。", summary: "未發現違反事項。", reviewer: "吳法遵", signed_by: "許主管", signed_at: "2026-11-29T15:00:00" }),
     },
   ];
   return raw.map(recount);
@@ -358,7 +358,7 @@ export function mockClient(getView: () => string): CpClient {
       const c = findCase(caseId);
       if (c.locked) throw new CpError("已核決", 409);
       const conclusion = body.conclusion as Conclusion;
-      c.opinion = opinion({ ...c.opinion, chosen: conclusion, comment: body.comment, reviewer: c.opinion.reviewer || "吳法遵（虛構）" });
+      c.opinion = opinion({ ...c.opinion, chosen: conclusion, comment: body.comment, reviewer: c.opinion.reviewer || "吳法遵" });
       c.status = "awaiting_sign";
       c.session_id = c.session_id || `demo-${c.case_id}`;
       const id = `act-${seq++}`;
@@ -454,15 +454,15 @@ export function mockClient(getView: () => string): CpClient {
         const c = findCase(a.id);
         c.status = "signed";
         c.locked = true;
-        c.opinion = opinion({ ...c.opinion, signed_by: "許主管（虛構）", signed_at: `${TODAY}T16:00:00` });
+        c.opinion = opinion({ ...c.opinion, signed_by: "許主管", signed_at: `${TODAY}T16:00:00` });
         on({ type: "tool_result", call_id: actionId, tool: "submit_opinion", ok: true, summary: `已核決：${c.opinion.chosen_label}`, result: {} });
       } else {
         const r = findReg(a.id);
         r.status = "noticed";
         const by = new Map<string, string[]>();
         r.obligations.filter((o) => o.coverage !== "covered").forEach((o) => by.set(o.owner_dept, [...(by.get(o.owner_dept) ?? []), o.ob_id]));
-        notices = [...notices, { notice_id: `RN-${r.reg_id.replace("-", "")}-01`, reg_id: r.reg_id, title: r.title, created_at: TODAY, officer: "吳法遵（虛構）",
-          signed_by: "許主管（虛構）", items: [...by].map(([dept, ob_ids]) => ({ dept, due: "2026-12-30", ob_ids })) }];
+        notices = [...notices, { notice_id: `RN-${r.reg_id.replace("-", "")}-01`, reg_id: r.reg_id, title: r.title, created_at: TODAY, officer: "吳法遵",
+          signed_by: "許主管", items: [...by].map(([dept, ob_ids]) => ({ dept, due: "2026-12-30", ob_ids })) }];
         on({ type: "tool_result", call_id: actionId, tool: "create_notice", ok: true, summary: "通報單已發出", result: {} });
       }
       on({ type: "done", status: "completed" });

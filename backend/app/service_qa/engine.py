@@ -237,7 +237,7 @@ def send_coaching(call_id: str, actor: dict | None, store: ServiceQAStore | None
         raise QAError("這通還沒有輔導卡")
     if c.coaching.status == "sent":
         raise QAError("輔導卡已經送出")
-    name, uid = actor_of(actor, "客服主管（虛構）")
+    name, uid = actor_of(actor, "客服主管")
     with st.lock:
         c.coaching.status, c.coaching.sent_at, c.coaching.sent_by = "sent", _now(), name
     audit.append(name, "send_coaching", c.call_id,
@@ -280,7 +280,7 @@ def escalate(call_id: str, actor: dict | None, request: Any = None, note: str = 
     excerpt = "\n".join(lines)
     title = f"客服通話 {c.call_id} 不當推銷話術（客服品質轉送）"
     doc_type = "fund" if "基金" in excerpt else ("insurance" if "保險" in excerpt else "other")
-    name, uid = actor_of(actor, "客服主管（虛構）")
+    name, uid = actor_of(actor, "客服主管")
     case_id, mock = "", False
     try:
         from ..api_compliance import CreateIn, create_review

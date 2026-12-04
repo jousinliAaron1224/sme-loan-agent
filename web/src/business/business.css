@@ -203,3 +203,18 @@
 .business-root { min-height: calc(100vh - var(--site-nav-h, 60px)); }
 .business-root .app { height: calc(100vh - var(--site-nav-h, 60px)); }
 @media (max-width: 820px) { .business-root .app { height: auto; min-height: calc(100vh - var(--site-nav-h, 60px)); } }
+/* 對話選項「其他」的自行輸入框 */
+.business-root .composer.other { border: 0; padding: 8px 0 0; max-width: 520px; }
+/* 應備文件：說明與取得管道改為懸停（或鍵盤聚焦、點按）時的氣泡 */
+.business-root .doc .tip { position: relative; display: inline-block; cursor: help; border-bottom: 1px dotted #bbb; outline: none; }
+.business-root .doc .tip .bubble { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 20; width: max-content; max-width: 320px; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 400; line-height: 1.5; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: normal; }
+.business-root .doc .tip:hover .bubble, .business-root .doc .tip:focus .bubble, .business-root .doc .tip:focus-within .bubble { display: block; }
+.business-root .doc .tip:focus-visible { border-bottom-color: var(--ink); }
+
+/* 薪資轉帳（模組元件） */
+.business-root .tablewrap { overflow-x: auto; }
+.business-root .roster .ff td, .business-root .roster .ff th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.business-root .roster tr.bad-row td { background: #fff8e6; }
+.business-root .roster td.bad-cell { background: #ffe9b3; }
+.business-root .roster td input { width: 9.5em; padding: 3px 6px; }
+.business-root pre.media { font-size: 12px; background: #f6f6f7; border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow-x: auto; margin: 0; }

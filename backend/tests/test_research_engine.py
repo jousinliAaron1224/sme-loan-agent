@@ -261,7 +261,7 @@ def test_T_HN_112_citation_parsing():
 # ---------------------------------------------------------------- store
 def test_store_reports_and_reset(store):
     assert [r.report_id for r in store.reports()] == ["RS-2026-11", "RS-2026-10"]
-    rep = store.create_report(author="江研究（虛構）", author_id="RS01")
+    rep = store.create_report(author="江研究", author_id="RS01")
     assert rep.report_id == "RS-2026-11" and [s.section_id for s in rep.sections] == [f"s{i}" for i in range(9)]
     rep.section("highlights").fact_text = "改過"
     assert rstore.reset().report("RS-2026-11").section("highlights").fact_text == ""

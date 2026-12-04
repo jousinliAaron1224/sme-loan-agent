@@ -24,7 +24,8 @@ def tool(name: str, desc: str, props: dict | None = None, required: list[str] | 
 
 
 @tool("save_fields", "把客戶說到的申貸條件填進表單（只填客戶明確提到的），由客戶按下一步確認",
-      {"purpose": {"type": "string", "enum": ["working_capital", "capex", "startup", "green"], "description": "買料發薪備貨＝working_capital；設備裝修＝capex；開業＝startup；節能＝green"},
+      {"purpose": {"type": "string", "enum": ["working_capital", "capex", "startup", "green", "other"], "description": "買料發薪備貨＝working_capital；設備裝修＝capex；開業＝startup；節能＝green；客戶訊息以「其他：」開頭＝other"},
+       "purpose_note": {"type": "string", "description": "purpose 為 other 時必填：「其他：」後客戶自行輸入的用途原文"},
        "amount": {"type": "integer", "description": "新台幣元"}, "industry": {"type": "string"}, "years": {"type": "integer"}, "collateral": {"type": "boolean"}})
 def _save(a):
     if not flow.drafting():

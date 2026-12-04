@@ -196,7 +196,7 @@ def test_T_HN_124_send_coaching_needs_supervisor_and_escalate(sqa, client):
     card = next(e for e in ev if e["type"] == "confirmation_required")
     ev = events_of(client.post(f"/api/actions/{card['action_id']}", json={"session_id": card["session_id"], "approve": True}))
     sent = next(e for e in ev if e["type"] == "coaching_sent")
-    assert sent["coaching"]["status"] == "sent" and sent["coaching"]["sent_by"] == "何主管（虛構）"
+    assert sent["coaching"]["status"] == "sent" and sent["coaching"]["sent_by"] == "何主管"
     assert ev[-1]["status"] == "completed"
     assert client.patch("/api/service-qa/calls/QA-02/coaching", json={"note": "改"}).status_code == 409
 

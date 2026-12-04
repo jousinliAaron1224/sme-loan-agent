@@ -17,7 +17,11 @@ FIELDS = ["purpose", "amount", "industry", "years", "collateral"]
 FIELD_LABEL = {"purpose": "資金用途", "amount": "申請金額", "industry": "產業別", "years": "營運年資", "collateral": "擔保品"}
 QUESTION = {"purpose": "請問本次申請資金的主要用途為何？", "amount": "請問您本次預計規劃的融資額度需求大約是多少？", "industry": "請簡述貴公司的核心營業項目、主要產品/服務內容。",
             "years": "請問貴公司設立登記至今的營運年資為何？", "collateral": "請問貴公司或負責人是否有可提供擔保之不動產或定期存款？"}
-OPTIONS = {"purpose": ["購料、薪資、備貨", "購置設備", "創業開辦", "節能減碳"], "collateral": ["無擔保品", "有擔保品"]}
+OTHER = "其他："  # 選項結尾是全形冒號＝點了由客戶自行輸入，送出「其他：（客戶輸入）」
+OPTIONS = {"purpose": ["購料、薪資、備貨", "購置設備", "創業開辦", "節能減碳", OTHER], "collateral": ["無擔保品", "有擔保品"]}
+FORM_FIELDS = [k for k in FIELDS if k != "purpose"]  # 資金用途只在對話詢問，工作頁不重複
+# 「其他」的用途：只用來比對方案，對不到就以營運週轉評估（實際用途由授信人員確認）
+KIND = [("green", "太陽能|節能|減碳|綠能"), ("startup", "創業|開店|開辦"), ("capex", "設備|機器|機台|廠房|裝修")]
 PREFILL = {"D01": "授信申請書", "D07": "同一關係人資料表", "D09": "信用保證申請書"}
 SLOTS = ["今天 14:00–16:00", "今天 16:00–17:30", "明天 10:00–12:00", "明天 14:00–16:00"]
 
@@ -46,7 +50,7 @@ def begin() -> None:
 
 def _validate(key: str, value):
     if key == "purpose":
-        if value not in store.purpose_labels():
+        if value != "other" and value not in store.purpose_labels():
             raise ActionError("請選擇資金用途")
         return value
     if key in ("amount", "years"):
@@ -74,21 +78,28 @@ def save_answers(answers: dict, src: str = "user") -> dict:
     if s["stage"] == "submitted":
         raise ActionError("申請已送出，如需修改請預約行員回電")
     got = {k: _validate(k, v) for k, v in answers.items() if k in FIELDS and v is not None}
+    if got.get("purpose") == "other":
+        note = clean_text(str(answers.get("purpose_note") or "")).strip()[:30]
+        if not note:
+            raise ActionError("請簡述本次資金的具體用途")
+        s["answers"]["purpose_note"] = note
+    elif "purpose" in got:
+        s["answers"].pop("purpose_note", None)
     s["answers"] |= got
     s["answer_src"] |= dict.fromkeys(got, src)
     if "amount" in got:
         s["requested_amount"] = got["amount"]
     if "purpose" in got:
-        capex = got["purpose"] in ("capex", "green")
+        capex = purpose_kind() in ("capex", "green")
         base = store.case(CASE_ID)
         s["facility_type"] = "capex" if capex else "working_capital"
         same = base["facility_type"] == s["facility_type"]
         s["purpose_code"] = None if same else "equipment"
-        s["purpose_text"] = None if same else store.purpose_labels()[got["purpose"]]
+        s["purpose_text"] = s["answers"]["purpose_note"] if got["purpose"] == "other" else None if same else store.purpose_labels()[got["purpose"]]
     if s["product_code"] and s["requested_amount"] and s["requested_amount"] > store.product(s["product_code"])["amount_max"]:
         s["product_code"] = None  # 金額超過原方案上限，回到方案步驟重選
     for k in got:
-        state.audit(OWNER if src == "user" else AI, f"填寫{FIELD_LABEL[k]}", str(got[k]))
+        state.audit(OWNER if src == "user" else AI, f"填寫{FIELD_LABEL[k]}", s["answers"]["purpose_note"] if got[k] == "other" else str(got[k]))
     return got
 
 
@@ -104,13 +115,22 @@ def next_prompt() -> str:
 
 
 def short_purpose() -> str:
-    return store.purpose_labels()[state.get()["answers"]["purpose"]].split("（")[0]
+    a = state.get()["answers"]
+    return a.get("purpose_note", "") if a["purpose"] == "other" else store.purpose_labels()[a["purpose"]].split("（")[0]
+
+
+def purpose_kind() -> str:
+    """比對方案用的用途類別；「其他」依客戶輸入的文字歸類，對不到就視為營運週轉。"""
+    a = state.get()["answers"]
+    if a.get("purpose") != "other":
+        return a.get("purpose")
+    return next((k for k, pat in KIND if re.search(pat, a.get("purpose_note", ""))), "working_capital")
 
 
 def profile() -> dict:
     s, b = state.get(), store.borrower(CID)
     a = s["answers"]
-    return {"purpose": a["purpose"], "amount": s["requested_amount"], "years": a["years"], "has_collateral": a["collateral"],
+    return {"purpose": purpose_kind(), "amount": s["requested_amount"], "years": a["years"], "has_collateral": a["collateral"],
             "employees": b["employees"], "is_sme": b["is_sme"], "tenor_months": s["tenor_months"] or store.case(CASE_ID)["tenor_months"]}
 
 
