@@ -84,6 +84,7 @@ def view(focus: dict | None = None, callback: bool = False) -> dict:
            "module": next((m["name"] for m in registry.active() if m["id"] == s["module"]), ""), "chat": s["chat"], "panels": panels, "steps": steps, "at": s["at"], "progress": nodes,
            "parked": [{"index": i, "label": "已送出的申請" if p["stage"] == "submitted" else "填寫中的申請"} for i, p in enumerate(s["parked"])],
            "callback": s["callback"]["slot"] if s["callback"] else None, "slots": h.SLOTS, "situation": h.situation(), "focus": focus, "open_callback": callback}
+    out["module_id"] = s["module"] or ""  # 企業服務首頁（#/business）判斷目前在哪個模組
     out["facts"] = f.public(used(panels) | used(steps) | used(nodes))
     return clean(out)
 

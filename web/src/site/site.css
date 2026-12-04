@@ -107,3 +107,25 @@
   .site-soon-grid { grid-template-columns: 1fr; }
   .site-page.site-hero h1 { font-size: 34px; }
 }
+
+/* ---- 企業端首頁 #/business：四項服務卡片（版型同個人端，可點） ---- */
+.site-svc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.site-svc {
+  position: relative; display: flex; flex-direction: column; gap: 10px;
+  padding: 26px 22px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+  box-shadow: var(--card-shadow); color: var(--ink); text-decoration: none;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.site-svc:hover { border-color: var(--brand); box-shadow: 0 8px 26px rgba(200, 22, 29, .12); transform: translateY(-2px); }
+.site-svc:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.site-svc-icon { color: var(--brand); }
+.site-svc-title { font-size: 19px; font-weight: 700; }
+.site-svc-desc { flex: 1; font-size: 14px; line-height: 1.6; color: var(--muted); }
+.site-svc-go { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--brand); }
+.site-svc-badge {
+  position: absolute; top: 16px; right: 16px; font-size: 12px; padding: 2px 10px;
+  border-radius: 999px; background: var(--brand-soft); color: var(--brand);
+}
+@media (max-width: 720px) {
+  .site-svc-grid { grid-template-columns: 1fr; }
+}

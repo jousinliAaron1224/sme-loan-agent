@@ -4,10 +4,11 @@ import { call } from "../api";
 import { FactsProvider } from "../components/Evidence";
 import Panels, { type Send } from "../components/Panels";
 import Progress from "../components/Progress";
+import { bizService } from "../services";
 import type { Confirm, Focus, State } from "../types";
 import { ChatLog, Chips, Composer, useAct, useUi } from "../ui";
 
-export default function Customer({ viewer }: { viewer: React.ReactNode }) {
+export default function Customer({ viewer, start }: { viewer: React.ReactNode; start?: string }) {
   const ui = useUi();
   const act = useAct();
   const [s, set] = useState<State | null>(null);
@@ -37,6 +38,28 @@ export default function Customer({ viewer }: { viewer: React.ReactNode }) {
     const t = setTimeout(() => setFocus(null), 4500);
     return () => clearTimeout(t);
   }, [focus]);
+  // 從企業服務首頁點卡片進來（#/business/<模組 id>）：還沒開始就代客戶送出該服務的第一句話；
+  // 正在辦別的業務時，先確認「開啟新對話」再開始；已經在同一個模組就接著辦。
+  const kicked = useRef(false);
+  useEffect(() => {
+    if (!s || kicked.current || !start) return;
+    kicked.current = true;
+    const svc = bizService(start);
+    if (!svc || (s.started && s.module_id === start)) return;
+    const open = async () => {
+      const text = svc.opener;
+      if (!text) return;
+      inflight.current++;
+      setBusy(true);
+      set((p) => p && { ...p, chat: [...p.chat, { id: -1, who: "owner", text, at: "", facts: {}, step: "", options: [] }] });
+      try { apply((await call<{ state: State }>("/customer/chat", { text })).state); } catch (e) { ui.fail(e); }
+      setBusy(false);
+      inflight.current--;
+    };
+    if (s.started) act("/customer/event", { event: "new_chat", value: {} }, (r) => { apply(r.state); open(); });
+    else open();
+    // eslint-disable-next-line
+  }, [s]);
   if (!s) return <Header />;
 
   const track = async (f: () => Promise<unknown>) => { inflight.current++; try { await f(); } finally { inflight.current--; } };
@@ -52,6 +75,9 @@ export default function Customer({ viewer }: { viewer: React.ReactNode }) {
     } catch (e) { ui.fail(e); call<State>("/customer").then(set).catch(() => {}); }
     setBusy(false);
   });
+  // 首頁開場是企業貸款的問句；進到其他模組時從客戶第一句話開始顯示
+  const first = s.chat.findIndex((m) => m.who === "owner");
+  const shown = s.module_id && s.module_id !== "sme-loan" && first > 0 ? s.chat.slice(first) : s.chat;
   const goto = async (panel: string, component: string, field: string) => { await send("open", { panel }); setFocus({ panel, component, field }); };
 
   return (
@@ -68,7 +94,7 @@ export default function Customer({ viewer }: { viewer: React.ReactNode }) {
           </main>
         ) : (
           <main className="cust">
-            <section className="pane chat"><ChatLog list={s.chat} busy={busy} editable={editable} edit={(step) => send("goto", { step })} pick={chat} /><Composer placeholder="擔保品是什麼？" busy={busy} onSend={chat} /></section>
+            <section className="pane chat"><ChatLog list={shown} busy={busy} editable={editable} edit={(step) => send("goto", { step })} pick={chat} /><Composer placeholder="擔保品是什麼？" busy={busy} onSend={chat} /></section>
             <section className="pane work"><FactsProvider value={s.facts}>
               <div className="scroll">
                 {s.progress.length > 0 && <Progress nodes={s.progress} act={(b) => goto(b.panel, b.component, b.field)} questions={() => goto("qa", "qa", "")} />}
@@ -91,7 +117,7 @@ function Header({ module, children }: { module?: string; children?: React.ReactN
       {/* F-320：「示範資料」標籤拿掉 */}
       <span className="grow" />
       {children}
-      <nav className="exit"><a href="#/">回首頁</a></nav>
+      <nav className="exit"><a href="#/business">企業服務</a><a href="#/">回首頁</a></nav>
     </header>
   );
 }

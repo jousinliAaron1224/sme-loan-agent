@@ -20,7 +20,7 @@ export interface Step {
 }
 export interface State {
   steps: Step[]; at: string; parked: { index: number; label: string }[];
-  epoch: number; company: string; started: boolean; stage: string; module: string; chat: Msg[]; panels: Panel[]; progress: Node[]; callback: string | null;
+  epoch: number; company: string; started: boolean; stage: string; module: string; module_id?: string; chat: Msg[]; panels: Panel[]; progress: Node[]; callback: string | null;
   slots: string[]; situation: string[]; facts: Facts; focus: Focus | null; open_callback: boolean;
 }
 export interface DocItem {

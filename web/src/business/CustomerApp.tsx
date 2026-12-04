@@ -9,17 +9,18 @@
 //   5. Evidence.tsx 判斷彈窗時只看 .business-root 裡的 .scrim。
 //   6. 外面由官網外框（web/src/site/）套頂部導覽與頁尾。
 //   7. F-320：pages/Customer.tsx 頁首拿掉「示範資料」標籤。
+//   8. 企業服務首頁（#/business）點卡片進來時帶 start＝模組 id，Customer 依 services.ts 開啟該模組。
 // 註：檔內的 F-40／F-41／F-42 是組員 repo 的功能編號，不是本 repo 的。
 import { EvidenceProvider } from "./components/Evidence";
 import Customer from "./pages/Customer";
 import { UiProvider } from "./ui";
 import "./business.css";
 
-export function CustomerApp() {
+export function CustomerApp({ start }: { start?: string }) {
   // 憑證檢視器在最外層：表單視窗與側欄裡的數字也要能點
   return (
     <div className="business-root">
-      <EvidenceProvider>{(viewer) => <UiProvider><Customer viewer={viewer} /></UiProvider>}</EvidenceProvider>
+      <EvidenceProvider>{(viewer) => <UiProvider><Customer viewer={viewer} start={start} /></UiProvider>}</EvidenceProvider>
     </div>
   );
 }

@@ -1060,6 +1060,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/pages/` | 頁面 | |
 | `web/src/pages/HomePage.tsx` | 首頁（F-222、F-260、F-251） | 大標（64px／手機 34px）＋個人／企業／其他三張一樣大的卡片，垂直置中；副標與三個特色已刪 |
 | `web/src/pages/PersonalPage.tsx` | 個人端骨架（F-224） | 三張灰色「即將推出」卡片 |
+| `web/src/pages/BusinessPage.tsx` | 企業端首頁 `#/business` | 四張服務卡片（企業貸款、企業開戶、薪資轉帳、進口開狀），點了進 `#/business/<模組 id>`；進行中的模組標「填寫中」 |
 | `web/src/other/` | 官網「其他」：AI 小幫手（F-260～F-275） | 呼叫 `/api/public/guide/*`（不帶 token） |
 | `web/src/other/OtherPage.tsx` | `#/other` 頁 | |
 | `web/src/other/GuideChat.tsx` | 對話畫面 | `#/other` 與浮動抽屜共用；吃 `text_delta`、`choices`、`feature_cards`、`emergency_card`、`handoff_form`、`done`、`error` |
@@ -1081,6 +1082,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/CustomerApp.tsx` | 對外元件 | 包 `.business-root`、引入 `business.css`；官網 `#/business`，外面套官網外框；檔頭列出整合時的改動 |
 | `web/src/business/api.ts` | API | 一般 `fetch`（不帶行員 token）打 `/api/partner/*`；需要確認的動作 409 帶 `{confirm}`；憑證圖檔 `SOURCE_IMG_BASE`＝`/api/partner/source-images/` |
 | `web/src/business/types.ts` | 型別 | 照抄 |
+| `web/src/business/services.ts` | 企業服務清單 | 卡片文字與點卡片後代客戶送出的第一句話（企業貸款沒有，直接顯示原開場）；`Customer.tsx` 依 `start` 開啟模組 |
 | `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
 | `web/src/business/modules/` | 各模組自己的工作頁元件 | |
 | `web/src/business/modules/biz-account/` | 企業開戶元件 | |
