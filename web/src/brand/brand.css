@@ -1,0 +1,31 @@
+/* 官網色票（F-221）：從 frontend/src/styles.css 的 :root 複製（F-80 紅白配色，README 14.2，工程預設，不是官方色碼）。
+   鐵律 31：不 import frontend/ 的檔，兩邊各一份；改色要兩邊一起改。 */
+:root {
+  --bg: #F6F6F7;
+  --panel: #FFFFFF;
+  --ink: #222222;
+  --muted: #6B6B6B;
+  --line: #E6E1E1;
+  --brand: #C8161D;
+  --brand-dark: #9F1218;
+  --brand-soft: #FDECEC;
+  --brand-tint: #FFF7F7;
+  --warn: #b26a00;
+  --warn-soft: #fff4e0;
+  --block: #7A0E12;
+  --block-soft: #F9E3E4;
+  --ok: #2E7D4F;
+  --ok-soft: #E6F2EA;
+  --err: var(--block);
+  --err-soft: var(--block-soft);
+  --card-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+  /* 官網外框：頂部導覽高度（企業端用它扣掉工作區高度） */
+  --site-nav-h: 60px;
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.55; }
