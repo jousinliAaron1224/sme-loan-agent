@@ -1,37 +1,10 @@
-"""授信引導式工作頁的 mock 劇本（CR-001／CR-002／CR-003）：Agent 提問句、步驟間總結句、選項、預備回覆、補件通知。
+"""授信引導式工作頁的固定文字表（CR-001／CR-002／CR-003）：停止原因、完成摘要、疑點問句與預備回覆、承諾條件、補件通知。
 
-階段 2 搬進 `backend/app/llm/providers/mock_guided.py` 的授信段落（待對齊 S0）；在那之前 `credit/guided.py` 直接讀這裡。
+Agent 的提問句、總結句、打字發問的回答在 `backend/app/llm/providers/mock_guided.py` 的授信段落。
 文字規範（docs/changes/變更_20261204_文字撰寫規範.md）：專業、簡潔、不口語化；每則 Agent 訊息 ≤ 60 字、最多一個問句、
 選項 2～4 個；金額用萬元。數字一律由 `guided.py` 從工具結果帶入，這裡只放句型。
 """
 from __future__ import annotations
-
-# ---------------------------------------------------------------- 進到每一步時 Agent 的提問（{} 由程式帶入）
-QUESTIONS = {
-    "docs": "文件已齊全，是否開始分析？",
-    "external": "外部查核{result}，是否進入疑點確認？",
-    "findings": "交叉驗證有 {n} 項疑點，請逐項確認原因。",
-    "findings_none": "交叉驗證未發現疑點，是否進入額度試算？",
-    "terms": "建議額度 {amount}、附 {n} 項承諾條件，是否採用？",
-    "review": "AI 審查員提出 {n} 題（high {high} 題），請逐題回覆。",
-    "submit": "報告已依回覆更新，合規檢查無 BLOCK。是否送審查部？",
-    "submitted": "已送審查部，案件狀態：待審查部審查。",
-    "returned": "已退回申請，本案不再往下處理。",
-}
-
-# 進到下一步時的開頭（上一步的總結）；整句超過 60 字就只留下一步的提問
-DONE_PREFIX = "{title}：{summary}。"
-
-# Agent 提問附的選項：(文字, 事件, 值)
-OPTIONS = {
-    "docs": [("開始分析", "next", None), ("查看文件清單", "goto", "docs")],
-    "external": [("進入疑點確認", "next", None), ("查看查核結果", "goto", "external")],
-    "findings_none": [("進入額度試算", "next", None), ("查看分析結果", "goto", "findings")],
-    "terms": [("採用", "accept", None), ("調整", "goto", "terms")],
-    "submit": [("送審", "submit", {"confirm": True}), ("再看一次報告", "goto", "submit")],
-    "submitted": [("查看報告", "goto", "submit"), ("重新開始", "restart", None)],
-    "returned": [("重新開始", "restart", None), ("查看停止原因", "goto", "external")],
-}
 
 # ---------------------------------------------------------------- 停止
 STOP_REASONS = {
@@ -41,24 +14,6 @@ STOP_REASONS = {
     "compliance_block": "合規檢查有 BLOCK：{rules}；請回到額度與條件調整",
     "returned": "已退回申請",
 }
-STOP_MESSAGES = {
-    "docs_missing": "缺 {n} 份文件（{codes}），流程暫停。是否產生補件通知？",
-    "rejected_account": "借戶為拒絕往來戶，本案不能承作。",
-    "interested_unsecured": "利害關係人不得承作無擔保授信，請選擇處理方式。",
-    "compliance_block": "合規檢查有 BLOCK（{rules}），請回到額度與條件調整。",
-}
-STOP_OPTIONS = {
-    "docs_missing": [("產生補件通知", "select", {"field": "action", "value": "notice"}), ("退回申請", "reject", None)],
-    "rejected_account": [("退回申請", "reject", None), ("查看查核結果", "goto", "external")],
-    "interested_unsecured": [("改為十足擔保（定存質押）", "accept", {"choice": "secured"}), ("退回申請", "reject", None)],
-    "compliance_block": [("回到額度與條件", "goto", "terms"), ("查看合規結果", "goto", "review")],
-}
-# 停止時工作頁上的按鈕（跟選項同一組事件）
-STOP_ACTIONS = STOP_OPTIONS
-
-# 改為擔保之後的提問
-AFTER_SECURED = "已改為十足擔保（定存質押）。是否進入疑點確認？"
-
 # ---------------------------------------------------------------- 完成摘要（≤ 30 字）
 SUMMARIES = {
     "docs": "{received}／{required} 份齊全",
@@ -111,17 +66,6 @@ COMMIT_TRIGGERS = ("X-01", "X-02", "X-03")
 # ---------------------------------------------------------------- 補件通知（CR-003；企業主在官網看得到白話待辦，F-231）
 NOTICE = ("{borrower} 您好：本行審核貴公司 {purpose} 申請時，尚缺下列文件：{items}。"
           "請於官網「我的申請」上傳，補齊後本行將接續審核。")
-
-# ---------------------------------------------------------------- 行員打字發問（不推進步驟）：(關鍵字, 回答, 高亮的步驟)
-ASK_RULES = [
-    (("額度", "上限", "350", "週轉金"), "建議額度依營運週期試算：週轉金建議上限 {wc_cap}，申請額度超過上限 1.5 倍會被合規檢查擋下。", "terms"),
-    (("利害關係人", "擔保", "定存"), "依 KB-CR-05，本行利害關係人只能承作擔保授信，條件不得優於同類授信對象。", "external"),
-    (("401", "營收", "疑點", "交叉"), "三流交叉驗證比對財報營收、401 銷項與本行入帳；差異超過門檻列為疑點。", "findings"),
-    (("文件", "補件", "缺"), "應備文件依 KB-CR-03 清單檢查；缺件時流程暫停，可產生補件通知。", "docs"),
-    (("審查員", "high"), "AI 審查員獨立審查報告；high 問題須由 RM 回覆後才能送審。", "review"),
-    (("核決", "層級"), "核決層級依 KB-CR-04 核決權限表，依金額、擔保與評等決定。", "terms"),
-]
-ASK_FALLBACK = "已收到問題。本案資料與規定請見各步驟的「依據」；目前步驟不變。"
 
 # 依據的中文名稱（知識庫檔名）
 KB_TITLES = {
