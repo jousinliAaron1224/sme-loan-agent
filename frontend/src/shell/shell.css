@@ -10,8 +10,7 @@
 .shell-loading { display: grid; place-items: center; height: 100vh; color: var(--muted); }
 
 /* F-321／F-322（README 21.7、21.10，工程預設）：導覽列 80px；logo 固定在最左、使用者按鈕固定在最右（絕對定位）；
-   導覽項目整組的左緣＝首頁內容區（功能卡片那一排）的左緣：跟 .home-wrap 共用 --content-max／--content-pad。
-   放不下時（logo 右緣＋48px 比內容區左緣還右邊）就取消對齊、緊接在 logo 後面 48px（max() 自動切換）。 */
+   12/4 Brian 改：導覽項目整組改成在整條橫欄置中（不再對齊內容區左緣）；max-width 保證不壓到 logo 與使用者按鈕。 */
 .shell {
   --content-max: 1360px; --content-pad: 48px;
   --shell-brand-end: 258px;   /* logo 區塊右緣（左邊距 24px＋logo 寬 234px，Playwright 量過） */
@@ -29,9 +28,10 @@
 .shell-brand-text b { font-size: 20px; font-weight: 700; color: var(--brand); }
 .shell-brand-text small { font-size: 11px; color: var(--muted); letter-spacing: 1px; }
 .shell-links {
-  display: flex; align-items: stretch; gap: 28px; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none;
-  margin-left: max(calc(var(--shell-brand-end) + 48px), calc((100% - var(--content-max)) / 2 + var(--content-pad)));
-  margin-right: var(--shell-user-w);
+  /* 12/4 Brian 口頭改（F-322 改寫）：導覽項目整組在整條橫欄置中，項目間距加大到 40px；窄螢幕逐級縮（下方 media） */
+  display: flex; align-items: stretch; gap: 40px; min-width: 0; overflow-x: auto; scrollbar-width: none;
+  position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
+  max-width: calc(100% - 2 * var(--shell-brand-end));
 }
 .shell-links a {
   display: inline-flex; align-items: center; padding: 0; font-size: 17px;
@@ -107,7 +107,7 @@
   .shell-brand .auth-lockup-text b { font-size: 16px; }
   .shell-user { right: 12px; }
   .shell-user .um-name { display: none; }
-  .shell-links { gap: 12px; }
+  .shell-links { gap: 12px; position: static; transform: none; max-width: none; margin-left: calc(var(--shell-brand-end) + 16px); margin-right: var(--shell-user-w); }
   .shell-links a { font-size: 14px; }
 }
 @media print { .shell-nav, .shell-flash { display: none !important; } .shell.shell-fill { height: auto; overflow: visible; } .shell-main { padding-bottom: 0; } }
@@ -239,9 +239,10 @@
 
 /* 管理員導覽最多 10 項：放不下時先縮間距到 20px、再縮字到 16px（README 21.7，不換行、不重疊；切換寬度記在 PROGRESS） */
 @media (max-width: 1600px) {
-  .shell-links { gap: 20px; }
+  .shell-links { gap: 32px; }
 }
 @media (max-width: 1440px) {
+  .shell-links { gap: 24px; }
   .shell-links a { font-size: 16px; }
 }
 @media (max-width: 1340px) {

@@ -16,11 +16,11 @@ def test_T_HN_203_nav_size():
     css = _src("frontend/src/shell/shell.css")
     m = re.search(r"\.shell-nav \{[^}]*height: (\d+)px", css)
     assert m and int(m.group(1)) == 80
-    # 中英文之間 4px、中文 22px；導覽項目間距 28px、17px、不換行
+    # 中英文之間 4px、中文 22px；導覽項目間距 40px（12/4 Brian 改，原 28px）、17px、不換行
     assert ".shell-brand .auth-lockup-text { gap: 4px;" in css
     assert ".shell-brand .auth-lockup-text b { font-size: 22px; }" in css
     links = re.search(r"\.shell-links \{[^}]*\}", css).group(0)
-    assert "gap: 28px" in links
+    assert "gap: 40px" in links
     a = re.search(r"\.shell-links a \{[^}]*\}", css).group(0)
     assert "font-size: 17px" in a and "white-space: nowrap" in a
     # logo 最左、使用者按鈕最右（絕對定位，不會被導覽項目擠到）
@@ -30,10 +30,11 @@ def test_T_HN_203_nav_size():
 
 def test_T_HN_204_nav_aligns_with_content():
     css = _src("frontend/src/shell/shell.css")
-    # 導覽項目左緣＝內容區左緣（跟首頁 .home-wrap 共用變數）；放不下時退到 logo 後 48px
+    # 12/4 Brian 改：導覽項目整組在整條橫欄置中（取代「左緣對齊內容區」），不壓到 logo 與使用者按鈕
+    links = re.search(r"\.shell-links \{[^}]*\}", css).group(0)
+    assert "left: 50%" in links and "translateX(-50%)" in links
+    assert "max-width: calc(100% - 2 * var(--shell-brand-end))" in links
     assert "max-width: var(--content-max)" in re.search(r"\.home-wrap \{[^}]*\}", css).group(0)
-    assert "calc((100% - var(--content-max)) / 2 + var(--content-pad))" in css
-    assert "calc(var(--shell-brand-end) + 48px)" in css
 
 
 def test_T_HN_205_list_groups_collapsed_by_default():
