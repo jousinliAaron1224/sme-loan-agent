@@ -24,7 +24,7 @@ export function BusinessPage() {
   return (
     <div className="site-page site-business-page">
       <h1>企業金融</h1>
-      <p className="site-lead">選擇要辦理的業務，AI 一次問一題、逐步整理資料，送出前由您確認，再交由本行人員辦理。</p>
+      <p className="site-lead">請選擇您要辦理的業務</p>
       <div className="site-svc-grid">
         {BIZ_SERVICES.map((c) => (
           <a key={c.id} className="site-svc" href={`#/business/${c.id}`}>
