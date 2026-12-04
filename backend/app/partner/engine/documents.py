@@ -37,6 +37,26 @@ def plain_period(p: str) -> str:
     return f"{y} 年 {int(a)}–{int(b)} 月"
 
 
+def span(periods: list[str]) -> str:
+    """連續的 401 期別合成一段：["2026-05/06", "2026-07/08"] → 2026 年 5–8 月。"""
+    ps = sorted(periods)
+    if not ps:
+        return ""
+    y0, y1 = ps[0][:4], ps[-1][:4]
+    a, b = int(ps[0][5:7]), int(ps[-1][8:10])
+    return f"{y0} 年 {a}–{b} 月" if y0 == y1 and b - a + 1 == 2 * len(ps) else "、".join(plain_period(x) for x in ps)
+
+
+def mismatch(plain: dict, doc: dict, today: str) -> tuple[str, str]:
+    """(已上傳的內容, 應有的內容)：給畫面與對話說明哪裡不對。"""
+    rule = plain.get("freshness") or {}
+    if rule.get("kind") == "vat_periods":
+        return span(doc.get("periods") or []), span(latest_vat_periods(today, rule["count"]))
+    if rule.get("kind") == "months" and doc.get("date"):
+        return f"文件日期 {doc['date']}", f"{rule['max']} 個月內"
+    return "", ""
+
+
 def freshness(plain: dict, doc: dict, today: str) -> tuple[bool, str]:
     """(是否有效, 缺少的期別)。"""
     rule = plain.get("freshness") or {}
@@ -61,15 +81,16 @@ def checklist(case: dict, docs: dict, policy: dict, plain: dict, today: str, tot
         if not (fl.get(d["when"]) or d["code"] in extra):
             continue
         p, doc = plain[d["code"]], docs.get(d["code"])
-        status, lack = "missing", ""
+        status, lack, got, need = "missing", "", "", ""
         if doc:
             ok, lack = freshness(p, doc, today)
             status = "received" if ok else "expired"
+            got, need = mismatch(p, doc, today) if not ok else ("", "")
         period = lack or "、".join(plain_period(x) for x in sorted(latest_vat_periods(today, 2)))
         items.append({"code": d["code"], "name": p["name"], "plain_name": p["plain_name"], "desc": p.get("desc", ""), "where": p["where"],
                       "group": p["group"], "prefill": p.get("prefill", False), "status": status,
                       "reason": REASONS[d["when"]], "basis": d["basis"], "file": (doc or {}).get("file"),
-                      "lack": lack, "todo": "" if status == "received" else p["ask"].format(period=period)})
+                      "lack": lack, "got": got, "need": need, "todo": "" if status == "received" else p["ask"].format(period=period)})
     missing = [i for i in items if i["status"] == "missing"]
     expired = [i for i in items if i["status"] == "expired"]
     return {"items": items, "missing": len(missing), "expired": len(expired),
