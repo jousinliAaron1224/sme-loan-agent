@@ -22,8 +22,10 @@ export interface State {
   steps: Step[]; at: string; parked: { index: number; label: string }[];
   epoch: number; company: string; started: boolean; stage: string; module: string; module_id?: string; chat: Msg[]; panels: Panel[]; progress: Node[]; callback: string | null;
   slots: string[]; situation: string[]; facts: Facts; focus: Focus | null; open_callback: boolean;
+  budget_source?: { source: string; account: string; scope: { start: string; end: string; account_id: string } } | null;
 }
 export interface DocItem {
+  load_label?: string;
   code: string; name: string; plain_name: string; desc: string; where: string; group: string; prefill: boolean; status: "received" | "missing" | "expired";
   file: string | null; todo: string; form: boolean; source: string[];
 }

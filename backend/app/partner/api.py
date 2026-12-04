@@ -21,6 +21,13 @@ from .engine.text import clean
 from .evidence import used
 from .llm.gateway import get_gateway
 from .modules import handlers, registry
+from .modules.personal_finance import agent as finance_agent
+from .modules.personal_finance import ledger as finance_ledger
+from .modules.personal_finance import preferences as finance_preferences
+from .modules.personal_loan import cases as personal_cases
+from .modules.personal_loan import present as personal_present
+from .modules.personal_loan import service as personal
+from .modules.personal_loan import session as personal_session
 from .modules.sme_loan import facts as fx
 from .modules.sme_loan import flow, forms, present, service
 from .modules.sme_loan.const import CID
@@ -52,6 +59,10 @@ router = APIRouter(prefix="/api/partner", route_class=PartnerRoute, tags=["partn
 def reset() -> None:
     """主程式 /api/reset 呼叫：客戶端回 demo 初始狀態。"""
     state.reset()
+    with personal_session.LOCK:
+        personal_session.reset()
+        personal_cases.write({})
+    finance_preferences.reset()
 
 
 @router.get("/health")
@@ -62,7 +73,7 @@ def health():
 
 @router.post("/demo/reset")
 def demo_reset():
-    reset()
+    state.reset()
     return {"ok": True}
 
 
@@ -243,7 +254,95 @@ def source_image(name: str):
     return FileResponse(path, media_type="image/png", headers={"Cache-Control": "no-cache"})
 
 
-# ---------- 銀行端介面（之後和朋友的專案整合） ----------
+# ---------- 個人帳本與健檢 ----------
+@router.get("/personal-finance/ledger")
+def personal_ledger(account_id: str = "", start: str = "", end: str = "", category: str = ""):
+    period = finance_ledger.scope({"account_id": account_id, "start": start, "end": end})
+    return finance_ledger.view(period, finance_preferences.read()["categories"], category)
+
+
+@router.post("/personal-finance/classify")
+def personal_classify(body: dict = Body(...)):
+    if body.get("confirm") is not True:
+        raise ActionError("請先確認交易類別")
+    finance_preferences.classify(body.get("txn_id"), body.get("category"))
+    return {"ok": True}
+
+
+@router.get("/personal-finance/checkup")
+def personal_checkup(account_id: str = "", start: str = "", end: str = ""):
+    period = finance_ledger.scope({"account_id": account_id, "start": start, "end": end})
+    return finance_preferences.checkup(period)
+
+
+@router.post("/personal-finance/checkup")
+def personal_checkup_update(body: dict = Body(...)):
+    period = finance_ledger.scope(body.get("scope"))
+    if not isinstance(body.get("plan"), dict):
+        raise ActionError("請提供健檢設定")
+    return finance_preferences.checkup(period, body["plan"])
+
+
+@router.post("/personal-finance/review")
+def personal_finance_review(body: dict = Body(...)):
+    period = finance_ledger.scope(body.get("scope"))
+    return finance_agent.review(period, "ledger" if body.get("page") == "ledger" else "checkup")
+
+
+# ---------- 個人信貸（獨立對話與案件） ----------
+@router.get("/personal-loan")
+def personal_loan():
+    with personal_session.LOCK:
+        return personal_present.view()
+
+
+@router.post("/personal-loan/chat")
+def personal_loan_chat(body: dict = Body(default={})):
+    text = str(body.get("text") or "").strip()[:500]
+    if not text:
+        raise ActionError("請輸入內容")
+    with personal_session.LOCK:
+        personal_session.say(text, who="owner")
+        result = personal.chat(text) or {}
+        personal_session.save()
+        return {"state": personal_present.view(result.get("focus")), "confirm": result.get("confirm")}
+
+
+@router.post("/personal-loan/event")
+def personal_loan_event(body: dict = Body(default={})):
+    value = body.get("value") if isinstance(body.get("value"), dict) else {}
+    with personal_session.LOCK:
+        personal.event(str(body.get("event")), value, body.get("confirm") is True)
+        personal_session.save()
+        return {"state": personal_present.view()}
+
+
+@router.get("/personal-loan/forms/{code}")
+def personal_loan_form(code: str):
+    with personal_session.LOCK:
+        p = personal.get()
+        if not p["draft"]:
+            raise ActionError("請先確認方案並產生草稿")
+        if code not in ("PL-DRAFT", "PL-INCOME"):
+            raise HTTPException(404, "查無此表單")
+        if p["case_id"]:
+            case = personal_cases.read()[p["case_id"]]
+            form = case["draft"] if code == "PL-DRAFT" else case["attachment_forms"][code]
+        else:
+            form = personal.draft_form() if code == "PL-DRAFT" else personal.attachment_form()
+        return {"form": form, "facts": {}}
+
+
+@router.get("/personal-loan/documents/PL-INCOME")
+def personal_income_document():
+    with personal_session.LOCK:
+        if not personal.get()["draft"]:
+            raise ActionError("請先確認方案")
+        item = personal_present.checklist()["items"][0]
+        return item | {"when": "個人信貸模擬申請", "item": item, "has_form": item["form"]}
+
+
+# ---------- 銀行端介面（由對方專案取件） ----------
 def _bank_auth(token: str) -> None:
     if bank.mode() != "external" or not bank.token() or token != bank.token():
         raise ActionError("銀行端介面沒有開啟")
@@ -254,6 +353,15 @@ def bank_case(x_bank_token: str = Header(default="")):
     _bank_auth(x_bank_token)
     with state.submitted_case():
         return clean(service.package())
+
+
+@router.get("/bank/cases/{case_id}")
+def personal_bank_case(case_id: str, x_bank_token: str = Header(default="")):
+    _bank_auth(x_bank_token)
+    case = personal_cases.read().get(case_id)
+    if case is None:
+        raise HTTPException(404, "查無此個人信貸案件")
+    return personal_cases.public(case)
 
 
 @router.post("/bank/events")

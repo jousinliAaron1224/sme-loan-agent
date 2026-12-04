@@ -31,8 +31,8 @@ interface Saved {
 /** 6.2 開場快速選項：按鈕文字 → 送出的文字 */
 const OPENING: [string, string][] = [
   ["我想開始存錢／理財", "我想開始存錢或理財"],
-  ["規劃退休", "我想規劃退休"],
-  ["帳戶、轉帳問題", "我有帳戶或轉帳的問題"],
+  ["試算個人信貸", "我想試算個人信貸"],
+  ["看帳戶與支出", "我想看帳戶與支出"],
   ["公司需要資金", "我的公司需要資金"],
   ["準備貸款文件", "我要準備貸款文件"],
   ["查申請進度", "我想查申請進度"],
@@ -223,7 +223,9 @@ export function GuideChat({
   };
 
   const go = (c: FeatureEntry, summary: string) => {
-    writeHandoff({ summary: summary.slice(0, 80), feature_id: c.id, feature_name: c.name, route: c.route, created_at: new Date().toISOString() });
+    if (c.segment === "business") {
+      writeHandoff({ summary: summary.slice(0, 80), feature_id: c.id, feature_name: c.name, route: c.route, created_at: new Date().toISOString() });
+    }
     onNavigate?.();
     window.location.hash = c.route.replace(/^#/, "");
   };
@@ -245,8 +247,8 @@ export function GuideChat({
 
   const renderCard = (raw: FeatureCard, summary: string) => {
     const base = catalog.find((f) => f.id === raw.id);
-    const c = { ...base, ...raw } as FeatureEntry & FeatureCard;
-    if (!c.name) return null; // 目錄裡沒有的 id 不畫（鐵律 33，後端也會擋）
+    if (!base) return null; // 目錄裡沒有的 id 不畫（鐵律 33，後端也會擋）
+    const c = { ...raw, ...base };
     const soon = c.status === "coming_soon";
     return (
       <div key={c.id} className={soon ? "guide-card soon" : "guide-card"}>

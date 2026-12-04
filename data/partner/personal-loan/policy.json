@@ -1,0 +1,21 @@
+{
+  "label": "個人信貸模擬條件",
+  "annual_rate": 0.06,
+  "fee": 0,
+  "default_months": 60,
+  "allowed_months": [12, 24, 36, 48, 60, 72, 84],
+  "default_income_drop_ratio": 0.1,
+  "amount_min": 10000,
+  "amount_max": 3000000,
+  "source": "本站 Demo 假設，非銀行報價；本息平均攤還，無開辦費。",
+  "demo": {
+    "purpose": "居家翻修",
+    "amount": 180000,
+    "income": 45000,
+    "expenses": 25000,
+    "existing": 5000,
+    "buffer": 7000,
+    "deferred": 40000,
+    "months": 60
+  }
+}

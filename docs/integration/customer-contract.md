@@ -1,5 +1,11 @@
 # 給組員：客戶端整合進主網站的約定
 
+官網分站後，企業工作台在 `/#/business`，個人信貸在 `/#/personal/loan`。兩者共用 `web/src/business/` 的對話與表單元件，分別連到 `/api/partner/customer` 與 `/api/partner/personal-loan`。個人送件確認使用確認卡的 `action` 和 `params`，客戶頁收到案號後留在案件進度。
+
+後台依既有銀行端 token 契約取件，見 [個人信貸案件交接](../後台交接/個人信貸案件.md)。
+
+## 原客戶端搬移約定
+
 主網站（`banking-agent-hackathon`）會把你的 repo 程式**照抄**進來（後端在 `backend/app/partner/`、前端在 `frontend/src/partner/`、資料在 `data/partner/`），同一個網址、同一個 GitHub 交件。請照這幾點做，之後再整合時才不用改來改去：
 
 1. **API 路徑**：主網站把你的 `/api/x` 掛成 `/api/partner/x`。前端呼叫 API 時請集中在一個檔（例如 `api.ts`）、路徑前綴寫成一個常數，方便整合。

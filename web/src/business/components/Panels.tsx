@@ -1,6 +1,7 @@
 // 照抄自組員客戶端 repo（AI 金融夥伴）frontend/src/components/Panels.tsx，來源 commit 7b59d45；改動見 web/src/business/CustomerApp.tsx 檔頭。
 // F-42 工作頁元件（白名單，共用）。資料由後端 hydrate，前端不自己算數字。
 import { useEffect, useRef, useState } from "react";
+import { LoanCashflow, type LoanComparison } from "../../personal/LoanCashflow";
 import { call } from "../api";
 import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question, Step } from "../types";
 import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
@@ -97,7 +98,7 @@ function PanelView({ p, send, focus, live }: { p: Panel; send: Send; focus: Focu
 const hl = (focus: string, k: string) => (focus === k ? " hl" : "");
 
 // ---------- form ----------
-interface Field { key: string; label: string; kind: "choice" | "select" | "number"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string }
+interface Field { key: string; label: string; kind: "choice" | "select" | "number" | "text"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string; numeric?: boolean }
 function FormView({ c, send, focus }: P) {
   const d = c.data as { fields: Field[]; locked: boolean };
   return (
@@ -108,18 +109,21 @@ function FormView({ c, send, focus }: P) {
 }
 function FieldRow({ f, locked, send, focus }: { f: Field; locked: boolean; send: Send; focus: string }) {
   const set = (value: unknown) => send("field", { key: f.key, value });
-  const shown = f.value == null ? "" : String(f.value / (f.scale ?? 1));
+  const shown = f.value == null ? "" : f.kind === "number" ? String(f.value / (f.scale ?? 1)) : String(f.value);
   const [t, setT] = useState(shown);
-  useEffect(() => { if (f.kind === "number") setT(shown); /* eslint-disable-next-line */ }, [shown]);
+  useEffect(() => { setT(shown); }, [shown]);
   return (
     <div className={`field ${f.src}${hl(focus, f.key)}`} data-f={f.key}>
       <label htmlFor={`f-${f.key}`}>{f.label}</label>
       {f.kind === "choice" && <div className="chips" id={`f-${f.key}`}>{f.options!.map((o) => (
         <button key={o.label} type="button" disabled={locked} aria-pressed={o.value === f.value} className={o.value === f.value ? "chip on" : "chip"} onClick={() => set(o.value)}>{o.label}</button>))}</div>}
-      {f.kind === "select" && <select id={`f-${f.key}`} disabled={locked} value={f.value ?? ""} onChange={(e) => set(e.target.value)}>
+      {f.kind === "select" && <select id={`f-${f.key}`} disabled={locked} value={f.value ?? ""} onChange={(e) => set(f.numeric ? Number(e.target.value) : e.target.value)}>
         {!f.options!.some((o) => o.value === f.value) && <option value={f.value ?? ""}>{f.value ?? ""}</option>}
         {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
-      {f.kind === "number" && <span className="unit"><input id={`f-${f.key}`} type="number" min={0} disabled={locked} value={t} onChange={(e) => setT(e.target.value)}
+      {f.kind === "text" && <input id={`f-${f.key}`} type="text" disabled={locked} maxLength={200} value={t}
+        onChange={(e) => setT(e.target.value)} onBlur={() => { if (t.trim() && t !== shown) set(t); }}
+        onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />}
+      {f.kind === "number" && <span className="unit"><input id={`f-${f.key}`} type="number" min={0} step="any" disabled={locked} value={t} onChange={(e) => setT(e.target.value)}
         onBlur={() => { if (t !== "" && t !== shown) set(Math.round(Number(t) * (f.scale ?? 1))); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />{f.unit}</span>}
     </div>
   );
@@ -148,21 +152,22 @@ function CalcView({ c, focus, live }: P) {
   const body = <dl className="nums big">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>;
   return (
     <div className={`calc${hl(focus, "fee")}`} data-f="fee">
-      <div className="row"><b>{d.name}</b><Code c={d.code} /></div>
+      <div className="row"><b>{d.name}</b>{d.code && <Code c={d.code} />}</div>
       {live.card && live.facts ? <FactsProvider value={live.facts}>{body}</FactsProvider> : body}
     </div>
   );
 }
 
 // ---------- product_cards ----------
-interface Card { code: string; name: string; summary: string; nums: [string, string][]; more: [string, string][]; conditions: string[]; why: string[]; selected: boolean }
+interface Card { code: string; link_code?: boolean; name: string; summary: string; nums: [string, string][]; more: [string, string][]; conditions: string[]; why: string[]; selected: boolean; cashflow?: LoanComparison | null }
 function CardsView({ c, send }: P) {
   const d = c.data as { cards: Card[]; locked: boolean };
   return <>{d.cards.map((p) => (
     <article key={p.code} className={p.selected ? "card sel" : "card"}>
-      <div className="row"><h3>{p.name}</h3><Code c={p.code} /></div>
+      <div className="row"><h3>{p.name}</h3>{p.link_code !== false && <Code c={p.code} />}</div>
       <p><Txt t={p.summary} /></p>
       <dl className="nums plan">{p.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>
+      {p.cashflow && <LoanCashflow comparison={p.cashflow} />}
       <div className="row"><span className="cond">{p.conditions.map((x) => <i key={x}>{x}</i>)}</span>
         {p.selected ? <b className="ok">✓ 已選擇</b> : !d.locked && <button className="btn primary" onClick={() => send("select", { code: p.code })}>選擇方案</button>}</div>
       <Fold><dl className="nums three">{p.more.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl><ul>{p.why.map((w) => <li key={w}><Txt t={w} /></li>)}</ul></Fold>
@@ -188,7 +193,7 @@ function ChecklistView({ c, send, focus }: P) {
                 {i.file && !i.form ? <div><button className="link sm" onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
                 {i.status === "expired" ? <div className="sub">{i.todo}</div> : null}</div>
               {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>檢視表單</button>}
-              {d.editable && (i.prefill ? i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>確認文件</button>
+              {d.editable && (i.prefill ? i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>{i.load_label ?? "確認文件"}</button>
                 : <Upload again={!!i.file} done={i.status === "received"} run={() => send("load", { code: i.code })} />)}
             </div>))}
         </Fold>;

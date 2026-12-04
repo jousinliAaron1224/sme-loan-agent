@@ -73,15 +73,7 @@ export const IconPulse = ({ size }: P) => (
   </Svg>
 );
 
-/** 退休試算 */
-export const IconHourglass = ({ size }: P) => (
-  <Svg size={size}>
-    <path d="M6 3h12M6 21h12" />
-    <path d="M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9" />
-  </Svg>
-);
-
-/** 帳戶與轉帳 */
+/** 帳戶與支出 */
 export const IconTransfer = ({ size }: P) => (
   <Svg size={size}>
     <path d="M4 8h14l-3.5-3.5" />
