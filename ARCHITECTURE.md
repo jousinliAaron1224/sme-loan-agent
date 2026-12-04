@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`3bcf885`
+- 對應 commit：本檔寫成時的基準是「上一個 commit」，見 [PROGRESS 整合時的判斷](PROGRESS.md#整合時的判斷)。基準 commit：`6d532cd`
 
 ## 1. 鳥瞰
 
@@ -1092,7 +1092,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/business/modules/payroll/Payroll.tsx` | `roster_table`（上傳、名單表格、檢核結果與行內修正）、`payfile`（筆數與總金額核對、遮罩預覽、下載示範檔） | 樣式在 `business.css` 尾端 |
 | `web/src/business/modules/biz-account/BizAccount.tsx` | `ba_form`（文字／萬元／選項欄位＋個資同意）、`ubo_table`（股東名冊與實質受益人結果）、`booking`（分行、日期、時段、辦理人） | 在 `components/Panels.tsx` 的 VIEWS 登記 |
 | `web/src/business/pages/` | 頁面 | |
-| `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾） |
+| `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾）；不再有置中開場畫面，未開始時也顯示對話＋工作頁（工作頁空白） |
 | `web/src/business/components/` | 元件 | |
 | `web/src/business/components/Evidence.tsx` | 憑證檢視器 | 照抄 |
 | `web/src/business/components/Panels.tsx` | 工作面板 | 照抄 |

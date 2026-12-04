@@ -6,7 +6,7 @@ import Panels, { type Send } from "../components/Panels";
 import Progress from "../components/Progress";
 import { bizService } from "../services";
 import type { Confirm, Focus, State } from "../types";
-import { ChatLog, Chips, Composer, useAct, useUi } from "../ui";
+import { ChatLog, Composer, useAct, useUi } from "../ui";
 
 export default function Customer({ viewer, start }: { viewer: React.ReactNode; start?: string }) {
   const ui = useUi();
@@ -90,24 +90,17 @@ export default function Customer({ viewer, start }: { viewer: React.ReactNode; s
           {s.parked.map((x) => <button key={x.index} className="btn" onClick={() => send("resume", { index: x.index })}>{x.label}</button>)}
           {s.started && <button className="btn" onClick={() => send("new_chat")}>開啟新對話</button>}
         </Header>
-        {!s.started ? (
-          <main className="home">
-            <div className="hello">{s.chat.map((m) => m.who === "agent" ? <p key={m.id}>{m.text}</p> : <div key={m.id} className="msg me"><div className="bub">{m.text}</div></div>)}</div>
-            {s.chat[s.chat.length - 1]?.options?.length > 0 && !busy && <Chips options={s.chat[s.chat.length - 1].options} pick={chat} />}
-            <Composer big placeholder="因年底訂單增加，擬申請 500 萬元購置木料" busy={busy} onSend={chat} />
-          </main>
-        ) : (
+        {/* 未開始時也直接顯示對話＋工作頁（不再有置中開場畫面）；工作頁等模組開始後才有內容 */}
           <main className="cust">
-            <section className="pane chat"><ChatLog list={shown} busy={busy} editable={editable} edit={(step) => send("goto", { step })} pick={chat} /><Composer placeholder="擔保品是什麼？" busy={busy} onSend={chat} /></section>
-            <section className="pane work"><FactsProvider value={s.facts}>
+            <section className="pane chat"><ChatLog list={shown} busy={busy} editable={editable} edit={(step) => send("goto", { step })} pick={chat} /><Composer placeholder={s.started ? "擔保品是什麼？" : "因年底訂單增加，擬申請 500 萬元購置木料"} busy={busy} onSend={chat} /></section>
+            <section className="pane work">{s.started && <><FactsProvider value={s.facts}>
               <div className="scroll">
                 {s.progress.length > 0 && <Progress nodes={s.progress} act={(b) => goto(b.panel, b.component, b.field)} questions={() => goto("qa", "qa", "")} />}
                 <Panels steps={s.steps} panels={s.panels} send={send} focus={focus} />
               </div></FactsProvider>
-              {viewer}
+              {viewer}</>}
             </section>
           </main>
-        )}
         {call_ && <Callback s={s} close={() => setCall(false)} pick={(slot) => track(() => act("/customer/callback", { slot }, (r) => { apply(r.state); setCall(false); }))} />}
       </div>
   );
