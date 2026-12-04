@@ -6,7 +6,7 @@
 
 - 最後更新：2026-12-04
 - 主 repo：https://github.com/jousinliAaron1224/sme-loan-agent（12/4 下午起）
-- 對應 commit：基準 `f084cf8`。修改紀錄見 [PROGRESS](PROGRESS.md#2026-12-04-個人信貸問答與還款情境)。
+- 對應 commit：基準 `3f85224`。修改紀錄見 [PROGRESS](PROGRESS.md#2026-12-04-個人信貸對話直接帶入)。
 
 ## 1. 鳥瞰
 
@@ -232,7 +232,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/personal_loan/agent.py` | 信貸問答意圖與欄位擷取 | 共用模型閘道，離線由 `mock_partner.py` 判讀 |
 | `backend/app/partner/modules/personal_loan/engine.py` | 本息平均攤還與壓力試算 | 收入下滑為選填，只重算結餘與緩衝判定 |
 | `backend/app/partner/modules/personal_loan/session.py` | 個人對話、步驟、草稿與稽核 | `personal-state.json`，與企業的 `state.json` 分開 |
-| `backend/app/partner/modules/personal_loan/service.py` | 追問、欄位說明、草稿與送件確認 | 確認後帶入最近完整月的收支，試算另列節省情境。用已確認輸入判斷步驟失效 |
+| `backend/app/partner/modules/personal_loan/service.py` | 追問、欄位帶入、草稿與送件確認 | 對話資料經驗證後直接填入欄位，從帳本帶入最近完整月收支時顯示確認卡。用已確認輸入判斷步驟失效 |
 | `backend/app/partner/modules/personal_loan/present.py` | 組合共用工作頁元件 | 表單、方案與試算卡、收支來源、文件清單、預覽、進度 |
 | `backend/app/partner/modules/personal_loan/cases.py` | 儲存送件時快照 | `personal-cases.json`，同一送件確認沿用案號 |
 | `backend/app/partner/modules/personal_finance/` | 官網個人帳本與理財健檢 | 與個人信貸共用一份示範資料 |

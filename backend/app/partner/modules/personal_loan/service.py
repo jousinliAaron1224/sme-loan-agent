@@ -202,7 +202,7 @@ def update(values: dict, source: str = "user") -> None:
     p["values"].update(values)
     p["sources"].update({k: source for k in values})
     changed()
-    state.audit("客戶" if source == "user" else "客戶確認 AI 帶入", "更新個人申請資料", "、".join(engine.LABELS[k] for k in values))
+    state.audit("客戶" if source == "user" else "客戶透過對話", "更新個人申請資料", "、".join(engine.LABELS[k] for k in values))
 
 
 def plans() -> list[dict]:
@@ -400,6 +400,7 @@ def event(name: str, value: dict, confirm: bool) -> None:
     elif name == "import_budget":
         import_budget(value, confirm)
     elif name == "apply_fields":
+        # 支援更新前已發出的確認卡。
         pending = p["pending"]
         if not confirm or not pending or pending.get("action") != name or pending["token"] != value.get("token"):
             raise ActionError("資料帶入確認已失效，請重新提供資料")
@@ -470,19 +471,12 @@ def chat(text: str) -> dict | None:
         except NeedConfirm as exc:
             return {"confirm": exc.payload}
     values = intent["fields"]
+    if not p["draft"]:
+        values = {k: v for k, v in values.items() if k not in ("applicant", "contact")}
     if values:
-        values = engine.validate(values, p["values"])
-        if not p["draft"]:
-            values = {k: v for k, v in values.items() if k not in ("applicant", "contact")}
-        if values:
-            token = uuid4().hex
-            p["pending"] = {"action": "apply_fields", "token": token, "values": values}
-            state.say("已整理您提供的資料，請確認後帶入可編輯摘要。")
-            lines = []
-            for key, value in values.items():
-                shown = value if isinstance(value, str) else f"{value} 個月" if key == "months" else engine.wan(value)
-                lines.append(f"{engine.LABELS[key]}：{shown}")
-            return {"confirm": {"action": "apply_fields", "title": "確認帶入資料", "lines": lines, "params": {"token": token}}}
+        update(values, "ai")
+        if p["pending"] and p["pending"]["action"] == "apply_fields":
+            p["pending"] = None
     if state.get()["at"] == "plans":
         state.say(explanation())
     else:

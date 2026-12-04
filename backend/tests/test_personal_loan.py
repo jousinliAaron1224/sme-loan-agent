@@ -38,7 +38,8 @@ def ready_to_submit(client):
     scenario, comparison = plan_view["steps"][1]["components"]
     assert scenario["data"]["fields"][0]["value"] is None
     assert all("收入減少" not in "".join(card["conditions"]) for card in comparison["data"]["cards"])
-    confirm(client, chat(client, "每月少 5,000 元加班收入")["confirm"])
+    assert chat(client, "每月少 5,000 元加班收入")["confirm"] is None
+    assert service.get()["values"]["income_drop"] == 5000
     event(client, "select", code="adjusted")
     event(client, "next")
     event(client, "next", status=400)
@@ -78,10 +79,11 @@ def test_T_HN_217_personal_question_and_editable_summary(customer, no_network):
     assert not definition["state"]["started"]
     assert "至少留下" in definition["state"]["chat"][-1]["text"]
 
-    proposal = chat(customer, "我想借18萬翻修，其中4萬的工程可以延後")
-    assert proposal["state"]["started"]
-    assert "amount" not in service.get()["values"]
-    updated = confirm(customer, proposal["confirm"])
+    response = chat(customer, "我想借18萬翻修，其中4萬的工程可以延後")
+    assert response["confirm"] is None
+    assert service.get()["pending"] is None
+    updated = response["state"]
+    assert updated["started"]
     assert service.get()["values"]["deferred"] == 40000
     assert updated["chat"][-1]["text"] == service.QUESTIONS["income"]
     fields = {f["key"]: f for f in updated["steps"][0]["components"][0]["data"]["fields"]}
