@@ -97,12 +97,12 @@ def can_next(step: str) -> bool:
     if step == "docs":
         return not service.checklist()["missing"]
     if step == "health":
-        return s["consent"]
+        return s["consent"] and not service.pending_issues()
     return True
 
 
 def next_error(step: str) -> str:
-    return {"basic": "請完成申貸基本資料", "plans": "請選擇欲申請之方案", "docs": "應備文件尚未備妥", "health": "請先同意查詢聯徵並進行初步徵信評估"}[step]
+    return {"basic": "請完成申貸基本資料", "plans": "請選擇欲申請之方案", "docs": "應備文件尚未備妥", "health": "請先同意查詢聯徵並進行初步徵信評估" if not state.get()["consent"] else "請先處理全部待確認項目"}[step]
 
 
 def before_next(step: str) -> bool:

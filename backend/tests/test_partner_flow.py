@@ -99,9 +99,17 @@ def to_health(c, d05=True):
     return ev(c, "next")["state"]
 
 
+def handle_issues(c):
+    """初步徵信評估：每個待確認項目上傳待補文件（全部處理完才能按下一步）。"""
+    from app.partner.modules.sme_loan import service
+    for k in service.pending_issues():
+        ev(c, "load_extra", key=k)
+
+
 def to_submitted(c, amount=3_800_000, d05=True):
     to_health(c, d05)
     ev(c, "consent")
+    handle_issues(c)
     ev(c, "next")
     if amount != 5_000_000:
         ev(c, "goto", step="terms")
@@ -110,6 +118,7 @@ def to_submitted(c, amount=3_800_000, d05=True):
         for d in ("D01", "D09"):
             ev(c, "load", code=d)
         ev(c, "next")
+        handle_issues(c)
         ev(c, "next")
     return ev(c, "submit", confirm=True)["state"]
 
@@ -207,6 +216,7 @@ def test_back_keeps_values(client):
 def test_changing_earlier_step_marks_later_stale(client):
     to_health(client)
     ev(client, "consent")
+    handle_issues(client)
     s = ev(client, "next")["state"]
     assert s["at"] == "submit"
     ev(client, "goto", step="basic")
@@ -302,6 +312,7 @@ def test_tone_of_everything_customer_sees(client, clock):
         look(q)
     s = client.get("/api/partner/customer").json()
     while s["at"] != "submit":
+        handle_issues(client)
         s = ev(client, "next")["state"]
     look("submit")
     ev(client, "submit", confirm=True)
@@ -465,6 +476,7 @@ def test_every_number_on_screen_is_linked(client, clock):
     for k in ("basic", "plans", "terms", "docs", "health"):
         ev(client, "goto", step=k)
         look()
+    handle_issues(client)
     ev(client, "next")
     look()
     ev(client, "submit", confirm=True)
@@ -626,6 +638,7 @@ def test_submit_needs_confirm(client):
     ev(client, "next", status=400)
     ev(client, "consent")
     ev(client, "submit", status=400, confirm=True)  # 體檢還沒確認
+    handle_issues(client)
     ev(client, "next")
     assert "confirm" in ev(client, "submit", status=409)
     assert state.get()["stage"] == "prepare"
@@ -754,11 +767,27 @@ def test_partner_source_images(client):
         assert client.get(f"/api/partner/source-images/{bad}").status_code == 404, bad
 
 
+def test_health_next_needs_every_yellow_item_handled(client):
+    """初步徵信評估：每個待確認項目的待補文件都上傳後，才能按下一步進入送出申請。"""
+    from app.partner.modules.sme_loan import service
+    to_health(client)
+    ev(client, "consent")
+    keys = service.pending_issues()
+    assert keys
+    for k in keys:
+        r = client.post("/api/partner/customer/event", json={"event": "next", "value": {}, "confirm": False})
+        assert r.status_code == 400 and r.json()["error"] == "請先處理全部待確認項目"
+        ev(client, "load_extra", key=k)
+    assert service.pending_issues() == []
+    assert ev(client, "next")["state"]["at"] == "submit"
+
+
 def test_partner_errors_keep_original_shape(client):
     assert client.post("/api/partner/customer/chat", json={"text": ""}).json() == {"error": "請輸入內容"}
     assert client.get("/api/partner/documents/ZZZ").status_code == 404
     to_health(client)
     ev(client, "consent")
+    handle_issues(client)
     ev(client, "next")
     r = client.post("/api/partner/customer/event", json={"event": "submit", "value": {}, "confirm": False})
     assert r.status_code == 409 and "confirm" in r.json()

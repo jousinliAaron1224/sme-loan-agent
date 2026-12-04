@@ -221,17 +221,53 @@ interface Health {
 }
 function HealthView({ c, send, focus }: P) {
   const d = c.data as Health;
+  const [at, setAt] = useState(0);
   if (!d.consent) return <div className={`center-btn${hl(focus, "consent")}`} data-f="consent"><button className="btn primary lg" disabled={!d.can_check} onClick={() => send("consent")}>同意查詢聯徵並開始初步徵信評估</button></div>;
   const max = Math.max(...d.flows.map((f) => f.value));
+  // 營收勾稽：放在「財報與 401 營收差異」那一頁；該項正常時收進「正常項目」
+  const flows = (
+    <div className="card">
+      <div className="row"><h3>營收勾稽結果（{d.year} 年）</h3><Lamp l={d.flow_light} /></div>
+      {d.flows.map((f) => <div key={f.label} className="flow"><span>{f.label}</span><div><i style={{ width: `${(f.value / max) * 100}%` }} /></div><b><Txt t={f.text} /></b></div>)}
+      <b><Txt t={d.flow_max} /></b>
+    </div>
+  );
+  const yellow = d.issues.filter((i) => i.light === "yellow");
+  const green = d.issues.filter((i) => i.light === "green");
+  const flowsHere = yellow.some((i) => i.key === "X-01");
+  const n = yellow.length;
+  const k = Math.min(at, Math.max(n - 1, 0));
+  const cur = yellow[k];
+  const allDone = yellow.every((i) => i.done);
+  // 上傳這一項的待補文件後，自動翻到下一個還沒處理的項目
+  const upload: Send = async (event, value) => {
+    await send(event, value);
+    if (event !== "load_extra") return;
+    const next = yellow.findIndex((i, j) => j !== k && !i.done);
+    if (next >= 0) setAt(next);
+  };
   return (
     <>
-      <div className="card">
-        <div className="row"><h3>營收勾稽結果（{d.year} 年）</h3><Lamp l={d.flow_light} /></div>
-        {d.flows.map((f) => <div key={f.label} className="flow"><span>{f.label}{f.code && <> <Code c={f.code} /></>}</span><div><i style={{ width: `${(f.value / max) * 100}%` }} /></div><b><Txt t={f.text} /></b></div>)}
-        <b><Txt t={d.flow_max} /></b>
+      <div data-f="issues" className={`issues${hl(focus, "issues")}`}>
+        {n > 0 ? (
+          <>
+            <div className="row"><h3 className="grow">待確認 {k + 1}／{n}</h3><span>已處理 {yellow.filter((i) => i.done).length}／{n}</span></div>
+            <IssueCard key={cur.key} i={cur} editable={d.editable} send={upload} />
+            {cur.key === "X-01" && flows}
+            <div className="row end">
+              <button className="btn sm" disabled={k === 0} onClick={() => setAt(k - 1)}>上一項</button>
+              <button className="btn sm" disabled={k >= n - 1} onClick={() => setAt(k + 1)}>下一項</button>
+            </div>
+            {allDone && <b className="ok">待確認項目已全部處理，請按「下一步」進入送出申請。</b>}
+          </>
+        ) : <b className="ok">無待確認項目，請按「下一步」進入送出申請。</b>}
       </div>
-      <div className="lights">{d.lights.map((l) => <div key={l.key} className="light"><Lamp l={l.light} /><b>{l.label}</b><small>（{l.note}）</small><Fold><ul>{l.reasons.map((r) => <li key={r}><Txt t={r} /></li>)}</ul></Fold></div>)}</div>
-      <div data-f="issues" className={`issues${hl(focus, "issues")}`}>{d.issues.map((i) => <IssueCard key={i.key + i.light} i={i} editable={d.editable} send={send} />)}</div>
+      <Fold label={<>正常項目（{green.length + (flowsHere ? 0 : 1)}）</>}>
+        <div className="issues">{!flowsHere && flows}{green.map((i) => <IssueCard key={i.key + i.light} i={i} editable={d.editable} send={send} />)}</div>
+      </Fold>
+      <Fold label="5P 評估總覽">
+        <div className="lights">{d.lights.map((l) => <div key={l.key} className="light"><Lamp l={l.light} /><b>{l.label}</b><small>（{l.note}）</small><Fold><ul>{l.reasons.map((r) => <li key={r}><Txt t={r} /></li>)}</ul></Fold></div>)}</div>
+      </Fold>
     </>
   );
 }
