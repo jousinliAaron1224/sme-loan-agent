@@ -81,7 +81,8 @@ FastAPI  backend/app/main.py ─────────────────
 ├── data/kb/ + data/kb_golden.jsonl     虛構財管文件 35 份＋檢索黃金集 30 題
 ├── data/demo/ (+ fixtures/)           示範對帳單圖片；AWS 服務與看圖的示範結果（逐字稿、Guardrails、情緒、對帳單），mock 與 aws 失敗備援用
 ├── docs/ (+ changes/, submission/)     計畫、初始化指令、變更文件、交件範本
-├── frontend/ (+ public/, src/, src/auth/, src/shell/, src/compliance/, src/marketing/, src/research/, src/service_qa/, src/partner/, src/components/) React 前端
+├── frontend/ (+ public/, src/, src/auth/, src/shell/, src/compliance/, src/marketing/, src/research/, src/service_qa/, src/components/) 銀行後台前端（`/staff/`）
+├── web/ (+ public/, src/brand/, src/site/, src/pages/, src/business/) 官方網站前端（`/`）
 └── scripts/                            產生器、檢查、部署
 ```
 
@@ -93,7 +94,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `PROGRESS.md` | 進度紀錄、整合時的判斷、待辦 | |
 | `ARCHITECTURE.md` | 本檔：程式結構 | 由 `scripts/check_architecture.py` 檢查涵蓋率 |
 | `CLAUDE.md` | 給 Claude Code 的工作規則 | |
-| `Dockerfile` | 多階段 build：node 打包前端 → python 執行 | 映像檔帶 `data/seed`、`data/kb`、`data/wealth`、`data/demo`、`data/credit`（不帶黃金集與測試）；執行 `uvicorn app.main:app --port 3300`；內建 HEALTHCHECK 打 `/api/health` |
+| `Dockerfile` | 多階段 build：node 打包前端 → python 執行 | 映像檔帶 `data/seed`、`data/kb`、`data/wealth`、`data/demo`、`data/credit`（不帶黃金集與測試）；執行 `uvicorn app.main:app --port 3300`；內建 HEALTHCHECK 打 `/api/health`；12/4 分站：`staff_web` 階段建 `frontend/`、`public_web` 階段建 `web/`，兩份 dist 都複製進 app（F-227） |
 | `compose.yaml` | docker compose 設定 | 專案名 `banking-agent-hackathon`、服務 `app`、`127.0.0.1:${HOST_PORT:-3300}:3300`、`.env` 選用（`required: false`） |
 | `.env.example` | 環境變數欄位清單 | **只有欄位名稱沒有值**（T-HN-006 檢查） |
 | `.gitignore` | git 忽略清單 | `.env`、`.venv/`、`node_modules/`、`frontend/dist/`、`data/runtime/`（稽核紀錄）、`data/cache/`（Transcribe 結果快取）、`data/private/`（不公開的檔案）等 |
@@ -118,7 +119,7 @@ FastAPI  backend/app/main.py ─────────────────
 |---|---|---|
 | `backend/app/` | 後端 package | |
 | `backend/app/__init__.py` | package 標記 | 空檔 |
-| `backend/app/main.py` | FastAPI 入口與所有路由 | **全站驗證**（`decide()` 另呼叫 `api_compliance.check_action_role()`〔鐵律 20〕、`api_service_qa.check_action_role()`〔鐵律 27〕與 `api_marketing.check_action_role()`）：`FastAPI(dependencies=[Depends(auth.deps.require_login)])`（鐵律 17；`GET /api/health`、`POST /api/auth/login` 例外；通過後 `request.state.user`＝帳號去掉 pw）；`include_router` 帳號（`api_auth`）、上傳與 AWS、授信、首頁。建 session、`/api/chat`、`/api/actions` 時把登入帳號放 `session.actor`（F-94，送出覆核／送審的稽核用）；改段落與主管覆核的稽核記登入者。`POST /api/sessions` 用 `ensure_workflow()` 擋角色不能用的流程（403）；`GET /api/review/queue`、`POST /api/proposals/{id}/review` 限 `WEALTH_REVIEW_ROLES`；`GET /api/wealth/clients` 對理專只列 `advisors.json` 裡自己的客戶。模組層級建立 `settings`、`store`（BankStore）、`sessions`（SessionManager），並呼叫 `get_kb()` 預先載入知識庫（格式錯只印警告、不擋啟動）。路由：`GET /api/health`、`GET /api/customers`、`GET /api/customers/{id}`、`POST /api/sessions`、`POST /api/chat`（NDJSON）、`POST /api/actions/{action_id}`（NDJSON；`DecisionIn.edits` 帶核對卡改過的值）、`POST /api/reset`、`GET /api/kb/docs`、`GET /api/kb/docs/{doc_id}`（F-17，全文＋段落 id 清單）、`GET /api/workflows`（F-19）、`GET /api/wealth/clients`（年齡、高齡、KYC 狀態）、`GET /api/wealth/clients/{id}`、`GET /api/wealth/products`、`GET /api/proposals/{id}`、`PATCH /api/proposals/{id}/sections/{section_id}`（理專改段落 → 段落檢查 → 自動重跑合規檢查；session 忙碌時回 409；寫稽核紀錄）、`GET /api/review/queue`（F-28 主管覆核清單，草稿不列）、`POST /api/proposals/{id}/review`（`approve`／`return`，退回必填意見，只能覆核待覆核的；寫稽核紀錄）、`GET /api/proposals/{id}/audit`；`POST /api/sessions` 可帶 `workflow_id`（流程 B 用財管客戶 W001～W010）；`/` 掛前端靜態檔（沒 build 時顯示說明頁）。`_stream()` 在串流裡取 session 鎖，同一 session 同時只處理一個請求；狀態：完成 |
+| `backend/app/main.py` | FastAPI 入口與所有路由 | **全站驗證**（`decide()` 另呼叫 `api_compliance.check_action_role()`〔鐵律 20〕、`api_service_qa.check_action_role()`〔鐵律 27〕與 `api_marketing.check_action_role()`）：`FastAPI(dependencies=[Depends(auth.deps.require_login)])`（鐵律 17；`GET /api/health`、`POST /api/auth/login` 例外；通過後 `request.state.user`＝帳號去掉 pw）；`include_router` 帳號（`api_auth`）、上傳與 AWS、授信、首頁。建 session、`/api/chat`、`/api/actions` 時把登入帳號放 `session.actor`（F-94，送出覆核／送審的稽核用）；改段落與主管覆核的稽核記登入者。`POST /api/sessions` 用 `ensure_workflow()` 擋角色不能用的流程（403）；`GET /api/review/queue`、`POST /api/proposals/{id}/review` 限 `WEALTH_REVIEW_ROLES`；`GET /api/wealth/clients` 對理專只列 `advisors.json` 裡自己的客戶。模組層級建立 `settings`、`store`（BankStore）、`sessions`（SessionManager），並呼叫 `get_kb()` 預先載入知識庫（格式錯只印警告、不擋啟動）。路由：`GET /api/health`、`GET /api/customers`、`GET /api/customers/{id}`、`POST /api/sessions`、`POST /api/chat`（NDJSON）、`POST /api/actions/{action_id}`（NDJSON；`DecisionIn.edits` 帶核對卡改過的值）、`POST /api/reset`、`GET /api/kb/docs`、`GET /api/kb/docs/{doc_id}`（F-17，全文＋段落 id 清單）、`GET /api/workflows`（F-19）、`GET /api/wealth/clients`（年齡、高齡、KYC 狀態）、`GET /api/wealth/clients/{id}`、`GET /api/wealth/products`、`GET /api/proposals/{id}`、`PATCH /api/proposals/{id}/sections/{section_id}`（理專改段落 → 段落檢查 → 自動重跑合規檢查；session 忙碌時回 409；寫稽核紀錄）、`GET /api/review/queue`（F-28 主管覆核清單，草稿不列）、`POST /api/proposals/{id}/review`（`approve`／`return`，退回必填意見，只能覆核待覆核的；寫稽核紀錄）、`GET /api/proposals/{id}/audit`；`POST /api/sessions` 可帶 `workflow_id`（流程 B 用財管客戶 W001～W010）；`mount_sites(app, staff_dir, web_dir)`（F-226）：`/api` 路由 → 其他 `/api/*` 回 404 JSON → `/staff`（後台，`/staff` 307 到 `/staff/`）→ `/`（官網）；哪一邊沒 build 只有那一邊顯示說明頁（鐵律 31）。`_stream()` 在串流裡取 session 鎖，同一 session 同時只處理一個請求；狀態：完成 |
 | `backend/app/api_cloud.py` | 上傳與 AWS 狀態 API（F-31／F-32 上傳、F-35 狀態列） | `router`（APIRouter）：`POST /api/uploads`（multipart：`file`、`session_id`；回 `file_id`、`kind`、`size`、`sha256`、`url`…，不合規定 400／413）、`GET /api/uploads/{file_id}`（`FileResponse`；另外接受 `?access_token=`，`<audio>` 用）、`GET /api/cloud/status`、`POST /api/cloud/status/refresh`；轉出 `clear_uploads`；狀態：完成 |
 | `backend/app/api_auth.py` | 帳號 API（F-82～F-88、F-95） | `router`：`POST /api/auth/login`（錯 5 次鎖 30 秒 → 429＋`retry_after`；帳號不存在與密碼錯同一句）、`GET/PATCH /api/me`（帶 role／perm → 403）、`POST /api/me/password`、`GET /api/me/logins`、`GET /api/users`（名冊不含 Email）、`GET /api/admin/users`、`PATCH /api/admin/users/{id}`（最後一位管理員 409）、`POST /api/admin/users/{id}/reset-password`、`GET /api/admin/audit`；body 用寬鬆 JSON 讀取（不用 pydantic，避免 422 把密碼原樣回傳）；錯誤一律 `{detail:{detail, code}}` |
 | `backend/app/api_credit.py` | 授信 API（流程 A，F-66～F-69） | `router`（APIRouter，前綴 `/api/credit`）：`GET /cases`（案件清單＋目前報告狀態；RM 只列 `rm_id` 是自己的）、`GET /cases/{id}`、`GET /reports/{id}`、`PATCH /reports/{id}/sections/{sid}`（RM 改段落 → 段落檢查 → 自動重檢，該輪標 `trigger`；鎖定或 session 忙碌回 409）、`GET /reports/{id}/review`、`POST /reports/{id}/review/{qid}/answer`（RM 回覆審查員；寫稽核 `answer_review`、重檢）、`GET /queue`（審查部待審清單）、`POST /reports/{id}/decision`（限 `CREDIT_DECISION_ROLES`；`approve`／`conditional` 要條件／`return` 要意見；只能決定待審的，否則 409；審查部是「林襄理（虛構）」）、`GET /reports/{id}/audit`；報告從 `main.sessions` 找（延遲 import）；狀態：完成 |
@@ -145,7 +146,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/auth/lockout.py` | 登入鎖定 | 同一 Email 錯 5 次鎖 30 秒，記憶體（重啟就解鎖） |
 | `backend/app/auth/store.py` | 帳號檔 | `ACCOUNTS_FILE`（預設 `data/runtime/accounts.json`，不進 git）；沒檔案時依 `data/auth/demo_accounts.json` 建 5 個示範帳號（預設密碼）；寫檔「暫存檔＋`os.replace`」；登入紀錄最近 10 筆；`list_accounts()`、`get()`、`all_users()`、`pub()`（去掉 pw） |
 | `backend/app/auth/audit.py` | 帳號稽核（只增不改） | `AUTH_AUDIT_LOG`（預設 `data/runtime/auth_audit.jsonl`）；改角色、改權限、改姓名（管理員）、重設密碼；沒有修改或刪除函式 |
-| `backend/app/auth/deps.py` | 驗證依賴 | `require_login`（全站；`PUBLIC_ROUTES` 與 `PUBLIC_PREFIXES`＝`/api/partner/` 不用登入）、`require_roles(*roles)`、`require_admin`、`current_user(request)`、`ensure_workflow(request, wf)`、`api_error(status, code, msg)`、`actor_of(user, fallback)`／`request_actor(request, fallback)`（F-94 稽核的操作者姓名與 user_id） |
+| `backend/app/auth/deps.py` | 驗證依賴 | `require_login`（全站；`is_public(method, path)`：`PUBLIC_PREFIXES`＝`/api/health`、`/api/auth/login`〔這兩個完全比對且方法要對〕、`/api/partner/`、`/api/public/`，鐵律 30）、`require_roles(*roles)`、`require_admin`、`current_user(request)`、`ensure_workflow(request, wf)`、`api_error(status, code, msg)`、`actor_of(user, fallback)`／`request_actor(request, fallback)`（F-94 稽核的操作者姓名與 user_id） |
 
 ### backend/app/compliance/
 
@@ -561,6 +562,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_partner_engine.py` | 客戶端計算（照搬組員測試） | |
 | `backend/tests/test_partner_flow.py` | 客戶端流程（照搬＋新增） | 斷網 mock 諮詢 → 送出 → 撥款、憑證圖防路徑穿越、錯誤回應形狀、mock 分派 |
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
+| `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
 | `backend/tests/test_auth_login.py` | T-HN-058～061、068 | 從路由表自動列出所有 `/api/*`，沒 token 都 401；5 個示範帳號登入與 `/api/me`；鎖定（可替換時鐘）；token 竄改、過期、別的 secret；登入紀錄 10 筆 |
 | `backend/tests/test_auth_account.py` | T-HN-062～064、067 | 改密碼各種錯誤碼；個人資料；帳號管理（403、改角色、重設密碼、最後一位管理員 409、稽核只增不改）；帳號持久與重置 Demo 不影響帳號 |
@@ -729,7 +731,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/package.json` | npm 設定 | scripts：`dev`（5173）、`build`（`tsc -b && vite build`）、`preview`；依賴含 `pdfjs-dist`（流程 C 的 PDF 預覽與標色） |
 | `frontend/package-lock.json` | 鎖定版本 | Docker 用 `npm ci` |
 | `frontend/tsconfig.json` | TypeScript 設定 | strict、`noEmit`、`types: ["vite/client"]` |
-| `frontend/vite.config.ts` | Vite 設定 | dev server 把 `/api` 轉到 `127.0.0.1:3300` |
+| `frontend/vite.config.ts` | Vite 設定 | `base: '/staff/'`（F-220）；dev server 把 `/api` 轉到 `127.0.0.1:3300` |
 | `frontend/index.html` | HTML 進入點 | 標題「金融 AI 工作台」、favicon `/favicon.svg` |
 | `frontend/public/` | 靜態檔（build 時原樣複製到 dist 根目錄） | |
 | `frontend/public/logo.svg` | 產品 logo（F-80，README 附錄 A） | 紅色圓角方塊＋白色文件＋打勾＋四角星；不用任何真實銀行圖形 |
@@ -743,10 +745,10 @@ FastAPI  backend/app/main.py ─────────────────
 |---|---|---|
 | `frontend/src/` | 前端原始碼 | |
 | `frontend/src/main.tsx` | React 掛載點 | `AuthProvider` 包 `App` |
-| `frontend/src/App.tsx` | 路由＋外框（F-81、F-90） | `useRoute()`；`#/customer` 直接顯示客戶端、未登入的 `#/` 顯示入口頁（F-210）；`loading` 顯示「載入中…」；沒登入 → `LoginPage`、hash 改 `#/login?next=`；已登入停在 `#/login` → 導去 next 或首頁；不存在的路由 → 首頁；沒權限（`ROUTES[name].module` 不在 `me.modules`）→ 首頁＋黃色提示「這個功能需要「〇〇」角色」；`#/wealth`、`#/credit`、`#/retail` 的 `WorkbenchPage` 進過就一直掛著（`hidden`），切頁不丟對話；視角：一般帳號 `me.view`，管理員各模組有「檢視身分」（`?view=` 可預設）；`key={me.user_id}` 換人登入全部重建 |
+| `frontend/src/App.tsx` | 路由＋外框（F-81、F-90） | `useRoute()`；未登入打開 `#/` 直接到 `#/login`；舊的 `#/customer…` 轉到官網 `/#/business`（F-210 入口頁、`#/customer` 停用）；`loading` 顯示「載入中…」；沒登入 → `LoginPage`、hash 改 `#/login?next=`；已登入停在 `#/login` → 導去 next 或首頁；不存在的路由 → 首頁；沒權限（`ROUTES[name].module` 不在 `me.modules`）→ 首頁＋黃色提示「這個功能需要「〇〇」角色」；`#/wealth`、`#/credit`、`#/retail` 的 `WorkbenchPage` 進過就一直掛著（`hidden`），切頁不丟對話；視角：一般帳號 `me.view`，管理員各模組有「檢視身分」（`?view=` 可預設）；`key={me.user_id}` 換人登入全部重建 |
 | `frontend/src/WorkbenchPage.tsx` | 工作台（原本 `App.tsx` 的內容，F-90） | props：`workflowId`、`role`（advisor／supervisor）、`onRoleChange?`（有給才顯示檢視身分）、`initialCustomer?`（`?customer=`／`?case=`）、`onOpenKb?`（出處「看整份文件」跳 `#/kb`）。狀態：health、customers／wealthClients／creditCases（只抓這個工作台用得到的）、customerId、detail、sessionId、items、turns、pending、busy、citation、tab（工作台／知識庫）、kbDoc、proposal、sideTab、notice、cloud、meeting；`send()` → `/api/chat`；`decide()` → `/api/actions/{id}`；`switchCustomer()`（網址用 `location.replace` 跟著改）、`reset()`（通知其他掛著的工作台重建 session）、`upload()`；`proposal_updated` 事件更新建議書；流程 B／A 版面：客戶清單｜對話｜右側分頁；主管 `ReviewPanel`、審查部 `CreditDeptPanel` |
 | `frontend/src/api.ts` | API 呼叫 | F-84：`getToken()`／`setToken(token, remember)`（鍵名 `workbench.token`，記住我放 localStorage，否則 sessionStorage）、`authFetch()`（所有呼叫自動帶 `Authorization: Bearer`；401 清 token 並發 `auth:expired`）、`withToken(url)`（`<audio>` 用 `?access_token=`）、`ApiError`（status、code、retryAfter）；帳號與首頁：`login/me/patchMe/changePassword/myLogins/users/adminUsers/adminPatchUser/adminResetPassword/adminAudit/home`；`api.health/customers/customer/createSession(id, workflow_id)/reset/workflows/wealthClients/patchSection`；`streamEvents(url, body, onEvent)` 逐行讀 NDJSON |
-| `frontend/src/router.ts` | hash 路由（F-81，README 14.1） | `ROUTES`（路由 → 路徑、需要的模組、名稱；`entry` 是 `#/`、`customer` 含子路徑 `#/customer/…`，兩者不用登入）、`parseHash()`、`href()`、`navigate()`、`useRoute()`；不加 react-router |
+| `frontend/src/router.ts` | hash 路由（F-81，README 14.1） | `ROUTES`（路由 → 路徑、需要的模組、名稱；`isLegacyCustomer()` 判斷舊的 `#/customer…`）、`parseHash()`、`href()`、`navigate()`、`useRoute()`；不加 react-router |
 | `frontend/src/types.ts` | 型別 | `AgentEvent`（對應 loop.py 的事件）、`ChatItem`、`PendingCard`（可有 `editable: CardEditable`、`notice`）、`EditableRow`、`KBPassage`、`Citation`、`Workflow`、`WealthClient`、`Proposal`、`ComplianceResult` 等 |
 | `frontend/src/styles.css` | 樣式 | F-80 紅白色票（`--brand` #C8161D、`--brand-dark`、`--brand-soft`、`--brand-tint`、`--block`／`--block-soft` 深酒紅〔`--err` 指向它〕、`--ok` 綠〔通過、AWS 即時〕；使用者泡泡淡紅底深字、範例提問白底紅框膠囊、主按鈕紅色膠囊）；左右兩欄、窄螢幕改上下；出處標籤 `.cite`／`.cite-invalid`、抽屜 `.drawer`（蓋在步驟面板上）；理專工作台三欄 `.layout-wealth`、主管覆核三欄 `.review-layout`、客戶清單、合規規則 `.rule-*`、建議書段落 `.p-*`、列印樣式（A4、`@page` 頁碼）、核對卡表格 `.confirm-table`（低信心 `.cell-low` 黃底） |
 
@@ -782,8 +784,6 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/shell/AppShell.tsx` | 外框（F-81） | 白色導覽列：`LogoLockup`、首頁／財管建議書／授信報告／知識庫／帳號管理（沒權限的不顯示）、目前頁紅字紅底線、`UserMenu`；頁尾「示範系統・所有客戶、案件、文件皆為虛構」；`fill` 時一個畫面高（工作台） |
 | `frontend/src/shell/HomePage.tsx` | 首頁（F-89、F-92、F-93、F-96） | F-92 預設密碼提醒（`pw_changed_at` 是 null 時，這次登入關掉不再顯示）；F-93 搜尋框（`api.homeSearch()`、常用關鍵字膠囊，點結果到 `#/kb?doc=&hl=`）；`api.home()`：輪播海報（紅色漸層、依時段問候、8 秒換頁、滑鼠停住暫停、箭頭、圓點、鍵盤、觸控；橫條圖，文字型的列只顯示文字）、功能入口（沒權限灰色＋鎖＋「需要〇〇角色」）、最新公告、我的待辦 |
 | `frontend/src/shell/KbPage.tsx` | 知識庫頁（`#/kb`） | 沿用 `KnowledgePanel`，讀 `?doc=&hl=`；從工作台或流程 C～F 模組頁來的（`from=`）有「← 回到…」 |
-| `frontend/src/shell/EntryPage.tsx` | 入口頁（F-210，`#/`） | 未登入打開網站先到這裡：「我是客戶」→ `#/customer`、「行員登入」→ `#/login`；已登入的行員打開 `#/` 直接到 `#/home` |
-| `frontend/src/shell/CustomerRoute.tsx` | 客戶端路由（`#/customer`，不用登入、不在行員外框裡） | 顯示 `partner/CustomerApp` |
 | `frontend/src/shell/Icons.tsx` | 線條圖示 | 自己畫的 SVG（2px 紅線），不加圖示套件 |
 | `frontend/src/shell/nav.ts` | 外框共用 | `MODULE_NEED`、`needRoleText()`、`goLink()`（後端給的連結 → hash） |
 | `frontend/src/shell/shell.css` | 外框與首頁樣式 | class 前綴 `shell-`、`home-` |
@@ -851,24 +851,55 @@ FastAPI  backend/app/main.py ─────────────────
 | `frontend/src/service_qa/util.ts` | 小工具 | 時間格式、前端再遮罩一次、判斷 demo |
 | `frontend/src/service_qa/service_qa.css` | 樣式 | class 前綴 `sq-` |
 
-### frontend/src/partner/
+### web/
+
+這個資料夾做什麼：官方網站「AI 金融夥伴」（`/`，給個人與企業客戶，不用登入；README 第 20 節，F-221～F-225、F-228）。跟 `frontend/` 不互相 import（鐵律 31），品牌檔各複製一份。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `web/` | 官網前端 | Vite＋React＋TypeScript，版本同 `frontend/`，不加套件 |
+| `web/.gitignore` | 忽略 | `node_modules/`、`dist/` |
+| `web/package.json` | npm 設定 | dev（5174，`/api` 轉 3300）、build（`tsc -b && vite build`） |
+| `web/package-lock.json` | 鎖定版本 | 從 `frontend/` 複製（同一組套件），Docker `npm ci` 用 |
+| `web/tsconfig.json` | TS 設定 | |
+| `web/vite.config.ts` | Vite 設定 | `base: '/'` |
+| `web/index.html` | 進入點 | 標題「AI 金融夥伴」 |
+| `web/public/` | 靜態檔 | |
+| `web/public/logo.svg` | logo | 複製自 `frontend/public/` |
+| `web/public/favicon.svg` | 頁籤圖示 | |
+| `web/src/` | 原始碼 | |
+| `web/src/main.tsx` | 掛載點 | |
+| `web/src/App.tsx` | 路由 | `#/` 首頁、`#/personal`、`#/business`；其他回首頁 |
+| `web/src/router.ts` | hash 路由（F-228） | 載入與 hash 改變時：後台路由（`#/login`、`#/home`、`#/wealth`…）轉 `/staff/#…`；`#/customer…` 轉 `#/business…` |
+| `web/src/brand/` | 品牌 | |
+| `web/src/brand/brand.css` | 色票 | 同 F-80，另有 `--site-nav-h` |
+| `web/src/brand/Logo.tsx` | Logo | 複製自 `frontend/src/auth/Logo.tsx` |
+| `web/src/site/` | 外框（F-225） | |
+| `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業分頁、回首頁、窄螢幕漢堡選單；頁尾「示範系統…」＋「行員後台 →」（`/staff/`） |
+| `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |
+| `web/src/site/site.css` | 樣式 | class 前綴 `site-` |
+| `web/src/pages/` | 頁面 | |
+| `web/src/pages/HomePage.tsx` | 首頁（F-222） | 大標、副標、左「個人」右「企業」兩張一樣大的卡片、三個特色 |
+| `web/src/pages/PersonalPage.tsx` | 個人端骨架（F-224） | 三張灰色「即將推出」卡片 |
+
+### web/src/business/
 
 這個資料夾做什麼：客戶端前端（組員的 AI 金融夥伴，來源 `jousinliAaron1224/sme-loan-agent` commit `7b59d45`，照抄後只改路徑與樣式範圍；README 第 19 節、鐵律 28）。
 
 | 路徑 | 用途 | 重點 |
 |---|---|---|
-| `frontend/src/partner/` | 客戶端 | |
-| `frontend/src/partner/CustomerApp.tsx` | 對外元件 | 包 `.partner-root`、引入 `partner.css`；`#/customer` 整頁顯示；檔頭列出整合時的改動 |
-| `frontend/src/partner/api.ts` | API | 一般 `fetch`（不帶行員 token）打 `/api/partner/*`；需要確認的動作 409 帶 `{confirm}`；憑證圖檔 `SOURCE_IMG_BASE`＝`/api/partner/source-images/` |
-| `frontend/src/partner/types.ts` | 型別 | 照抄 |
-| `frontend/src/partner/ui.tsx` | 共用小元件 | 照抄 |
-| `frontend/src/partner/pages/` | 頁面 | |
-| `frontend/src/partner/pages/Customer.tsx` | 客戶頁 | 照抄；頁首加「行員登入」「回入口」 |
-| `frontend/src/partner/components/` | 元件 | |
-| `frontend/src/partner/components/Evidence.tsx` | 憑證檢視器 | 照抄 |
-| `frontend/src/partner/components/Panels.tsx` | 工作面板 | 照抄 |
-| `frontend/src/partner/components/Progress.tsx` | 進度軸 | 照抄 |
-| `frontend/src/partner/partner.css` | 樣式 | 全部限縮在 `.partner-root`；`@keyframes` 加 `pt-` 前綴；擋住行員端同名 class 滲入 |
+| `web/src/business/` | 客戶端 | |
+| `web/src/business/CustomerApp.tsx` | 對外元件 | 包 `.business-root`、引入 `business.css`；官網 `#/business`，外面套官網外框；檔頭列出整合時的改動 |
+| `web/src/business/api.ts` | API | 一般 `fetch`（不帶行員 token）打 `/api/partner/*`；需要確認的動作 409 帶 `{confirm}`；憑證圖檔 `SOURCE_IMG_BASE`＝`/api/partner/source-images/` |
+| `web/src/business/types.ts` | 型別 | 照抄 |
+| `web/src/business/ui.tsx` | 共用小元件 | 照抄 |
+| `web/src/business/pages/` | 頁面 | |
+| `web/src/business/pages/Customer.tsx` | 客戶頁 | 照抄；頁首只留「回首頁」（行員入口在官網頁尾） |
+| `web/src/business/components/` | 元件 | |
+| `web/src/business/components/Evidence.tsx` | 憑證檢視器 | 照抄 |
+| `web/src/business/components/Panels.tsx` | 工作面板 | 照抄 |
+| `web/src/business/components/Progress.tsx` | 進度軸 | 照抄 |
+| `web/src/business/business.css` | 樣式 | 全部限縮在 `.business-root`；`@keyframes` 加 `pt-` 前綴；擋住行員端同名 class 滲入 |
 
 ### frontend/src/components/
 
@@ -1103,7 +1134,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `ACCOUNTS_FILE` | 帳號檔；沒填 = `data/runtime/accounts.json`（測試用暫存檔） | `auth/store.py` |
 | `AUTH_AUDIT_LOG` | 帳號稽核；沒填 = `data/runtime/auth_audit.jsonl` | `auth/audit.py` |
 | `AUTH_SECRET_FILE` | 自動產生的 secret 位置；沒填 = `data/runtime/auth_secret` | `auth/tokens.py` |
-| `STATIC_DIR` | 前端 build 位置；沒填 = `frontend/dist` | `config.py` |
+| `STAFF_STATIC_DIR` | 後台前端 build 位置；沒填 = `STATIC_DIR`（舊名，停用但仍讀）或 `frontend/dist` | `config.py` |
+| `WEB_STATIC_DIR` | 官網前端 build 位置；沒填 = `web/dist` | `config.py` |
 | `DEPLOY_HOST`、`REPO_URL` | 覆寫部署目標 | `scripts/deploy_remote.sh` |
 | `CLOUD_MODE` | `mock`／`aws`；沒填（或寫錯）= `mock` | `cloud/config.py` → `get_cloud()` |
 | `CLOUD_DISABLE` | 逗號分隔，強制用示範模式的服務（`s3`、`transcribe`、`guardrails`、`comprehend`） | `cloud/config.py` |
