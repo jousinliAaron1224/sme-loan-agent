@@ -1,8 +1,8 @@
-// 官網 hash 路由（F-221，不加 react-router）：#/、#/personal、#/business（子頁 #/business/...）。
+// 官網 hash 路由（F-221，不加 react-router）：#/、#/personal、#/business（子頁 #/business/...）、#/other（AI 小幫手，F-261）。
 // 舊網址轉址（F-228）：後台的 hash → /staff/ 加同一個 hash；#/customer… → #/business…。
 import { useEffect, useState } from "react";
 
-export type RouteName = "home" | "personal" | "business";
+export type RouteName = "home" | "personal" | "business" | "other";
 
 export interface Route {
   name: RouteName;
@@ -45,7 +45,13 @@ export function parseHash(hash: string = window.location.hash): Route {
   const [path, query = ""] = raw.split("?");
   const params: Record<string, string> = {};
   new URLSearchParams(query).forEach((v, k) => (params[k] = v));
-  const name: RouteName = under(path, "/business") ? "business" : under(path, "/personal") ? "personal" : "home";
+  const name: RouteName = under(path, "/business")
+    ? "business"
+    : under(path, "/personal")
+      ? "personal"
+      : under(path, "/other")
+        ? "other"
+        : "home";
   return { name, path, params };
 }
 

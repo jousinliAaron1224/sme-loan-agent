@@ -106,3 +106,37 @@ export const IconClose = ({ size }: P) => (
     <path d="M6 6l12 12M18 6L6 18" />
   </Svg>
 );
+
+/** 其他／AI 小幫手：對話泡泡（F-260） */
+export const IconChat = ({ size }: P) => (
+  <Svg size={size}>
+    <path d="M5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5v-9A1.5 1.5 0 0 1 5.5 4z" />
+    <path d="M8.5 10h.01M12 10h.01M15.5 10h.01" />
+  </Svg>
+);
+
+/** 找真人（耳機） */
+export const IconHeadset = ({ size }: P) => (
+  <Svg size={size}>
+    <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
+    <rect x="3.5" y="13" width="4" height="6" rx="1.5" />
+    <rect x="16.5" y="13" width="4" height="6" rx="1.5" />
+    <path d="M18.5 19c0 1.4-1.6 2-4 2h-1.5" />
+  </Svg>
+);
+
+/** 重新開始 */
+export const IconRefresh = ({ size }: P) => (
+  <Svg size={size}>
+    <path d="M20 12a8 8 0 1 1-2.3-5.7" />
+    <path d="M20 4v4.5h-4.5" />
+  </Svg>
+);
+
+/** 緊急（三角驚嘆號） */
+export const IconAlert = ({ size }: P) => (
+  <Svg size={size}>
+    <path d="M12 3.5 21.5 20h-19z" />
+    <path d="M12 10v4.5M12 17.5v.01" />
+  </Svg>
+);

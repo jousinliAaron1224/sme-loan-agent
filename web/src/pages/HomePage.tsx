@@ -1,7 +1,7 @@
-// 官網首頁 #/（F-222，README 20.2／變更文件 6.1）：大標、副標、左右兩張一樣大的卡片「個人」「企業」、三個特色。
+// 官網首頁 #/（F-222、F-260，README 20.2／變更文件 6.1）：大標、副標、三張一樣大的卡片「個人」「企業」「其他」、三個特色。
 // 卡片文字暫定：個人端內容定案後跟著改；企業端照組員實際有的功能寫。
 import type { ReactNode } from "react";
-import { IconArrow, IconBuilding, IconCheckPerson, IconPerson, IconSource, IconUnlock } from "../site/Icons";
+import { IconArrow, IconBuilding, IconChat, IconCheckPerson, IconPerson, IconSource, IconUnlock } from "../site/Icons";
 
 function Door({ href, icon, title, desc, cta }: { href: string; icon: ReactNode; title: string; desc: string; cta: string }) {
   return (
@@ -30,6 +30,7 @@ export function HomePage() {
       <div className="site-doors">
         <Door href="#/personal" icon={<IconPerson size={40} />} title="個人" desc="理財規劃、退休試算、帳戶與轉帳" cta="我是個人客戶" />
         <Door href="#/business" icon={<IconBuilding size={40} />} title="企業" desc="貸款申請、文件準備、送件前體檢、進度追蹤" cta="我是企業客戶" />
+        <Door href="#/other" icon={<IconChat size={40} />} title="其他" desc="不確定要找什麼？跟 AI 小幫手聊聊，幫你找到對的服務" cta="問問 AI 小幫手" />
       </div>
       <ul className="site-features">
         {FEATURES.map((f) => (
