@@ -1,4 +1,4 @@
-"""F-292 行銷企劃引導式工作頁（變更文件 7.3）：MK-001 走完、必填、回上一步、stale、角色、對話規則。一律離線（mock）。"""
+"""F-292 行銷企劃引導式工作頁（變更文件 7.3）：T-HN-157、158、160、161 的行銷部分（MK-001 走完、必填、stale、角色、對話規則）。離線（mock）。"""
 import re
 
 import pytest
@@ -41,7 +41,7 @@ def walk_to_copy(user=ADMIN):
     return s
 
 
-def test_t_hn_210_marketing_mk001_walkthrough():
+def test_T_HN_161_marketing_mk001_walkthrough():
     s = engine.open_session(FLOW, "MK-001", ADMIN).to_state()
     assert s["at"] == "opportunity" and step(s, "opportunity")["components"][0]["type"] == "cards"
     s = walk_to_copy()
@@ -60,7 +60,7 @@ def test_t_hn_210_marketing_mk001_walkthrough():
     assert all(x["status"] == "done" for x in s["steps"])
 
 
-def test_t_hn_211_marketing_required_back_stale():
+def test_T_HN_157_marketing_required_back_stale():
     engine.open_session(FLOW, "MK-001", ADMIN)
     s, err = ev("next")  # 預設已帶入活動的商機 OP-01
     assert not err and s["at"] == "goal"
@@ -79,7 +79,7 @@ def test_t_hn_211_marketing_required_back_stale():
     assert mw.campaign("MK-001").funnel.final == final
 
 
-def test_t_hn_212_marketing_planner_cannot_dispatch():
+def test_T_HN_157_marketing_planner_stops_before_dispatch():
     walk_to_copy(PLANNER)
     ev("select", {"component_id": "copies", "value": "line"}, PLANNER)
     s, err = ev("next", None, PLANNER)
@@ -87,7 +87,7 @@ def test_t_hn_212_marketing_planner_cannot_dispatch():
     assert mw.campaign("MK-001").approval.get("status") != "approved"
 
 
-def test_t_hn_213_marketing_events_do_not_add_chat():
+def test_T_HN_158_marketing_events_do_not_add_chat():
     s = engine.open_session(FLOW, "MK-001", ADMIN).to_state()
     n = len(s["chat"])
     s, _ = ev("select", {"component_id": "opps", "value": "OP-02"})
@@ -97,7 +97,7 @@ def test_t_hn_213_marketing_events_do_not_add_chat():
     assert len(s["chat"]) == n + 1
 
 
-def test_t_hn_214_marketing_chat_rules():
+def test_T_HN_160_marketing_chat_rules():
     walk_to_copy()
     ev("select", {"component_id": "copies", "value": "sms"})
     ev("next")

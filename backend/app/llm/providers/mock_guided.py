@@ -90,16 +90,27 @@ def marketing_answer(text: str, ctx: dict) -> str:
 # ── 法遵檢核（F-293）──
 ASK["compliance"] = {
     "doc_info": ("文件類型是否正確？", ["基金 DM", "社群貼文", "海報", "話術稿"]),
-    "findings": ("請逐項處理檢核發現。", []),
-    "disclaimers": ("", []),
-    "revision": ("修訂稿是否確認？", ["確認"]),
-    "opinion": ("是否送法遵主管核決？", ["送出"]),
+    "findings": ("AI 初審發現 {n} 項，BLOCK 先處理。「{quote}」要怎麼處理？", []),
+    "disclaimers": ("請核對必要警語與商品資料。", []),
+    "revision": ("修訂稿 v{version} 重跑檢查完成，BLOCK {block} 項。", []),
+    "opinion": ("建議結論：{suggested}。確認意見書後送法遵主管核決。", []),
 }
-RECAP["compliance"] = {}
+RECAP["compliance"] = {
+    "doc_info": "文件資訊已確認。",
+    "findings": "{n} 項發現已逐項處理。",
+    "disclaimers": "警語與商品資料已核對。",
+    "revision": "修訂稿已確認。",
+}
 
 
 def compliance_answer(text: str, ctx: dict) -> str:
-    return ""
+    if any(k in text for k in ("保本", "本金", "保證", "穩穩")):
+        return "保本或保證獲利類用語違反廣告規範（R-CP01），需刪除或改寫。"
+    if any(k in text for k in ("警語", "配息")):
+        return "基金文件須載明標準警語；配息來源可能為本金者須加註於名稱後方。"
+    if any(k in text for k in ("結論", "不同意", "建議")):
+        return f"建議結論由程式依發現事項計算，目前為{ctx.get('suggested') or '—'}；選不同結論須寫理由。"
+    return "已收到問題，請參考目前步驟的內容。"
 
 
 # ── 投研報告（F-294）──
