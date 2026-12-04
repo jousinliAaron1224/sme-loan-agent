@@ -115,3 +115,30 @@ def test_T_HN_160_marketing_chat_rules():
         assert m["text"].count("？") <= 1
         assert len(m["options"]) in (0, 1, 2, 3, 4)  # 第五份 F-344：拿掉「採用」「確認」後可以只剩 1 個選項
         assert not re.search(r"[a-z_]{6,}|mock|LLM|你|喔|吧|！", m["text"]), m["text"]
+
+
+def test_T_HN_264_restart_after_dispatch_can_dispatch_again(client):
+    """派發後按「重新開始」：活動回到初始，再走一次派發按鈕可以按（Brian 錄影時遇到按鈕停用）。"""
+    import json as _json
+
+    def ev(name):
+        r = client.post("/api/marketing/guided/MK-001/event", json={"event": name})
+        evs = [_json.loads(l) for l in r.text.splitlines() if l.strip()]
+        return next(e["state"] for e in reversed(evs) if e.get("state"))
+
+    def walk():
+        st = client.get("/api/marketing/guided/MK-001").json()
+        for _ in range(8):
+            cur = next(s for s in st["steps"] if s["open"])
+            if cur["final"]:
+                return st, cur
+            st = ev("next")
+        raise AssertionError("走不到最後一步")
+
+    _, cur = walk()
+    assert cur["can_next"]
+    assert ev("submit")["stage"] == "submitted"
+    ev("restart")
+    _, cur = walk()
+    assert cur["id"] == "dispatch" and cur["can_next"]
+    assert ev("submit")["stage"] == "submitted"

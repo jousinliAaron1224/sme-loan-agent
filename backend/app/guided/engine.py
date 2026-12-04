@@ -260,6 +260,9 @@ def handle(flow: BaseFlow, subject_id: str, user: dict, event: str, value: dict 
     """事件 → NDJSON 事件串：progress*、（error）、state、done。"""
     value = value or {}
     if event == "restart":
+        hook = getattr(flow, "on_restart", None)
+        if hook:
+            hook(subject_id)  # 模組自己的資料也要回到初始（例：行銷已派發的活動）
         _SESSIONS.pop(_key(flow, subject_id, user), None)
         s = open_session(flow, subject_id, user)
         yield {"type": "state", "state": s.to_state()}

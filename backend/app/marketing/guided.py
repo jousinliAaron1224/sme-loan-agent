@@ -83,6 +83,15 @@ class MarketingFlow(BaseFlow):
     def _camp(self, ctx: dict):
         return mw.campaign(ctx["campaign_id"])
 
+    def on_restart(self, subject_id: str) -> None:
+        """「重新開始」：活動已送審或已派發時，行銷資料回到初始，才能從頭再走一次（等同重置 Demo 的行銷部分）。"""
+        try:
+            camp = mw.campaign(subject_id)
+        except Exception:
+            return
+        if (camp.dispatch or {}).get("task_count") or camp.compliance or camp.approval:
+            mw.reset()
+
     def title(self, ctx: dict) -> str:
         return f"{ctx['campaign_id']} {display_name(self._camp(ctx).title)}"
 
