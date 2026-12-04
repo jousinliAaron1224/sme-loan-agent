@@ -136,8 +136,14 @@ def _handoff(case_id, a):
 
 
 # ---------- 行員端 ----------
+def _consented(case_id):
+    if not state.case(case_id)["consent"]:
+        raise ActionError("企業主還沒同意查詢，還不能看分析。")
+
+
 @tool("list_open_questions", "列出本案待確認問題", roles=("rm",))
 def _questions(case_id, a):
+    _consented(case_id)
     iss = service.health(case_id)["issues"]
     return {"say": "\n".join(f"・{i['rm_question']}（{i['why']}）" for i in iss) or "沒有待確認問題。",
             "data": [{"question": i["rm_question"], "why": i["why"]} for i in iss]}
@@ -145,6 +151,7 @@ def _questions(case_id, a):
 
 @tool("draft_credit_report", "打開徵信報告初稿", roles=("rm",))
 def _report(case_id, a):
+    _consented(case_id)
     from .. import report
     t = report.base_texts(case_id)
     state.audit(case_id, service.AI, "開啟徵信報告初稿", "財報、401、存摺、聯徵")
@@ -154,6 +161,7 @@ def _report(case_id, a):
 @tool("request_supplement", "退回補件（需要行員確認）。codes 用 D01–D10 或 S01–S10；沒指定就用建議項目",
       {"codes": {"type": "array", "items": {"type": "string"}}, "note": {"type": "string"}}, roles=("rm",))
 def _supp(case_id, a):
+    _consented(case_id)
     codes = a.get("codes") or [r["code"] for r in service.return_items(case_id) if r["checked"]]
     service.return_case(case_id, codes, a.get("note", ""))
     return {"say": ""}
@@ -171,7 +179,7 @@ def _kb(case_id, a):
     if not hits:
         return {"say": "內規查不到這個問題。", "data": []}
     h = hits[0]
-    say = re.sub(r"(?m)^\s*(?:-|\d+\.)\s+", "・", h["text"].replace("**", "")).replace("high、medium ", "")
+    say = re.sub(r"(?m)^\s*(?:-|\d+\.)\s+", "・", h["text"].replace("**", "")).replace(" high、medium ", "")
     return {"say": say[:400], "data": hits,
             "sources": [{"kind": "kb", "ref": x["doc_id"], "label": f"{x['title']}・{x['heading']}"} for x in hits]}
 

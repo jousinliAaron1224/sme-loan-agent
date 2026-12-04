@@ -410,7 +410,7 @@ def complete_todo(case_id: str, todo_id: int, reply: str = "") -> None:
     else:
         t["file"] = f"{t['rm_title']}.pdf"
     t["done"] = True
-    state.audit(case_id, OWNER, f"完成補件：{t['rm_title']}", t["file"] or t["reply"])
+    state.audit(case_id, OWNER, f"完成補件：{t['rm_title']}", t["file"] or t["reply"].replace("・", ""))
 
 
 def send_to_review(case_id: str, confirm: bool = False) -> None:

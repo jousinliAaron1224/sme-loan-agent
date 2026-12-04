@@ -108,7 +108,7 @@ function Plan({ p, pick }: { p: Recommend; pick: () => void }) {
         <div><dt>最高額度</dt><dd>{wan(p.amount_max)}</dd></div>
         <div><dt>年利率</dt><dd>{p.rate_range[0]}–{p.rate_range[1]}%</dd></div>
         <div><dt>信保</dt><dd>{p.guarantee_required ? `${p.guarantee_ratio * 10} 成` : "不需要"}</dd></div>
-        <div><dt>月付（{e.months} 個月）</dt><dd>{range(e.monthly_range)}</dd></div>
+        <div><dt>月付（{e.months} 個月）</dt><dd>{range(e.monthly_range)} 元</dd></div>
       </dl>
       <div className="row"><span className="cond">{p.conditions.map((c) => <i key={c}>{c}</i>)}</span><button className="btn primary" onClick={pick}>選這個</button></div>
       <Fold label="為什麼適合你"><ul>{p.why.map((w) => <li key={w}>{w}</li>)}</ul></Fold>
@@ -142,10 +142,10 @@ function Chosen({ s, go }: { s: CustomerState; go: Go }) {
       </div>
       {!valid && <div className="bad">最高 {wan(p.amount_max)}</div>}
       <dl className="nums big">
-        <div><dt>月付金</dt><dd>{range(est.monthly_range)}</dd></div>
-        <div><dt>總成本</dt><dd>{range(est.total_cost_range)}</dd></div>
+        <div><dt>月付金</dt><dd>{range(est.monthly_range)} 元</dd></div>
+        <div><dt>總成本</dt><dd>{range(est.total_cost_range)} 元</dd></div>
         {est.guarantee_ratio > 0 && <><div><dt>保證成數</dt><dd>{est.guarantee_ratio * 10} 成</dd></div>
-          <div><dt>保證手續費</dt><dd>{range(est.fee_range)}</dd></div></>}
+          <div><dt>保證手續費</dt><dd>{range(est.fee_range)} 元</dd></div></>}
       </dl>
       <div className="row">
         <Fold label="怎麼算"><ul>
@@ -235,7 +235,7 @@ function Progress({ s, go }: { s: CustomerState; go: Go }) {
       {s.product && <div className="card"><dl className="kv">
         <dt>方案</dt><dd>{s.product.name} <Code c={s.product.code} /></dd>
         <dt>金額</dt><dd>{wan(s.amount)}・{s.months} 個月</dd>
-        {s.terms && <><dt>月付金</dt><dd>{range(s.terms.monthly_range, ntd)}</dd></>}
+        {s.terms && <><dt>月付金</dt><dd>{range(s.terms.monthly_range, ntd)} 元</dd></>}
         <dt>承辦</dt><dd>{s.rm_name}</dd></dl></div>}
     </>
   );

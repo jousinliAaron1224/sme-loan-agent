@@ -177,3 +177,38 @@ def test_llm_only_in_gateway():
     for p in (ROOT / "backend/app").rglob("*.py"):
         if "providers" not in p.parts:
             assert not re.search(r"^\s*(import|from) (anthropic|boto3)", p.read_text(encoding="utf-8"), re.M), p
+
+
+def test_rm_sees_no_credit_data_before_consent(client):
+    c = client
+    for k, v in (("purpose", "working_capital"), ("amount", 5_000_000), ("industry", "家具製造"), ("years", 5), ("collateral", False)):
+        post(c, "answer", key=k, value=v)
+    post(c, "select", code="SME-01")
+    v = c.get("/api/rm/cases/CR-001").json()
+    assert v["questions"] == [] and v["fivep"] == [] and not v["ready"]
+    assert c.get("/api/rm/cases/CR-001/report").status_code == 400
+    assert "還沒同意" in post(c, "chat", "rm", text="待確認問題有哪些")["state"]["chat"][-1]["text"]
+
+
+def test_bedrock_message_conversion_and_tools(monkeypatch):
+    """用假的 boto3 client 檢查 Converse 格式，不打真的模型。"""
+    import boto3
+
+    from app.llm.providers.bedrock_provider import BedrockProvider
+    from app.tools import registry
+    seen = {}
+
+    class Fake:
+        def converse(self, **kw):
+            seen.update(kw)
+            return {"stopReason": "tool_use", "output": {"message": {"content": [
+                {"text": "好"}, {"toolUse": {"toolUseId": "t1", "name": "get_case_status", "input": {}}}]}}}
+
+    monkeypatch.setattr(boto3, "client", lambda *a, **k: Fake())
+    p = BedrockProvider("some-model", "us-east-1")
+    r = p.complete("sys", [{"role": "user", "content": [{"type": "text", "text": "進度"}]},
+                           {"role": "assistant", "content": [{"type": "tool_use", "id": "a", "name": "x", "input": {}}]},
+                           {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "a", "content": "{}"}]}], registry.specs("customer"))
+    assert r.tool_calls[0].name == "get_case_status" and r.stop_reason == "tool_use"
+    assert seen["messages"][2]["content"][0]["toolResult"]["toolUseId"] == "a"
+    assert len(seen["toolConfig"]["tools"]) == len(registry.specs("customer"))

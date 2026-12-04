@@ -16,8 +16,11 @@
 10. 競賽環境（指引 6.1）：模型優先用 Bedrock（`LLM_PROVIDER=bedrock`），mock 保留；AWS 環境 2026-12-04 21:00 關閉且不保留任何東西，程式以本機 repo 為主、勤 commit 並推私有 GitHub 備份；測試不打真的模型、呼叫要節制；任何雲端資源都不可公開存取，不用就關。
 11. 時間很緊：交件 2026-12-04 17:30。取捨時優先讓 demo 主線穩定跑完；16:30 凍結功能。
 
-## 常用指令（Step 0 建好後補齊）
+## 常用指令
 
-- 本機跑：`docker compose up --build` → http://localhost:3400
-- 測試：`cd backend && pytest`
+- 本機跑：`docker compose up --build -d` → http://localhost:3400/#/customer 、http://localhost:3400/#/rm
+- 測試：`cd backend && uv venv -p 3.12 .venv && uv pip install -p .venv/bin/python -r requirements-dev.txt && .venv/bin/python -m pytest -q`
+- 前端開發：`cd frontend && npm i && npm run dev`（5174，API 轉 3400）
 - 重置 demo：`curl -X POST localhost:3400/api/demo/reset`
+- 目前用哪個模型：`curl localhost:3400/api/health`
+- demo 走法：`docs/demo-script.md`

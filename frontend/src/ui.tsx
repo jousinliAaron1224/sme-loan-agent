@@ -218,11 +218,12 @@ function FormModal({ path, onClose }: { path: string; onClose: () => void }) {
 const isShort = (v: string) => v.length <= 22;
 export function Sheet({ f, opinion }: { f: Form; opinion?: ReactNode }) {
   const ui = useUi();
-  const src = (s: Source[]) => s.length > 0 && (
+  const src = (s: Source[]) => s.length > 0 && (<>
+    <div className="print-src">出處：{s.map((x) => x.label).join("、")}</div>
     <Fold label="出處">
       <div className="srcs">{s.map((x, i) => <span key={i}>{x.kind === "kb" ? <button className="link" onClick={() => ui.openKb(x.ref)}>{x.label}</button> : <Txt t={x.label} caseId={f.case_no} />}</span>)}</div>
     </Fold>
-  );
+  </>);
   return (
     <article className="sheet print-me">
       <header>

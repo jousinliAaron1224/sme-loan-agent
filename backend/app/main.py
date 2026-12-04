@@ -236,7 +236,7 @@ def rm_view(case_id: str) -> dict:
     p = store.product(s["product_code"])
     cv, nd = r["crossval"], r["need"]
     full = s["stage"] != "consult" and s["consent"]
-    return clean({
+    out = clean({
         "case_id": case_id, "company": b["name"], "stage": s["stage"], "stage_label": STAGES[s["stage"]], "amount": eff["requested_amount"],
         "months": eff["tenor_months"], "product": product_view(p) if p else None, "lights": r["fivep"]["lights"], "ready": full,
         "basics": [["統一編號", b["tax_id"]], ["負責人", f"{b['responsible_person']['name']}　{b['responsible_person']['id_no']}"], ["行業", b["industry_label"]],
@@ -255,6 +255,14 @@ def rm_view(case_id: str) -> dict:
         "guarantee": bool(eff.get("sme_guarantee_requested")),
         "audit": [a for a in reversed(state.get()["audit"]) if a["case_id"] == case_id],
         "can_decide": s["stage"] == "rm_review"})
+    if not full:  # 企業主還沒同意查詢前，行員看不到聯徵與分析
+        out |= {"crossval": [], "fivep": [], "need": [], "questions": [], "lights": {"red": 0, "yellow": 0, "green": 0}}
+    return out
+
+
+def _need_consent(case_id: str) -> None:
+    if not state.case(case_id)["consent"]:
+        raise ActionError("企業主還沒同意查詢")
 
 
 @app.get("/api/rm/cases/{case_id}")
@@ -266,6 +274,7 @@ def rm_case(case_id: str):
 @app.get("/api/rm/cases/{case_id}/report")
 def rm_report(case_id: str):
     with state.LOCK:
+        _need_consent(case_id)
         return report.credit_report(case_id)
 
 
@@ -278,6 +287,7 @@ def rm_guarantee(case_id: str):
 @app.get("/api/rm/cases/{case_id}/return_items")
 def rm_return_items(case_id: str):
     with state.LOCK:
+        _need_consent(case_id)
         return clean(service.return_items(case_id))
 
 

@@ -117,7 +117,7 @@ function Directory({ d, cur }: { d: Dir; cur?: string }) {
 function Overview({ c }: { c: RmCase }) {
   return (
     <div className="over">
-      <div className="card"><h3>待確認問題</h3>
+      {c.ready && <><div className="card"><h3>待確認問題</h3>
         {c.questions.length === 0 && <div className="sub">沒有</div>}
         {c.questions.map((q, i) => <div key={i} className="q"><Dot l={q.light} /><div className="grow"><b>{q.text}</b>
           {q.answer && <div className="ans">{q.answer}</div>}<Fold>{q.why}<Sources list={q.sources} caseId={c.case_id} /></Fold></div></div>)}
@@ -130,12 +130,13 @@ function Overview({ c }: { c: RmCase }) {
           <Fold>{p.items.map((i) => <div key={i.key} className="pi"><span>{i.label}</span><span className="grow">{i.reason}</span><b>{i.points}／{i.max}</b></div>)}
             <Sources list={p.items.map((i) => i.source)} caseId={c.case_id} /></Fold></div></div>)}
       </div>
+      </>}
       <div className="two">
         <div className="card"><h3>基本資料</h3><dl className="kv">{c.basics.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
         <div>
           {c.checklist && <div className="card"><h3>文件 {c.checklist.received}／{c.checklist.total}</h3>
             {c.checklist.items.map((i) => <div key={i.code} className="doc tight"><Status s={i.status} /><span className="grow">{i.name}{i.lack && i.status === "expired" ? `（缺 ${i.lack}）` : ""}</span><Code c={i.code} caseId={c.case_id} /></div>)}</div>}
-          <div className="card"><h3>額度試算</h3><dl className="kv">{c.need.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>
+          {c.need.length > 0 && <div className="card"><h3>額度試算</h3><dl className="kv">{c.need.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>}
           {c.todos.length > 0 && <div className="card"><h3>補件</h3>{c.todos.map((t) => <div key={t.id} className="doc tight"><Status s={t.done ? "received" : "missing"} /><div className="grow">{t.rm_title}{t.done && <div className="sub">{t.kind !== "doc" ? t.reply : t.file}</div>}</div></div>)}</div>}
         </div>
       </div>

@@ -9,6 +9,8 @@
 
 全部資料為模擬資料。
 
+執行：`docker compose up --build -d` → http://localhost:3400 。走法見 [docs/demo-script.md](docs/demo-script.md)。
+
 ## 資料夾
 
 ```
@@ -25,8 +27,7 @@ sme-loan-agent/
 │   ├── products/       示範貸款方案目錄
 │   └── demo/           demo 用檔案
 ├── templates/          台灣銀行公開表單欄位摘要（銀行文件格式參考）
-├── backend/app/        agent / tools / engine / llm / kb（待建）
-├── frontend/src/       pages / components（待建）
-├── scripts/
+├── backend/app/        engine（計算）/ agent / tools / llm / kb / service（動作）/ report（表單）
+├── frontend/src/       pages（企業主、行員）/ ui（共用元件）
 └── reference/          舊專案程式片段（只參考，不 import）
 ```

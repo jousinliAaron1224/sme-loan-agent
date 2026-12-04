@@ -2,6 +2,8 @@
 共同格式：{title, case_no, date, blocks:[...], sign:[...]}；block 種類 fields／table／text／checks／blank。"""
 from __future__ import annotations
 
+import re
+
 from . import narrate, service, state
 from .config import DEMO_DATE
 from .engine import health, store
@@ -142,7 +144,7 @@ def credit_report(case_id: str) -> dict:
           [[v["label"], LIGHT[v["light"]], "；".join(f"{i['label']}：{i['reason']}" for i in v["items"])] for v in fp["parts"].values()],
           src(doc_src("D04"), doc_src("D05"), ("data", "jcic", "聯徵"), kb_src("KB-CR-01"))),
         {"type": "checks", "heading": "拾、待 RM 確認", "sources": src(kb_src("KB-CR-02")),
-         "items": [{"text": f"{i['rm_question']}（{i['why']}）", "answer": _answer(s, i)} for i in r["issues"]]},
+         "items": [{"text": f"{i['rm_question']}（{re.sub(r'（[^（）]*）$', '', i['why'])}）", "answer": _answer(s, i)} for i in r["issues"]]},
         {"type": "blank", "heading": "拾壹、授信意見", "text": s["opinion"], "sources": []},
     ]
     return form(case_id, "徵信報告", blocks, ["經辦", "覆核", "主管"], ai=True)
@@ -158,8 +160,7 @@ def supplement_notice(case_id: str) -> dict | None:
     if not s["returns"]:
         return None
     last = s["returns"][-1]
-    blocks = [F([("受文者", f"{b['name']}　{b['responsible_person']['name']} 負責人"), ("申請案件", f"{eff['product_code'] or ''}　{wan(eff['requested_amount'])}"),
-                 ("通知日期", last["at"][:10])]),
+    blocks = [F([("受文者", f"{b['name']}　{b['responsible_person']['name']} 負責人"), ("申請案件", f"{eff['product_code'] or ''}　{wan(eff['requested_amount'])}")]),
               T("請補送下列資料", ["項次", "資料", "怎麼準備", "去哪裡拿"], [[str(i + 1), x["name"], x["plain"], x["where"]] for i, x in enumerate(last["items"])])]
     if last["note"]:
         blocks.append(X("經辦說明", last["note"]))

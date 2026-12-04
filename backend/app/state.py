@@ -3,12 +3,13 @@ from __future__ import annotations
 
 import json
 import threading
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .config import DEMO_DATE, RUNTIME_DIR
 from .engine import documents, store
 
+TPE = timezone(timedelta(hours=8))
 LOCK = threading.RLock()
 _state: dict[str, Any] | None = None
 
@@ -24,7 +25,7 @@ class ActionError(ValueError):
 
 
 def now() -> str:
-    return f"{DEMO_DATE} {datetime.now():%H:%M}"
+    return f"{DEMO_DATE} {datetime.now(TPE):%H:%M}"
 
 
 def _seed_docs(case_id: str) -> dict:
@@ -111,5 +112,5 @@ def say(case_id: str, text: str, who: str = "agent", **extra) -> dict:
 
 
 def audit(case_id: str, actor: str, action: str, basis: str = "") -> None:
-    get()["audit"].append({"id": next_id(), "at": f"{DEMO_DATE} {datetime.now():%H:%M:%S}", "case_id": case_id,
+    get()["audit"].append({"id": next_id(), "at": f"{DEMO_DATE} {datetime.now(TPE):%H:%M:%S}", "case_id": case_id,
                            "actor": actor, "action": action, "basis": basis})

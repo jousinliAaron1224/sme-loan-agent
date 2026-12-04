@@ -137,8 +137,9 @@ main { flex: 1; min-height: 0; display: grid; gap: 14px; padding: 14px 20px; }
 .sheet { background: #fff; width: 100%; max-width: 820px; margin: 0 auto; padding: 44px 50px 30px; border: 1px solid #cfcfd4; font-size: 14px; }
 .sheet header { border-bottom: 2px solid #222; padding-bottom: 8px; margin-bottom: 14px; } .sheet h1 { text-align: center; font-size: 24px; letter-spacing: .4em; text-indent: .4em; margin: 4px 0 8px; } .sheet-bank { font-weight: 700; font-size: 15px; } .sheet-bank small { margin-left: 10px; font-weight: 400; } .sheet-meta { display: flex; justify-content: space-between; }
 .sheet section { margin-bottom: 12px; } .sheet h2 { font-size: 15px; margin: 10px 0 5px; }
-.ff { width: 100%; border-collapse: collapse; } .ff th, .ff td { border: 1px solid #555; padding: 5px 9px; text-align: left; vertical-align: top; } .ff th { background: #f3f3f4; font-weight: 500; width: 108px; } .ff.grid th { width: auto; } .ff .num { text-align: right; font-variant-numeric: tabular-nums; } .pre { background: var(--pre); } .pre-text { background: var(--pre); padding: 7px 10px; white-space: pre-wrap; }
+.ff { width: 100%; border-collapse: collapse; } .ff th, .ff td { border: 1px solid #555; padding: 5px 9px; text-align: left; vertical-align: top; } .ff th { background: #f3f3f4; font-weight: 500; width: 108px; } .ff.grid th { width: auto; white-space: nowrap; } .ff .num { text-align: right; font-variant-numeric: tabular-nums; } .pre { background: var(--pre); } .pre-text { background: var(--pre); padding: 7px 10px; white-space: pre-wrap; }
 .blank { border: 1px solid #555; border-radius: 0; min-height: 110px; width: 100%; padding: 8px; display: block; white-space: pre-wrap; resize: vertical; }
+.print-src { display: none; }
 .sign { margin-top: 22px; } .sign th { text-align: center; } .ff.sign th { width: auto; } .sign td { height: 62px; } .sheet footer { display: flex; justify-content: space-between; border-top: 1px solid #999; margin-top: 16px; padding-top: 6px; font-size: 12px; color: #555; }
 
 @media (max-width: 1180px) { .rm { grid-template-columns: 230px minmax(0, 1fr); overflow-y: auto; } .rm .chat { grid-column: 1 / -1; height: 360px; } .two { grid-template-columns: 1fr; } }
@@ -148,6 +149,7 @@ main { flex: 1; min-height: 0; display: grid; gap: 14px; padding: 14px 20px; }
   body { background: #fff; } body * { visibility: hidden; } .print-me, .print-me * { visibility: visible; }
   .app, .pane, .scroll, main { display: block !important; height: auto !important; overflow: visible !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
   .top, .bar, .tabs, .dir, .chat, .casehead, .formbar, .fold, .scroll > .row { display: none !important; }
+  .print-src { display: block; font-size: 9pt; color: #555; margin-top: 2px; }
   .formwrap { position: static; padding: 0; background: none; overflow: visible; }
   body:has(.formwrap) .app { display: none !important; }
   .sheet { border: 0; padding: 0; max-width: none; font-size: 11pt; } .sheet section, .ff tr { break-inside: avoid; } .sheet .code { border: 0; background: none; color: inherit; padding: 0; font-size: inherit; } textarea.blank { resize: none; }
