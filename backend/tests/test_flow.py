@@ -34,25 +34,47 @@ def last(c):
 
 
 def panel(s, pid):
-    return next(p for p in s["panels"] if p["panel_id"] == pid)
+    return next(p for p in s["steps"] + s["panels"] if p["panel_id"] == pid and p["components"])
+
+
+def status(s):
+    return {x["panel_id"]: x["status"] for x in s["steps"]}
+
+
+def to_plans(c):
+    say(c, FIRST)
+    say(c, "沒有擔保品")
+    return ev(c, "next")["state"]
 
 
 def to_terms(c):
-    say(c, FIRST)
-    say(c, "沒有擔保品")
-    ev(c, "confirm_form")
-    return ev(c, "select", code="SME-01")
+    to_plans(c)
+    ev(c, "select", code="SME-01")
+    return ev(c, "next")["state"]
 
 
-def to_submitted(c, amount=3_800_000, d05=True):
+def to_health(c, d05=True):
     to_terms(c)
-    ev(c, "next_docs")
+    ev(c, "next")
     ev(c, "load")
     for d in ["D10", "D01", "D07", "D09"] + (["D05"] if d05 else []):
         ev(c, "load", code=d)
+    return ev(c, "next")["state"]
+
+
+def to_submitted(c, amount=3_800_000, d05=True):
+    to_health(c, d05)
     ev(c, "consent")
-    ev(c, "terms", amount=amount)
-    return ev(c, "submit", confirm=True)
+    ev(c, "next")
+    if amount != 5_000_000:
+        ev(c, "goto", step="terms")
+        ev(c, "terms", amount=amount)
+        ev(c, "next")
+        for d in ("D01", "D09"):
+            ev(c, "load", code=d)
+        ev(c, "next")
+        ev(c, "next")
+    return ev(c, "submit", confirm=True)["state"]
 
 
 def axis(c):
@@ -62,7 +84,7 @@ def axis(c):
 # ---------- F-42 ----------
 def test_before_first_message_only_chat(client):
     s = client.get("/api/customer").json()
-    assert not s["started"] and s["panels"] == [] and s["progress"] == []
+    assert not s["started"] and s["panels"] == [] and s["steps"] == [] and s["progress"] == []
 
 
 def test_first_message_grows_panel_with_prefill(client):
@@ -71,7 +93,7 @@ def test_first_message_grows_panel_with_prefill(client):
     f = {x["key"]: x for x in panel(s, "basic")["components"][0]["data"]["fields"]}
     assert f["purpose"]["value"] == "working_capital" and f["amount"]["value"] == 5_000_000 and f["amount"]["src"] == "ai"
     assert f["years"]["value"] == 5 and f["collateral"]["value"] is None
-    ev(client, "confirm_form", status=400)  # 還有一格沒填
+    ev(client, "next", status=400)  # 還有一格沒填
 
 
 def test_out_of_scope_goes_to_human(client):
@@ -88,14 +110,212 @@ def test_focus_field(client):
     assert "collateral" not in to  # 問問題不會被當成回答
 
 
-def test_slider_reply_rules(client):
+def test_edits_never_add_chat_only_next_does(client):
     to_terms(client)
-    n = len(client.get("/api/customer").json()["chat"])
-    ev(client, "terms", amount=5_100_000)  # 小幅調整不回話
-    assert len(client.get("/api/customer").json()["chat"]) == n
-    ev(client, "terms", amount=3_000_000)
-    assert "調到 300 萬，每月約還" in last(client)
+    n = len(state.get()["chat"])
+    for i in range(10):
+        ev(client, "terms", amount=3_000_000 + i * 100_000, months=24)
+    assert len(state.get()["chat"]) == n
+    ev(client, "next")
+    assert len(state.get()["chat"]) == n + 1
+    assert re.search(r"已確認申請金額 390 萬元、借款期間 24 個月，月付金約 [\d.]+～[\d.]+ 萬元。請確認應備文件。", last(client))
+    ev(client, "load")
+    ev(client, "load", code="D10")
+    assert len(state.get()["chat"]) == n + 1
     ev(client, "terms", status=400, amount=99_000_000)
+
+
+def test_steps_in_order_and_locked(client):
+    s = say(client, FIRST)["state"]
+    assert [x["title"] for x in s["steps"]] == ["申貸基本資料", "適合的方案", "金額與期數", "應備文件", "送件前體檢", "送出申請"]
+    assert status(s) == {"basic": "current", "plans": "locked", "terms": "locked", "docs": "locked", "health": "locked", "submit": "locked"}
+    for k in ("plans", "terms", "docs", "health", "submit"):
+        ev(client, "goto", status=400, step=k)
+        ev(client, "open", status=400, panel=k)
+    s = to_terms(client)
+    assert status(s)["basic"] == "done" and status(s)["terms"] == "current" and status(s)["docs"] == "locked"
+    done = next(x for x in s["steps"] if x["panel_id"] == "basic")
+    assert plain(done["summary"]) == "營運週轉・500 萬元" and done["can_open"]
+
+
+def test_back_keeps_values(client):
+    to_terms(client)
+    ev(client, "terms", amount=4_000_000, months=24)
+    s = ev(client, "back")["state"]
+    assert s["at"] == "plans" and panel(s, "plans")["components"][0]["data"]["cards"][0]["selected"]
+    s = ev(client, "back")["state"]
+    assert s["at"] == "basic" and next(x for x in panel(s, "basic")["components"][0]["data"]["fields"] if x["key"] == "collateral")["value"] is False
+    ev(client, "back", status=400)
+    s = ev(client, "next")["state"]
+    assert s["at"] == "terms"  # 沒改就直接回到做到一半的那一步
+    assert state.get()["requested_amount"] == 4_000_000 and state.get()["tenor_months"] == 24
+    assert any(a["action"].startswith("回上一步") for a in state.get()["audit"])
+
+
+def test_changing_earlier_step_marks_later_stale(client):
+    to_health(client)
+    ev(client, "consent")
+    s = ev(client, "next")["state"]
+    assert s["at"] == "submit"
+    ev(client, "goto", step="basic")
+    s = ev(client, "field", key="amount", value=4_000_000)["state"]
+    assert [status(s)[k] for k in ("plans", "terms", "docs", "health")] == ["stale"] * 4
+    ev(client, "submit", status=400, confirm=True)
+    for at in ("plans", "terms", "docs"):
+        assert ev(client, "next")["state"]["at"] == at
+    ev(client, "next", status=400)  # 金額變了，申請書要重新確認
+    for d in ("D01", "D09"):
+        ev(client, "load", code=d)
+    assert ev(client, "next")["state"]["at"] == "health"
+    assert ev(client, "next")["state"]["at"] == "submit"
+
+
+def test_unaffected_steps_stay_done(client):
+    to_health(client)
+    ev(client, "goto", step="basic")
+    s = ev(client, "field", key="industry", value="餐飲")["state"]
+    assert status(s)["plans"] == "done" and status(s)["docs"] == "done"
+    assert ev(client, "next")["state"]["at"] == "health"
+
+
+def test_plan_no_longer_fits(client):
+    to_terms(client)
+    ev(client, "goto", step="basic")
+    ev(client, "field", key="purpose", value="capex")
+    s = ev(client, "next")["state"]
+    assert s["at"] == "plans" and state.get()["product_code"] is None
+    ev(client, "next", status=400)
+
+
+def test_new_conversation(client):
+    to_terms(client)
+    r = ev(client, "new_chat", status=409)
+    assert "目前填寫的資料將不保留" in r["confirm"]["lines"][0] and state.get()["product_code"] == "SME-01"
+    s = ev(client, "new_chat", confirm=True)["state"]
+    assert not s["started"] and state.get()["answers"] == {} and s["parked"] == [] and len(s["chat"]) == 2
+    assert state.get()["audit"][-1]["action"] == "開啟新對話"
+    assert status(say(client, FIRST)["state"])["basic"] == "current"
+
+
+def test_new_conversation_keeps_submitted(client, clock):
+    to_submitted(client)
+    s = ev(client, "new_chat", confirm=True)["state"]
+    assert not s["started"] and [p["label"] for p in s["parked"]] == ["已送出的申請"]
+    say(client, FIRST)
+    clock.skip += 60
+    s = ev(client, "resume", index=0)["state"]
+    assert s["stage"] == "submitted" and s["progress"][0]["status"] == "done" and s["parked"][0]["label"] == "填寫中的申請"
+    s = ev(client, "resume", index=0)["state"]
+    assert s["stage"] == "consult" and state.get()["answers"]["amount"] == 5_000_000
+    ev(client, "resume", status=400, index=9)
+
+
+def test_supplement_upload(client):
+    to_health(client)
+    s = ev(client, "consent")["state"]
+    i = panel(s, "health")["components"][0]["data"]["issues"]
+    assert i[0]["need"] and not i[0]["done"]
+    ev(client, "load_extra", status=400, key="nope")
+    s = ev(client, "load_extra", key=i[0]["key"])["state"]
+    assert panel(s, "health")["components"][0]["data"]["issues"][0]["done"] and status(s)["docs"] == "done"
+    s = ev(client, "goto", step="docs")["state"]
+    assert panel(s, "docs")["components"][0]["data"]["extras"][0]["file"]
+
+
+# ---------- 文字撰寫規範（指引 7.1） ----------
+BAD = re.compile(r"你|老闆|紅燈|為什麼|行員可能會問|建議先|可能會|喔|啦|[！!]|\d\s*萬(?!元)|\d\s*元")
+SKIP = re.compile(r"\.(file|image|key|epoch|id|code|panel_id|stage)$")
+
+
+def _scan(blob, where):
+    for path, x in _walk(blob, where):
+        if not SKIP.search(path):
+            assert not BAD.search(plain(x)), (path, x)
+
+
+def test_tone_of_everything_customer_sees(client, clock):
+    def look(where):
+        s = client.get("/api/customer").json()
+        _scan({**s, "chat": [m for m in s["chat"] if m["who"] == "agent"]}, where)
+    look("home")
+    for q in ("想買基金", FIRST, "擔保品是什麼？", "信保是什麼？", "手續費是什麼？", "利率為什麼是區間", "沒有擔保品", "看進度", "缺什麼文件", "體檢", "送出", "幫我試算", "SME-03", "今天天氣如何"):
+        say(client, q)
+        look(q)
+    to_health(client, d05=False)
+    look("health")
+    ev(client, "consent")
+    look("consent")
+    for q in ("體檢結果", "缺什麼文件", "改成380萬", "每月要還多少", "看申請書"):
+        say(client, q)
+        look(q)
+    s = client.get("/api/customer").json()
+    while s["at"] != "submit":
+        s = ev(client, "next")["state"]
+    look("submit")
+    ev(client, "submit", confirm=True)
+    for i in range(12):
+        clock.skip += 6
+        look(f"t{i}")
+        s = client.get("/api/customer").json()
+        b = next((n["blocker"] for n in s["progress"] if n["status"] == "blocked"), None)
+        if b and b["panel"] == "docs":
+            ev(client, "load", code="D05")
+        elif b:
+            ev(client, "terms", amount=3_800_000)
+        for q in next((n.get("questions", []) for n in s["progress"] if n["stage"] == "brief"), []):
+            if not q["answer"]:
+                ev(client, "qa", key=q["key"], text=q["choices"][0])
+    assert client.get("/api/customer").json()["progress"][-1]["status"] == "done"
+    for p in store.products():
+        _scan(client.get(f"/api/products/{p['code']}").json(), p["code"])
+    for d in store.documents_plain():
+        _scan(client.get(f"/api/documents/{d}").json(), d)
+    for d in ("D01", "D07", "D09"):
+        _scan(client.get(f"/api/customer/forms/{d}").json(), d)
+
+
+def test_fixed_text_in_source_files():
+    """錯誤訊息、前端固定文字、說明檔。"""
+    pat = re.compile(r"你(?!是華南)|老闆|紅燈|行員可能會問|建議先準備")
+    files = [p for p in (ROOT / "frontend/src").rglob("*.ts*")] + [ROOT / "data/products" / n for n in ("help.json", "products.json", "documents_plain.json")]
+    for p in files:
+        for line in p.read_text(encoding="utf-8").splitlines():
+            if '"match"' in line:
+                line = json.loads(line.strip().rstrip(","))["text"]
+            assert not pat.search(re.sub(r"//.*|/\*.*?\*/", "", line)), (p.name, line)
+    for p in (ROOT / "backend/app").rglob("*.py"):
+        for m in re.finditer(r"(?:ActionError|say)\(f?\"([^\"]+)\"", p.read_text(encoding="utf-8")):
+            assert not BAD.search(m.group(1)), (p.name, m.group(1))
+
+
+def test_chris_questions_verbatim():
+    assert service.QUESTION == {"purpose": "請問本次申請資金的主要用途為何？", "amount": "請問您本次預計規劃的融資額度需求大約是多少？", "industry": "請簡述貴公司的核心營業項目、主要產品/服務內容。",
+                                "years": "請問貴公司設立登記至今的營運年資為何？", "collateral": "請問貴公司或負責人是否有可提供擔保之不動產或定期存款？"}
+
+
+def test_two_lights_and_three_lines(client):
+    to_health(client)
+    d = panel(ev(client, "consent")["state"], "health")["components"][0]["data"]
+    assert {x["light"] for x in d["issues"] + d["lights"]} <= {"green", "yellow"} and [x["label"] for x in d["lights"]] == ["借款戶信用", "資金用途", "還款來源", "債權保障", "授信展望"]
+    assert plain(d["flow_max"]) == "最大差異 1,355 萬元（22.1%）"
+    assert plain(d["issues"][0]["data"]) == "財報營收 6,134 萬元；401 銷售額 5,380 萬元；差異 754 萬元（12.3%）。"
+    assert all(i["need"] for i in d["issues"] if i["light"] == "yellow") and any(i["light"] == "green" for i in d["issues"])
+
+
+def test_bank_event_reaches_parked_case(client, clock, monkeypatch):
+    monkeypatch.setenv("BANK_MODE", "external")
+    monkeypatch.setenv("BANK_TOKEN", "t")
+    to_submitted(client)
+    clock.skip += 30
+    client.get("/api/customer")
+    ev(client, "new_chat", confirm=True)
+    say(client, FIRST)
+    h = {"X-Bank-Token": "t"}
+    assert client.get("/api/bank/case", headers=h).json()["requested_amount"] == 3_800_000
+    assert client.post("/api/bank/events", json={"stage": "first_review", "status": "done"}, headers=h).status_code == 200
+    assert state.get()["stage"] == "consult"
+    ev(client, "resume", index=0)
+    assert axis(client)["first_review"]["status"] == "done"
 
 
 def test_terms_from_chat_need_confirm(client):
@@ -116,19 +336,21 @@ def test_panel_whitelist(bad):
         flow.validate(bad)
 
 
-def test_illegal_spec_falls_back_to_default(client):
+def test_illegal_spec_falls_back_to_current_step(client):
     from app.modules.sme_loan import tools
     say(client, FIRST)
-    tools.run("render_panel", {"spec": {"title": "x", "components": [{"type": "iframe"}]}})
-    assert state.get()["panels"][0]["panel_id"] == "basic"
-    tools.run("render_panel", {"spec": {"title": "試算", "components": [{"type": "calc_card"}]}})  # 還沒選方案不能有試算
-    assert state.get()["panels"][0]["panel_id"] == "basic"
+    for spec in ({"title": "x", "components": [{"type": "iframe"}]}, {"title": "試算", "components": [{"type": "calc_card"}]}):  # 還沒選方案不能有試算
+        assert tools.run("render_panel", {"spec": spec})["focus"]["panel"] == "basic"
+        assert state.get()["at"] == "basic" and state.get()["panels"] == []
 
 
-def test_new_panel_on_top_old_collapsed(client):
-    s = to_terms(client)["state"]
-    assert [p["panel_id"] for p in s["panels"]] == ["terms", "plans", "basic"]
-    assert [p["open"] for p in s["panels"]] == [True, False, False]
+def test_render_panel_opens_step_or_extra(client):
+    from app.modules.sme_loan import tools
+    to_health(client)
+    tools.run("render_panel", {"spec": {"title": "試算", "components": [{"type": "calc_card"}]}})
+    assert state.get()["at"] == "terms"
+    tools.run("render_panel", {"spec": {"title": "授信申請書", "panel_id": "form-D01", "components": [{"type": "doc_preview", "props": {"code": "D01"}}]}})
+    assert state.get()["panels"][0]["panel_id"] == "form-D01" and state.get()["at"] == "terms"
 
 
 # ---------- F-40 ----------
@@ -178,24 +400,30 @@ def _walk(o, path=""):
 
 def test_every_number_on_screen_is_linked(client, clock):
     """畫面文字裡帶單位的數字一定有標記，而且標記都有出處。"""
-    to_submitted(client, 5_000_000)
+    def look():
+        s = client.get("/api/customer").json()
+        for path, t in _walk(s["panels"] + s["steps"]):
+            if re.search(r"\.(file|source|label|title|choices|options|conditions|unit|need|name|extras|lack)", path):
+                continue
+            assert not NUM.search(MARK.sub("", t)), (path, t)
+        assert used(s["panels"]) | used(s["steps"]) <= set(s["facts"])
+        assert all(x["evidence"] for x in s["facts"].values())
+    to_health(client)
+    ev(client, "consent")
+    for k in ("basic", "plans", "terms", "docs", "health"):
+        ev(client, "goto", step=k)
+        look()
+    ev(client, "next")
+    look()
+    ev(client, "submit", confirm=True)
     for _ in range(3):
         clock.skip += 30
         client.get("/api/customer")
     ev(client, "terms", amount=3_800_000)
     clock.skip += 30
-    for pid in ("plans", "terms", "health", "qa"):
-        try:
-            ev(client, "open", panel=pid)
-        except AssertionError:
-            continue
-        s = client.get("/api/customer").json()
-        for path, t in _walk(s["panels"]):
-            if re.search(r"\.(file|source|label|title|choices|options)", path):
-                continue
-            assert not NUM.search(MARK.sub("", t)), (path, t)
-        assert used(s["panels"]) <= set(s["facts"])
-        assert all(x["evidence"] for x in s["facts"].values())
+    look()
+    ev(client, "open", panel="qa")
+    look()
     s = client.get("/api/customer").json()
     for m in s["chat"]:
         if m["who"] == "agent":
@@ -213,18 +441,22 @@ def test_every_number_on_screen_is_linked(client, clock):
 
 def test_old_chat_keeps_its_own_sources(client):
     to_terms(client)
+    ev(client, "next")
     m = client.get("/api/customer").json()["chat"][-1]
+    ev(client, "back")
     fid = next(x for x in m["facts"] if x.endswith("pay_lo"))
     ev(client, "terms", amount=3_000_000)
     again = next(x for x in client.get("/api/customer").json()["chat"] if x["id"] == m["id"])
-    assert again["facts"][fid] == m["facts"][fid] and "500 萬" in m["facts"][fid]["formula"]
+    assert again["facts"][fid] == m["facts"][fid] and "500 萬元" in m["facts"][fid]["formula"]
 
 
 def test_link_model_text(client):
     to_submitted(client)
     f = fx.build()
-    t, miss = f.link("財報是 6,134 萬，401 是 5380萬，差 14.0%")
+    t, miss = f.link("財報是 6,134 萬元，401 是 5380萬元，差 12.3%")
     assert miss == [] and len(used(t)) == 3
+    t, miss = f.link("月付金約 32.1～32.3 萬元".replace("32.1", f.d["est.SME-01.pay_lo"]["text"].split()[0]).replace("32.3", f.d["est.SME-01.pay_hi"]["text"].split()[0]))
+    assert miss == [] and len(used(t)) == 2  # 區間兩個數字都有出處
     assert f.link("利率 1.23%")[1] == ["1.23%"]
 
 
@@ -278,7 +510,7 @@ def test_blocked_by_expired_document_then_resumes(client, clock):
     to_submitted(client, d05=False)
     clock.skip += 4
     a = axis(client)
-    assert a["review"]["status"] == "blocked" and "2026 年 9–10 月的 401" in a["review"]["blocker"]["text"]
+    assert a["review"]["status"] == "blocked" and "2026 年 9–10 月" in a["review"]["blocker"]["text"]
     assert client.get("/api/customer").json()["panels"][0]["panel_id"] == "docs"
     ev(client, "load", code="D05")
     clock.skip += 4
@@ -290,7 +522,7 @@ def test_blocked_by_amount_then_resumes(client, clock):
     clock.skip += 12
     a = axis(client)
     assert a["calc"]["status"] == "blocked" and a["calc"]["blocker"]["panel"] == "terms"
-    assert "383 萬" in last(client)
+    assert "383 萬元" in last(client)
     ev(client, "terms", amount=3_800_000)
     clock.skip += 6
     assert axis(client)["calc"]["status"] == "done"
@@ -327,7 +559,7 @@ def test_external_bank(client, clock, monkeypatch):
 
 # ---------- 其他 ----------
 def test_gates(client):
-    ev(client, "confirm_form", status=400)
+    ev(client, "next", status=400)
     ev(client, "select", status=400, code="SME-01")
     to_terms(client)
     ev(client, "select", status=400, code="SME-05")
@@ -337,12 +569,12 @@ def test_gates(client):
 
 
 def test_submit_needs_confirm(client):
-    to_terms(client)
-    ev(client, "load")
-    for d in ("D10", "D01", "D07", "D09"):
-        ev(client, "load", code=d)
+    to_health(client)
     ev(client, "submit", status=400, confirm=True)  # 沒體檢
+    ev(client, "next", status=400)
     ev(client, "consent")
+    ev(client, "submit", status=400, confirm=True)  # 體檢還沒確認
+    ev(client, "next")
     assert "confirm" in ev(client, "submit", status=409)
     assert state.get()["stage"] == "prepare"
 
@@ -391,7 +623,8 @@ def test_banned_phrases_and_no_rm(client, clock):
 def test_guard():
     assert guard.check("利率只要 1.23%", {"a": 5_000_000})
     assert guard.check("您的貸款穩過", {})
-    assert guard.check("500 萬", {"a": 5_000_000}) == []
+    assert guard.check("500 萬元", {"a": 5_000_000}) == [] and guard.check("500 萬", {"a": 5_000_000})
+    assert guard.check("你可以放心喔！", {}) and guard.check("貴公司資料已備妥。", {}) == []
 
 
 def test_parse_amount():
@@ -444,3 +677,15 @@ def test_facts_formula_inputs_exist(client):
     f: Facts = fx.build()
     for k, v in f.d.items():
         assert used(v["formula"]) <= set(f.d) and set(v["inputs"]) <= set(f.d), k
+
+
+@pytest.mark.parametrize("first", [*service.OPTIONS["purpose"], "因年底訂單增加，擬申請 500 萬元購置木料"])
+def test_opening_options_and_placeholder_work(client, first):
+    s = say(client, first)["state"]
+    assert s["started"] and state.get()["answers"].get("purpose")
+    if "amount" not in state.get()["answers"]:
+        assert "融資額度需求" in last(client)
+        s = say(client, "500 萬元")["state"]
+    assert s["chat"][-1]["options"] == service.OPTIONS["collateral"]
+    say(client, "無擔保品")
+    assert state.get()["answers"]["collateral"] is False and "下一步" in last(client)

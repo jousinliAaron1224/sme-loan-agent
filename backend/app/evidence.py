@@ -10,6 +10,9 @@ from .engine import store
 MARK = re.compile(r"⟦([^|⟧]*)\|([^⟧]*)⟧")
 _UNIT = re.compile(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)\s*(個百分點|個月|萬元|萬|元|%|％|成|倍|天|次|件)")
 
+# 區間只寫一次單位：「21.4～21.6 萬元」的第一個數字借用後面的單位
+_LINK = re.compile(r"(?<![\w.,])(\d[\d,]*(?:\.\d+)?)(?:\s*(個百分點|個月|萬元|萬|元|%|％|成|倍|天|次|件)|(?=\s*[～~]\s*\d[\d,]*(?:\.\d+)?\s*(萬元|萬|%|％)))")
+
 
 def manifest() -> dict[str, dict]:
     return {d["doc_id"]: d for d in store.load("demo/sources/manifest.json")["items"]}
@@ -61,7 +64,7 @@ class Facts:
     def said(self, fid: str, value, text: str, label: str) -> str:
         """使用者自己填的數字：出處就是他的輸入。"""
         self.d[fid] = {"value": value, "text": text, "label": label, "formula": "", "inputs": [],
-                       "evidence": [{"doc_id": "INPUT", "doc_code": None, "title": "你填的", "page": 1, "image": None, "ratio": 0, "field": fid, "label": label, "value": text, "bbox": None}]}
+                       "evidence": [{"doc_id": "INPUT", "doc_code": None, "title": "貴公司填寫", "page": 1, "image": None, "ratio": 0, "field": fid, "label": label, "value": text, "bbox": None}]}
         return fid
 
     def m(self, fid: str, text: str | None = None) -> str:
@@ -103,14 +106,14 @@ class Facts:
         miss: list[str] = []
 
         def rep(m: re.Match) -> str:
-            hits = index.get(_norm(m.group(1) + m.group(2)))
+            hits = index.get(_norm(m.group(1) + (m.group(2) or m.group(3))))
             if not hits:
                 miss.append(m.group(0))
                 return m.group(0)
             fid = next((h for h in hits if h in prefer), hits[0])
             return f"⟦{m.group(0)}|{fid}⟧"
 
-        return _UNIT.sub(rep, plain(text)), miss
+        return _LINK.sub(rep, plain(text)), miss
 
 
 def _key(e: dict) -> str:

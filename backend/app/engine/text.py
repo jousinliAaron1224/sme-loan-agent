@@ -30,11 +30,12 @@ def wan(n: float | int | None) -> str:
     if n is None:
         return "—"
     v = n / 10000
-    return f"{v:,.0f} 萬" if abs(v) >= 10 or v == int(v) else f"{v:,.1f} 萬"
+    return f"{v:,.0f} 萬元" if abs(v) >= 10 or v == int(v) else f"{v:,.1f} 萬元"
 
 
-def ntd(n: float | int | None) -> str:
-    return "—" if n is None else f"{n:,.0f} 元"
+def wan1(n: float | int) -> str:
+    """月付金、手續費、總成本：萬元，小數一位（指引 7.1 第 5 點）。"""
+    return f"{n / 10000:,.1f} 萬元"
 
 
 def pct(x: float | None, digits: int = 1) -> str:

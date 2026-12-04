@@ -40,9 +40,10 @@ export default function Customer() {
 
   const track = async (f: () => Promise<unknown>) => { inflight.current++; try { await f(); } finally { inflight.current--; } };
   const send: Send = (event, value = {}) => track(() => act("/customer/event", { event, value }, (r) => apply(r.state)));
+  const editable = new Set(s.steps.filter((x) => x.can_open && x.status !== "current").map((x) => x.panel_id));
   const chat = (text: string) => track(async () => {
     setBusy(true);
-    set({ ...s, chat: [...s.chat, { id: -1, who: "owner", text, at: "", facts: {} }] });
+    set({ ...s, chat: [...s.chat, { id: -1, who: "owner", text, at: "", facts: {}, step: "", options: [] }] });
     try {
       const r = await call<{ state: State; confirm: Confirm | null }>("/customer/chat", { text });
       apply(r.state);
@@ -55,19 +56,24 @@ export default function Customer() {
   return (
     <EvidenceProvider>{(viewer) => (
       <div className="app">
-        <Header module={s.module}><button className="btn line" onClick={() => setCall(true)}>{s.callback ? `已約 ${s.callback}` : "找真人行員"}</button></Header>
+        <Header module={s.module}>
+          {s.parked.map((x) => <button key={x.index} className="btn" onClick={() => send("resume", { index: x.index })}>{x.label}</button>)}
+          {s.started && <button className="btn" onClick={() => send("new_chat")}>開啟新對話</button>}
+          <button className="btn line" onClick={() => setCall(true)}>{s.callback ? `已預約 ${s.callback}` : "預約行員回電"}</button>
+        </Header>
         {!s.started ? (
           <main className="home">
             <div className="hello">{s.chat.map((m) => m.who === "agent" ? <p key={m.id}>{m.text}</p> : <div key={m.id} className="msg me"><div className="bub">{m.text}</div></div>)}</div>
-            <Composer big placeholder="年底接了大單，想借 500 萬買木料" busy={busy} onSend={chat} />
+            {s.chat[s.chat.length - 1]?.options?.length > 0 && !busy && <div className="chips">{s.chat[s.chat.length - 1].options.map((o) => <button key={o} className="chip" onClick={() => chat(o)}>{o}</button>)}</div>}
+            <Composer big placeholder="因年底訂單增加，擬申請 500 萬元購置木料" busy={busy} onSend={chat} />
           </main>
         ) : (
           <main className="cust">
-            <section className="pane chat"><ChatLog list={s.chat} busy={busy} /><Composer placeholder="這格要填什麼？" busy={busy} onSend={chat} /></section>
+            <section className="pane chat"><ChatLog list={s.chat} busy={busy} editable={editable} edit={(step) => send("goto", { step })} pick={chat} /><Composer placeholder="擔保品是什麼？" busy={busy} onSend={chat} /></section>
             <section className="pane work"><FactsProvider value={s.facts}>
               <div className="scroll">
                 {s.progress.length > 0 && <Progress nodes={s.progress} act={(b) => goto(b.panel, b.component, b.field)} questions={() => goto("qa", "qa", "")} />}
-                <Panels panels={s.panels} send={send} focus={focus} />
+                <Panels steps={s.steps} panels={s.panels} send={send} focus={focus} />
               </div></FactsProvider>
               {viewer}
             </section>

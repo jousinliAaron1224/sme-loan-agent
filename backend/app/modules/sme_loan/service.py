@@ -12,51 +12,51 @@ from . import facts as fx
 from . import present
 from .const import CASE_ID, CID
 
-OWNER, AI = "企業主", "AI 夥伴"
+OWNER, AI = "客戶", "AI 夥伴"
 FIELDS = ["purpose", "amount", "industry", "years", "collateral"]
-FIELD_LABEL = {"purpose": "資金用途", "amount": "金額（萬）", "industry": "產業", "years": "成立年數", "collateral": "擔保品"}
-QUESTION = {"purpose": "這筆錢主要要用在哪裡？", "amount": "大概需要多少錢？", "industry": "你的公司是做什麼的？", "years": "公司成立多久了？",
-            "collateral": "有沒有房子、土地或定存可以當擔保？"}
-PREFILL = {"D01": "授信申請書", "D07": "同一關係人資料表", "D09": "信保送保申請書"}
+FIELD_LABEL = {"purpose": "資金用途", "amount": "申請金額", "industry": "產業別", "years": "營運年資", "collateral": "擔保品"}
+QUESTION = {"purpose": "請問本次申請資金的主要用途為何？", "amount": "請問您本次預計規劃的融資額度需求大約是多少？", "industry": "請簡述貴公司的核心營業項目、主要產品/服務內容。",
+            "years": "請問貴公司設立登記至今的營運年資為何？", "collateral": "請問貴公司或負責人是否有可提供擔保之不動產或定期存款？"}
+OPTIONS = {"purpose": ["購料、薪資、備貨", "購置設備", "創業開辦", "節能減碳"], "collateral": ["無擔保品", "有擔保品"]}
+PREFILL = {"D01": "授信申請書", "D07": "同一關係人資料表", "D09": "信用保證申請書"}
 SLOTS = ["今天 14:00–16:00", "今天 16:00–17:30", "明天 10:00–12:00", "明天 14:00–16:00"]
 
 
-def say(text: str, f: Facts | None = None) -> None:
+def say(text: str, f: Facts | None = None, step: str = "") -> None:
     ids = used(text)
-    state.say(text, facts=(f or fx.build()).public(ids) if ids else {})
+    state.say(text, facts=(f or fx.build()).public(ids) if ids else {}, step=step)
 
 
 def greet() -> None:
-    surname = clean_text(store.borrower(CID)["responsible_person"]["name"])[0]
-    state.say(f"{surname}老闆你好，我是華南的 AI 金融夥伴，最後決定由行員做。想辦什麼？")
+    state.say("您好，我是華南銀行 AI 金融夥伴，將協助您完成貸款申請準備。核貸結果由本行授信人員審核決定。")
+    state.say(QUESTION["purpose"], options=OPTIONS["purpose"])
 
 
 # ---------- 開始 ----------
 def begin() -> None:
-    """第一句話進到企業貸款：先長出工作頁，已知的公司資料先填好。"""
+    """第一句話進到企業貸款：右側出現工作頁，已知的公司資料先填好。"""
     s, b = state.get(), store.borrower(CID)
     s["module"] = "sme-loan"
     years = int(state.DEMO_DATE[:4]) - b["founded_year"]
     s["answers"] |= {"industry": b["industry_label"], "years": years}
     s["answer_src"] |= {"industry": "ai", "years": "ai"}
     state.audit(AI, "開啟企業貸款", "第一句話")
-    from . import flow
-    flow.show("basic")
+    s["at"] = "basic"
 
 
 def _validate(key: str, value):
     if key == "purpose":
         if value not in store.purpose_labels():
-            raise ActionError("請選一個資金用途")
+            raise ActionError("請選擇資金用途")
         return value
     if key in ("amount", "years"):
         lo, hi = (10_000, 100_000_000) if key == "amount" else (0, 150)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or not lo <= value <= hi:
-            raise ActionError("金額請填 1 萬到 1 億之間" if key == "amount" else "成立年數請填 0 以上的數字")
+            raise ActionError("申請金額須介於 1 至 10,000 萬元" if key == "amount" else "營運年資須為 0 以上之數字")
         return int(value)
     if key == "collateral":
         if not isinstance(value, bool):
-            raise ActionError("請選有或沒有")
+            raise ActionError("請選擇有或無")
         return value
     return clean_text(str(value))[:30]
 
@@ -71,8 +71,8 @@ def editable() -> bool:
 
 def save_answers(answers: dict, src: str = "user") -> dict:
     s = state.get()
-    if s["product_code"]:
-        raise ActionError("已經選好方案，要調整金額請用滑桿")
+    if s["stage"] == "submitted":
+        raise ActionError("申請已送出，如需修改請預約行員回電")
     got = {k: _validate(k, v) for k, v in answers.items() if k in FIELDS and v is not None}
     s["answers"] |= got
     s["answer_src"] |= dict.fromkeys(got, src)
@@ -85,6 +85,8 @@ def save_answers(answers: dict, src: str = "user") -> dict:
         same = base["facility_type"] == s["facility_type"]
         s["purpose_code"] = None if same else "equipment"
         s["purpose_text"] = None if same else store.purpose_labels()[got["purpose"]]
+    if s["product_code"] and s["requested_amount"] and s["requested_amount"] > store.product(s["product_code"])["amount_max"]:
+        s["product_code"] = None  # 金額超過原方案上限，回到方案步驟重選
     for k in got:
         state.audit(OWNER if src == "user" else AI, f"填寫{FIELD_LABEL[k]}", str(got[k]))
     return got
@@ -98,7 +100,11 @@ def next_prompt() -> str:
     m = missing_fields()
     if m:
         return QUESTION[m[0]]
-    return "" if state.get()["confirmed"] else "都填好了，看一下右邊，沒問題按「確認」。"
+    return "申貸基本資料已填妥，請於工作頁確認後按「下一步」。" if state.get()["at"] == "basic" else "申貸基本資料已更新。"
+
+
+def short_purpose() -> str:
+    return store.purpose_labels()[state.get()["answers"]["purpose"]].split("（")[0]
 
 
 def profile() -> dict:
@@ -112,48 +118,61 @@ def recommend() -> list[dict]:
     return [] if missing_fields() else products.match(store.products(), profile())
 
 
-def confirm_form() -> None:
+def recap(step: str, to: str) -> str:
+    """按「下一步」後的一則總結，帶出下一步。"""
+    s, f = state.get(), fx.build()
+    c = s["product_code"]
+    lead = {"plans": "請選擇欲申請之方案。", "terms": "請確認申請金額與借款期間。", "docs": "請確認應備文件。", "health": "請進行送件前體檢。", "submit": "請確認授信申請書後送出申請。", "basic": ""}[to]
+    if step == "basic":
+        return "依您提供的資料，以下方案符合申請條件，請選擇欲申請之方案。" if to == "plans" else f"申貸基本資料已確認。{lead}"
+    if step == "plans":
+        return f"已選擇{store.product(c)['name']}（{c}）。{lead}"
+    if step == "terms":
+        return f"已確認申請金額 {f.m('in.amount')}、借款期間 {f.m('in.months')}，月付金約 {fx.rg(f, f'est.{c}.pay_lo', f'est.{c}.pay_hi')}。{lead}"
+    if step == "docs":
+        old = [i for i in checklist()["items"] if i["status"] == "expired"]
+        return f"應備文件 {checklist()['received']}／{checklist()['total']} 份已備妥" + (f"，{'、'.join(i['plain_name'] for i in old)}需更新（{'、'.join(i['lack'] for i in old)}）" if old else "") + f"。{lead}"
+    h = present.health(f)["issues"]
+    n = sum(i["light"] == "yellow" for i in h)
+    t = f"送件前體檢完成，待確認 {n} 項、正常 {len(h) - n} 項。"
+    if any(i["key"] == "cap" for i in h):
+        t += f"申請金額 {f.m('in.amount')}，試算需求 {f.m('n.cap')}，差異 {f.m('d.cap')}（{f.m('d.capp')}），參考額度為 {f.m('n.limit')}。"
+    return t + lead
+
+
+def new_conversation(confirm: bool) -> None:
     s = state.get()
-    m = missing_fields()
-    if m:
-        raise ActionError(f"還沒填：{FIELD_LABEL[m[0]]}")
-    s["confirmed"] = True
-    s["answer_src"] = dict.fromkeys(FIELDS, "user")
-    rec = recommend()
-    state.audit(OWNER, "確認申貸基本資料")
-    state.audit(AI, f"比對方案，推薦 {len(rec)} 個", "方案說明")
-    from . import flow
-    if not rec:
-        say("目前的條件沒有比對到方案，可以預約行員回電。")
-        return
-    flow.show("plans")
-    say(f"有 {len(rec)} 個方案適合你，右邊選一個。")
+    if not confirm:
+        sent = s["stage"] == "submitted"
+        raise NeedConfirm({"action": "new_chat", "title": "開啟新對話", "lines": ["確定開啟新對話？已送出的申請不受影響。" if sent else "確定開啟新對話？目前填寫的資料將不保留。"], "params": {}})
+    state.audit(OWNER, "開啟新對話")
+    state.new_conversation()
+    greet()
 
 
 # ---------- 方案與試算 ----------
 def select_product(code: str) -> None:
     s = state.get()
-    if s["stage"] not in ("consult", "prepare"):
-        raise ActionError("案件已經送出，不能換方案")
-    if not s["confirmed"]:
-        raise ActionError("先確認基本資料")
+    if s["stage"] == "submitted":
+        raise ActionError("申請已送出，無法變更方案")
+    from . import flow
+    if flow.status("basic") != "done":
+        raise ActionError("請先確認申貸基本資料")
     p = next((x for x in recommend() if x["code"] == code), None)
     if p is None:
-        raise ActionError("這個方案不符合目前的條件")
+        raise ActionError("此方案不符合目前條件")
+    if s["product_code"] == code:
+        return
     s["product_code"], s["stage"] = code, "prepare"
     s["tenor_months"] = p["estimate"]["months"]
     _refill()
     state.audit(OWNER, f"選擇方案 {code} {p['name']}", "方案說明")
-    from . import flow
-    flow.show("terms")
-    f = fx.build()
-    say(f"{p['name']}，每月約還 {f.m(f'est.{code}.pay_lo')}～{f.m(f'est.{code}.pay_hi')}。金額和期數可以直接拉。", f)
 
 
 def estimate_data(code: str, amount: int, months: int) -> tuple[dict, Facts]:
     p = store.product(code)
     if p is None:
-        raise ActionError("查不到這個方案，可以預約行員回電")
+        raise ActionError("查無此方案，請預約行員回電。")
     f = Facts()
     g = p["sme_guarantee"]
     d = f"PRD-{code}"
@@ -170,8 +189,7 @@ def estimate_data(code: str, amount: int, months: int) -> tuple[dict, Facts]:
 
 def calc_card(f: Facts, code: str, e: dict, k: str = "est") -> dict:
     def rg(a):
-        lo, hi = f"{k}.{code}.{a}_lo", f"{k}.{code}.{a}_hi"
-        return f.m(lo) if f[lo] == f[hi] else f"{f.m(lo)}～{f.m(hi)}"
+        return fx.rg(f, f"{k}.{code}.{a}_lo", f"{k}.{code}.{a}_hi")
     rows = [["月付金", rg("pay")], ["總成本", rg("cost")]]
     if e["guarantee_ratio"]:
         rows += [["保證成數", f.m(f"prd.{code}.ratio")], ["保證手續費", rg("fee")]]
@@ -181,9 +199,9 @@ def calc_card(f: Facts, code: str, e: dict, k: str = "est") -> dict:
 def set_terms(amount: int | None = None, months: int | None = None, confirm: bool = True) -> None:
     s = state.get()
     if not s["product_code"]:
-        raise ActionError("請先選方案")
+        raise ActionError("請先選擇方案")
     if not editable():
-        raise ActionError("案件已經在處理，要修改請預約行員回電")
+        raise ActionError("案件處理中，如需修改請預約行員回電")
     p = store.product(s["product_code"])
     a, m = int(amount or s["requested_amount"]), int(months or s["tenor_months"])
     try:
@@ -194,26 +212,13 @@ def set_terms(amount: int | None = None, months: int | None = None, confirm: boo
         return
     if not confirm:
         raise NeedConfirm({"action": "terms", "title": "調整申請內容", "lines": [f"{wan(a)}・{m} 個月"], "params": {"amount": a, "months": m}})
-    before, before_m = s["requested_amount"], s["tenor_months"]
-    was = _ratio()
+    from . import flow
+    keep = [k for k in ("basic", "plans") if flow.status(k) == "done"]
     s["requested_amount"], s["tenor_months"], s["answers"]["amount"] = a, m, a
+    for k in keep:  # 在「金額與期數」改金額，不必回頭重選方案
+        flow.sign(k)
     _refill()
     state.audit(OWNER, f"調整為 {wan(a)}、{m} 個月")
-    f, c = fx.build(), s["product_code"]
-    pay = f"每月約還 {f.m(f'est.{c}.pay_lo')}～{f.m(f'est.{c}.pay_hi')}"
-    r = _ratio()
-    # 規則判斷值不值得回話，不呼叫模型
-    if r is not None and s["consent"] and a != before:
-        if r > f["pol.block"]:
-            say(f"{f.m('in.amount')}是試算需求的 {f.m('n.ratio')}，超過上限 {f.m('pol.block')}，建議 {f.m('n.limit')}以內。", f)
-        elif r > f["pol.warn"]:
-            say(f"{f.m('in.amount')}是試算需求的 {f.m('n.ratio')}，{f.m('n.limit')}以內會比較順。", f)
-        elif was and was > f["pol.warn"]:
-            say(f"調到 {f.m('in.amount')}，{pay}，也在建議範圍內了。", f)
-    elif m != before_m:
-        say(f"改 {f.m('in.months')}，{pay}，總成本 {f.m(f'est.{c}.cost_lo')}～{f.m(f'est.{c}.cost_hi')}。", f)
-    elif abs(a - before) / before >= .2:
-        say(f"調到 {f.m('in.amount')}，{pay}。", f)
 
 
 def _ratio() -> float | None:
@@ -233,16 +238,24 @@ def _refill() -> None:
 
 
 # ---------- 文件 ----------
+def _terms_sig() -> list:
+    s = state.get()
+    return [s["product_code"], s["requested_amount"], s["tenor_months"]]
+
+
 def checklist() -> dict:
-    return assess.doc_list(fx.effective(), state.get()["docs"])
+    """送出前，申請內容改變後授信申請書與信用保證申請書要重新確認。"""
+    s = state.get()
+    docs = {c: d for c, d in s["docs"].items() if s["stage"] == "submitted" or "sig" not in d or d["sig"] == _terms_sig()}
+    return assess.doc_list(fx.effective(), docs)
 
 
 def load_documents(code: str | None = None) -> None:
     s = state.get()
     if not s["product_code"]:
-        raise ActionError("請先選方案")
+        raise ActionError("請先選擇方案")
     if not editable():
-        raise ActionError("案件已經在處理，要補件請預約行員回電")
+        raise ActionError("案件處理中，如需補件請預約行員回電")
     up = store.load("demo/uploads.json")
     items = {i["code"]: i for i in checklist()["items"]}
     if code is None:
@@ -251,24 +264,28 @@ def load_documents(code: str | None = None) -> None:
             s["docs"][c] = dict(up["bulk"][c])
     else:
         if code not in items:
-            raise ActionError("這件不需要這份文件")
+            raise ActionError("本案無須此文件")
         if code in PREFILL:
-            s["docs"][code] = {"file": f"{PREFILL[code]}.pdf", "date": state.DEMO_DATE, "prefilled": True}
+            s["docs"][code] = {"file": f"{PREFILL[code]}.pdf", "date": state.DEMO_DATE, "prefilled": True} | ({"sig": _terms_sig()} if code != "D07" else {})
         else:
             src = up["next"].get(code) or up["bulk"].get(code) or {"file": f"{items[code]['name']}.pdf"}
             s["docs"][code] = {**src, **({"periods": documents.latest_vat_periods(state.DEMO_DATE, 2)} if code == "D05" else {})}
         loaded = [code]
     if not loaded:
         return
-    state.audit(OWNER, ("確認：" if code in PREFILL else "載入：") + "、".join(items[c]["plain_name"] for c in loaded), "、".join(s["docs"][c]["file"] for c in loaded))
-    now = checklist()
-    if code is None:
-        left = [i for i in now["items"] if i["status"] != "received" and not i["prefill"]]
-        say(f"收到 {len(loaded)} 份。" + ("還差：\n" + "\n".join(f"・{i['todo']}" for i in left) if left else ""))
-    if not now["missing"] and s["stage"] == "prepare" and not any(p["panel_id"] == "health" for p in s["panels"]):
-        from . import flow
-        flow.show("health")
-        say("文件都有了，送出前先做體檢。" if now["complete"] else "還有一份過期，拿到再補也可以，先做體檢。")
+    state.audit(OWNER, ("確認文件：" if code in PREFILL else "上傳文件：") + "、".join(items[c]["plain_name"] for c in loaded), "、".join(s["docs"][c]["file"] for c in loaded))
+
+
+def load_extra(key: str) -> None:
+    """體檢的待補文件。"""
+    s = state.get()
+    if not editable():
+        raise ActionError("案件處理中，如需補件請預約行員回電")
+    item = next((i for i in present.issues(fx.build()) if i["key"] == key), None) if s["consent"] else None
+    if item is None:
+        raise ActionError("本案無須此文件")
+    s["extra_docs"][key] = store.load("demo/uploads.json")["extra"].get(key, f"{item['need']}.pdf")
+    state.audit(OWNER, f"上傳文件：{item['need']}", s["extra_docs"][key])
 
 
 # ---------- 體檢 ----------
@@ -276,29 +293,29 @@ def give_consent() -> None:
     s = state.get()
     items = {i["code"]: i for i in checklist()["items"]} if s["product_code"] else {}
     if not items or any(items[c]["status"] == "missing" for c in ("D04", "D05")):
-        raise ActionError("先載入財報與 401 報表，才能體檢")
+        raise ActionError("請先上傳財務報表與 401 營業稅申報書")
     if s["consent"]:
         return
     s["consent"] = True
     state.audit(OWNER, "同意查詢聯徵，開始體檢", "聯徵、財報、401、存摺")
     f = fx.build()
     iss = present.issues(f)
-    state.audit(AI, f"送件前體檢，{len(iss)} 項建議先準備", "財報、401、存摺、聯徵")
-    say(f"體檢完成，有 {len(iss)} 個地方行員可能會問，先準備好會比較順。" if iss else "體檢完成，沒有需要先準備的事。", f)
-    if any(i["key"] == "cap" for i in iss):
-        say(f"其中申請金額是試算需求的 {f.m('n.ratio')}，建議調到 {f.m('n.limit')}以內。", f)
+    state.audit(AI, f"送件前體檢，待確認 {len(iss)} 項", "財報、401、存摺、聯徵")
 
 
 # ---------- 送出與進度 ----------
 def submit(confirm: bool = False) -> None:
     s = state.get()
     if s["stage"] != "prepare":
-        raise ActionError("已經送出了" if s["stage"] == "submitted" else "請先選方案")
+        raise ActionError("申請已送出" if s["stage"] == "submitted" else "請先選擇方案")
     cl = checklist()
     if cl["missing"]:
-        raise ActionError("還缺：" + "、".join(i["plain_name"] for i in cl["items"] if i["status"] == "missing"))
+        raise ActionError("待補文件：" + "、".join(i["plain_name"] for i in cl["items"] if i["status"] == "missing"))
     if not s["consent"]:
-        raise ActionError("送出前先做體檢")
+        raise ActionError("請先完成送件前體檢")
+    from . import flow
+    if flow.frontier() != "submit":
+        raise ActionError(f"「{flow.TITLE[flow.frontier()]}」需重新確認")
     p = store.product(s["product_code"])
     if not confirm:
         raise NeedConfirm({"action": "submit", "title": "送出申請", "lines": [p["name"], f"{wan(s['requested_amount'])}・{s['tenor_months']} 個月", f"文件 {cl['total']} 份"], "params": {}})
@@ -306,9 +323,8 @@ def submit(confirm: bool = False) -> None:
     state.audit(OWNER, "送出申請", f"文件 {cl['total']} 份")
     s["progress"] = build_progress(p, cl)
     progress.start(s["progress"])
-    from . import flow
     flow.collapse()
-    say("送出了，上面看得到現在做到哪裡。")
+    say("申請已送出。辦理進度顯示於工作頁。")
 
 
 def build_progress(p: dict, cl: dict) -> list[dict]:
@@ -321,14 +337,14 @@ def build_progress(p: dict, cl: dict) -> list[dict]:
     nodes = [
         node("review", "資料初步審查", "auto", [("文件審查 Agent", [f"核對{i['plain_name']}" for i in cl["items"]])]),
         node("calc", "財務勾稽與額度試算", "auto", [
-            ("財務勾稽 Agent", [f"比對 {y} 年 401 與存摺進帳，第 {i}／6 期" for i in range(1, 7)]),
-            ("額度試算 Agent", ["算營運週轉天數", "扣除現有短期借款", "對照申請金額"])]),
-        node("first_review", "等待行員初審", "bank", [("銀行", ["行員看案件"])], "行員通常 1 個工作天內"),
-        node("brief", "照會準備", "wait_user", [("照會準備 Agent", ["整理 3 個常見問題"])], "等你回答"),
-        node("in_review", "送審中", "bank", [("銀行", ["審查單位看案件"])], "通常 3 個工作天內")]
+            ("財務勾稽 Agent", [f"比對 {y} 年 401 與存摺入帳（{i}／6 期）" for i in range(1, 7)]),
+            ("額度試算 Agent", ["計算營運週轉天數", "扣除現有短期借款", "比對申請金額"])]),
+        node("first_review", "行員初審", "bank", [("銀行", ["行員審閱案件"])], "預計 1 個工作天"),
+        node("brief", "照會準備", "wait_user", [("照會準備 Agent", ["整理 3 個常見問題"])], "待回覆"),
+        node("in_review", "授信審查", "bank", [("銀行", ["授信單位審閱案件"])], "預計 3 個工作天")]
     if p["sme_guarantee"]["required"]:
-        nodes.append(node("guarantee", "送信保", "bank", [("銀行", ["送信保基金"])], "通常 5 個工作天內"))
-    return nodes + [node("signing", "核貸對保", "bank", [("銀行", ["約時間簽約"])], "跟你約時間"), node("disbursed", "撥款", "bank", [("銀行", ["撥到本行帳戶"])], "簽約後當天")]
+        nodes.append(node("guarantee", "信保送件", "bank", [("銀行", ["送件至信保基金"])], "預計 5 個工作天"))
+    return nodes + [node("signing", "核貸對保", "bank", [("銀行", ["安排對保時間"])], "另行通知"), node("disbursed", "撥款", "bank", [("銀行", ["撥入本行帳戶"])], "對保後當日")]
 
 
 def questions() -> list[dict]:
@@ -349,23 +365,21 @@ def qa_locked() -> bool:
 def answer_question(key: str, text: str) -> None:
     s = state.get()
     if key not in s.get("qa_keys", []):
-        raise ActionError("找不到這一題")
+        raise ActionError("查無此問題")
     if qa_locked():
-        raise ActionError("已經跟案件一起送出了")
+        raise ActionError("回覆已併入案件，無法修改")
     text = text.strip()[:300]
     if not text:
-        raise ActionError("請選或填一個回答")
+        raise ActionError("請選擇或填寫回覆")
     s["qa"][key] = text
-    state.audit(OWNER, "先回答照會問題", text)
-    if all(k in s["qa"] for k in s["qa_keys"]):
-        say("3 題都答好了，會跟案件一起給行員。")
+    state.audit(OWNER, "回覆照會問題", text)
 
 
 def blocker(n: dict) -> dict | None:
     if n["stage"] == "review":
         bad = next((i for i in checklist()["items"] if i["status"] != "received"), None)
         if bad:
-            return {"text": bad["todo"], "label": "上傳", "panel": "docs", "component": "docs", "field": bad["code"]}
+            return {"text": bad["todo"], "label": "上傳文件", "panel": "docs", "component": "docs", "field": bad["code"]}
     if n["stage"] == "calc":
         r = _ratio()
         if r and r > store.policy()["wc_block_ratio"]:
@@ -382,12 +396,12 @@ def tick() -> None:
     from . import flow
     for n in s["progress"]:
         if n["status"] == progress.BLOCKED and n["stage"] not in was_blocked:
-            state.audit(n["agents"][0]["name"], "卡住", n["blocker"]["text"])
+            state.audit(n["agents"][0]["name"], "待確認", n["blocker"]["text"])
             if n["stage"] == "calc":
                 f = fx.build()
-                say(f"額度試算卡住了：申請金額是試算需求的 {f.m('n.ratio')}，上限 {f.m('pol.block')}，調到 {f.m('n.limit')}以內就能繼續。", f)
+                say(f"額度試算待確認：申請金額 {f.m('in.amount')}，試算需求 {f.m('n.cap')}，差異 {f.m('d.cap')}（{f.m('d.capp')}）。申請金額上限為試算需求之 {f.m('pol.block')}，請調整申請金額，參考額度為 {f.m('n.limit')}。", f)
             else:
-                say(f"卡住了：{n['blocker']['text']}。")
+                say(f"資料初步審查待確認。{n['blocker']['text']}。")
             flow.show(n["blocker"]["panel"])
     for n in done:
         for a in n["agents"]:
@@ -395,16 +409,16 @@ def tick() -> None:
         if n["stage"] == "calc":
             s["qa_keys"] = [i["key"] for i in present.issues(fx.build())[:3]]
             flow.show("qa")
-            say(f"對完了。行員可能會問 {len(s['qa_keys'])} 題，等的時候可以先答。")
+            say(f"財務勾稽與額度試算已完成。照會準備共 {len(s['qa_keys'])} 題，請於工作頁回覆。")
         if n["stage"] == "disbursed":
-            say("撥款完成，錢在你的本行帳戶。")
+            say("撥款已完成，款項已撥入貴公司本行帳戶。")
     if done or was_blocked or any(n["status"] == progress.BLOCKED for n in s["progress"]):
         state.save()
 
 
 # ---------- 真人 ----------
 def situation() -> list[str]:
-    """Agent 幫企業主整理的現況，回電時直接帶給行員。"""
+    """Agent 整理的現況，回電時一併提供行員。"""
     s = state.get()
     out = []
     if s["requested_amount"]:
@@ -415,15 +429,15 @@ def situation() -> list[str]:
     if s["progress"]:
         cur = next((n for n in s["progress"] if n["status"] != progress.DONE), None)
         out.append(f"進度：{cur['label']}" if cur else "進度：已完成")
-    return out or ["還沒開始申請"]
+    return out or ["尚未開始申請"]
 
 
 def book_callback(slot: str) -> None:
     if slot not in SLOTS:
-        raise ActionError("請選一個時段")
+        raise ActionError("請選擇時段")
     state.get()["callback"] = {"slot": slot, "summary": situation()}
     state.audit(OWNER, "預約行員回電", slot)
-    say(f"約好了，行員{slot}回電，你的進度會一起帶給行員。")
+    say(f"已預約{slot}由行員回電，目前申請進度將一併提供予行員。")
 
 
 # ---------- 給銀行端 ----------
@@ -432,12 +446,12 @@ def package() -> dict:
     from ...evidence import plain_obj
     s = state.get()
     if s["stage"] != "submitted":
-        raise ActionError("還沒送出")
+        raise ActionError("尚未送出申請")
     f = fx.build()
     eff = fx.effective()
     return plain_obj({"case_id": CASE_ID, "customer_id": CID, "product_code": s["product_code"], "requested_amount": s["requested_amount"], "tenor_months": s["tenor_months"],
                       "purpose": clean_text(eff["purpose_text"]), "documents": s["docs"], "consent_jcic": s["consent"],
-                      "health": present.health(f), "answers": [{"question": q["question"], "answer": q["answer"]} for q in questions()], "callback": s["callback"]})
+                      "health": present.health(f), "supplements": s["extra_docs"], "answers": [{"question": q["question"], "answer": q["answer"]} for q in questions()], "callback": s["callback"]})
 
 
 # ---------- 中文金額 ----------

@@ -4,7 +4,7 @@ from __future__ import annotations
 from ... import state
 from ...config import DEMO_DATE
 from ...engine import store
-from ...engine.text import clean, roc
+from ...engine.text import clean, roc, wan
 from ...evidence import Facts
 from . import facts as fx
 from .const import CASE_ID, CID
@@ -22,7 +22,7 @@ def _f(rows, heading=""):
 
 def _base(f: Facts, b: dict) -> list:
     return [("申請人", b["name"]), ("統一編號", b["tax_id"]), ("負責人", b["responsible_person"]["name"]), ("身分證字號", b["responsible_person"]["id_no"]),
-            ("成立年", f.m("co.founded")), ("資本額", f.m("co.capital")), ("行業", b["industry_label"]), ("員工", f.m("co.employees"))]
+            ("設立年", f.m("co.founded")), ("資本額", f.m("co.capital")), ("行業", b["industry_label"]), ("員工", f.m("co.employees"))]
 
 
 def application(f: Facts) -> dict:
@@ -50,8 +50,8 @@ def guarantee_form(f: Facts) -> dict:
     checks = [("符合中小企業認定", ok), (f"申請金額在 {f.m(f'prd.{c}.amount')}以內", state.get()["requested_amount"] <= p["amount_max"]),
               (f"期間在 {f.m(f'prd.{c}.tenor')}以內", state.get()["tenor_months"] <= p["tenor_months_max"])]
     if e.get("min_years"):
-        checks.append((f"成立滿 {f.m(f'prd.{c}.years')}", years >= e["min_years"]))
-    fee = f"{f.m(f'est.{c}.fee_lo')}～{f.m(f'est.{c}.fee_hi')}"
+        checks.append((f"設立滿 {f.m(f'prd.{c}.years')}", years >= e["min_years"]))
+    fee = fx.rg(f, f"est.{c}.fee_lo", f"est.{c}.fee_hi")
     return _form("信用保證申請書", [
         _f(_base(f, b), "一、企業資料"),
         _f([("授信方案", f"{c} {p['name']}"), ("授信金額", f.m("in.amount")), ("授信期間", f.m("in.months")), ("保證成數", f.m(f"prd.{c}.ratio")),
@@ -64,7 +64,7 @@ def related_form(f: Facts) -> dict:
     b = store.borrower(CID)
     rows = []
     for i, x in enumerate(b["same_related_parties"] + b["related_companies"]):
-        f.src(f"rel.{i}", x["credit_balance"], fx.ntd(x["credit_balance"]), f"D07-{CID}", f"rel_{i}")
+        f.src(f"rel.{i}", x["credit_balance"], wan(x["credit_balance"]), f"D07-{CID}", f"rel_{i}")
         rows.append([x["name"], x["relation"], f.m(f"rel.{i}")])
     return _form("同一關係人資料表", [_f([("申請人", b["name"]), ("負責人", b["responsible_person"]["name"])]),
                               {"type": "table", "heading": "關係人", "head": ["姓名／公司", "關係", "本行授信餘額"], "rows": rows}], ["申請人（公司章）", "負責人", "日期"])

@@ -3,13 +3,16 @@ from __future__ import annotations
 
 from ... import state
 from ...engine import assess, guarantee, store
-from ...engine.text import pct, wan
+from ...engine.text import pct, wan, wan1
 from ...evidence import Facts
 from .const import CASE_ID, CID
 
 
-def ntd(n) -> str:
-    return f"{n:,.0f} 元"
+def rg(f: Facts, lo: str, hi: str) -> str:
+    """區間：單位只寫一次（101.1～101.8 萬元）。"""
+    if f.d[lo]["text"] == f.d[hi]["text"]:
+        return f.m(lo)
+    return f"{f.m(lo, f.d[lo]['text'].split(' ')[0])}～{f.m(hi)}"
 
 
 def x10(r: float) -> str:
@@ -27,19 +30,19 @@ def build(with_credit: bool | None = None) -> Facts:
     b = store.borrower(CID)
     with_credit = s["consent"] if with_credit is None else with_credit
     # 公司
-    f.src("co.capital", b["capital"], ntd(b["capital"]), f"D02-{CID}", "capital")
+    f.src("co.capital", b["capital"], wan(b["capital"]), f"D02-{CID}", "capital")
     f.src("co.founded", b["founded_year"], f"{b['founded_year']} 年", f"D02-{CID}", "founded_year")
     years = int(state.DEMO_DATE[:4]) - b["founded_year"]
-    f.calc("co.years", years, f"{years} 年", "成立年數", ["co.founded"], f"{state.DEMO_DATE[:4]} − {f.m('co.founded')}")
+    f.calc("co.years", years, f"{years} 年", "營運年資", ["co.founded"], f"{state.DEMO_DATE[:4]} − {f.m('co.founded')}")
     f.src("co.employees", b["employees"], f"{b['employees']} 人", f"D04-{CID}-2025", "employees")
     # 使用者輸入
     amt = s["requested_amount"]
     if amt:
         f.said("in.amount", amt, wan(amt), "申請金額")
     if s["tenor_months"]:
-        f.said("in.months", s["tenor_months"], f"{s['tenor_months']} 個月", "期數")
+        f.said("in.months", s["tenor_months"], f"{s['tenor_months']} 個月", "借款期間")
     if "years" in s["answers"]:
-        f.said("in.years", s["answers"]["years"], f"{s['answers']['years']} 年", "成立年數")
+        f.said("in.years", s["answers"]["years"], f"{s['answers']['years']} 年", "營運年資")
     # 方案
     for p in store.products():
         c, d, g = p["code"], f"PRD-{p['code']}", p["sme_guarantee"]
@@ -67,16 +70,16 @@ def add_estimate(f: Facts, p: dict, amount: int, months: int, k: str = "est") ->
     e, c = guarantee.estimate(p, amount, months), p["code"]
     ia, im = f"{k}.{c}.amount", f"{k}.{c}.months"
     f.said(ia, amount, wan(amount), "申請金額")
-    f.said(im, months, f"{months} 個月", "期數")
+    f.said(im, months, f"{months} 個月", "借款期間")
     for i, (side, rate) in enumerate((("lo", "rate_lo"), ("hi", "rate_hi"))):
         r = f"prd.{c}.{rate}"
-        f.calc(f"{k}.{c}.pay_{side}", e["monthly_range"][i], ntd(e["monthly_range"][i]), "月付金", [ia, im, r],
+        f.calc(f"{k}.{c}.pay_{side}", e["monthly_range"][i], wan1(e["monthly_range"][i]), "月付金", [ia, im, r],
                f"{f.m(ia)}，{f.m(im)}，年利率 {f.m(r)}，本息平均攤還")
-        f.calc(f"{k}.{c}.int_{side}", e["interest_range"][i], ntd(e["interest_range"][i]), "利息", [f"{k}.{c}.pay_{side}", im, ia],
+        f.calc(f"{k}.{c}.int_{side}", e["interest_range"][i], wan1(e["interest_range"][i]), "利息", [f"{k}.{c}.pay_{side}", im, ia],
                f"{f.m(f'{k}.{c}.pay_{side}')} × {f.m(im)} − {f.m(ia)}")
-        f.calc(f"{k}.{c}.fee_{side}", e["fee_range"][i], ntd(e["fee_range"][i]), "保證手續費", [ia, f"prd.{c}.ratio", f"prd.{c}.fee", im],
+        f.calc(f"{k}.{c}.fee_{side}", e["fee_range"][i], wan1(e["fee_range"][i]), "保證手續費", [ia, f"prd.{c}.ratio", f"prd.{c}.fee", im],
                f"{f.m(ia)} × {f.m(f'prd.{c}.ratio')} × 年率 {f.m(f'prd.{c}.fee')} × {f.m(im)}")
-        f.calc(f"{k}.{c}.cost_{side}", e["total_cost_range"][i], ntd(e["total_cost_range"][i]), "總成本",
+        f.calc(f"{k}.{c}.cost_{side}", e["total_cost_range"][i], wan1(e["total_cost_range"][i]), "總成本",
                [f"{k}.{c}.int_{side}", f"{k}.{c}.fee_{side}"] if e["guarantee_ratio"] else [f"{k}.{c}.int_{side}"],
                f"利息 {f.m(f'{k}.{c}.int_{side}')}" + (f" ＋ 保證手續費 {f.m(f'{k}.{c}.fee_{side}')}" if e["guarantee_ratio"] else ""))
     f.calc(f"{k}.{c}.guaranteed", e["guaranteed_amount"], wan(e["guaranteed_amount"]), "保證金額", [ia, f"prd.{c}.ratio"], f"{f.m(ia)} × {f.m(f'prd.{c}.ratio')}")
@@ -104,11 +107,27 @@ def add_financials(f: Facts, eff: dict, with_credit: bool) -> None:
         f.calc(fid, round(g, 4), pct(g), label, [a, b_], f"{f.m(a)} ÷ {f.m(b_)} − 1")
         return g
     growth("g.rev", f"{y} 年營收成長", f"fin.{y}.revenue", f"fin.{py}.revenue")
-    growth("g.in", f"{y} 年存摺進帳成長", f"acc.{y}", f"acc.{py}")
+    growth("g.in", f"{y} 年存摺入帳成長", f"acc.{y}", f"acc.{py}")
     growth("g.rec", f"{y} 年應收帳款成長", f"fin.{y}.receivables", f"fin.{py}.receivables")
     growth("g.vat", f"{y} 年 401 成長", f"vat.{y}", f"vat.{py}")
+    def gap(fid, label, a, b_):
+        """差異金額與百分比（以前者為分母）。"""
+        f.calc(f"{fid}", abs(f[a] - f[b_]), wan(abs(f[a] - f[b_])), label, [a, b_], f"{f.m(a)} − {f.m(b_)}" if f[a] >= f[b_] else f"{f.m(b_)} − {f.m(a)}")
+        f.calc(f"{fid}p", round(abs(f[a] - f[b_]) / f[a], 4), pct(abs(f[a] - f[b_]) / f[a]), label, [fid, a], f"{f.m(fid)} ÷ {f.m(a)}")
+
+    def points(fid, label, a, b_):
+        v = round(abs(f[a] - f[b_]), 4)
+        hi, lo = (a, b_) if f[a] >= f[b_] else (b_, a)
+        f.calc(fid, v, f"{v * 100:.1f} 個百分點", label, [a, b_], f"{f.m(hi)} − {f.m(lo)}")
+    fr, va, ac = f"fin.{y}.revenue", f"vat.{y}", f"acc.{y}"
+    gap("d.x01", "財報與 401 差異", fr, va)
+    gap("d.x03", "401 與存摺入帳差異", va, ac)
+    three = sorted((fr, va, ac), key=lambda k: -f[k])
+    gap("d.max", "最大差異", three[0], three[2])
+    points("d.x02", "營收成長與存摺入帳成長差異", "g.rev", "g.in")
+    points("d.x04", "應收帳款成長與營收成長差異", "g.rec", "g.rev")
     growth("g.x01", "財報與 401 的差異", f"fin.{y}.revenue", f"vat.{y}")
-    growth("g.x03", "存摺進帳與 401 的差異", f"acc.{y}", f"vat.{y}")
+    growth("g.x03", "存摺入帳與 401 的差異", f"acc.{y}", f"vat.{y}")
     last = r["financials"][-1]
     f.calc("r.icr", last["interest_coverage"], f"{last['interest_coverage']:.1f} 倍", "利息保障倍數", [f"fin.{y}.{k}" for k in ("revenue", "cogs", "opex", "depreciation", "interest_expense")],
            f"（{f.m(f'fin.{y}.revenue')} − {f.m(f'fin.{y}.cogs')} − {f.m(f'fin.{y}.opex')} − {f.m(f'fin.{y}.depreciation')}）÷ {f.m(f'fin.{y}.interest_expense')}")
@@ -129,8 +148,12 @@ def add_financials(f: Facts, eff: dict, with_credit: bool) -> None:
     f.calc("n.cap", nd["wc_cap"], wan(nd["wc_cap"]), "試算需求", ["n.need", f"fin.{y}.short_term_debt", "n.excess"], f"{f.m('n.need')} − {f.m(f'fin.{y}.short_term_debt')} − {f.m('n.excess')}")
     if nd["request_to_cap"] and state.get()["requested_amount"]:
         f.calc("n.ratio", nd["request_to_cap"], f"{nd['request_to_cap']:.0%}", "申請金額占試算需求", ["in.amount", "n.cap"], f"{f.m('in.amount')} ÷ {f.m('n.cap')}")
+    if state.get()["requested_amount"] and nd["wc_cap"] > 0:
+        d = abs(f["in.amount"] - nd["wc_cap"])
+        f.calc("d.cap", d, wan(d), "申請金額與試算需求差異", ["in.amount", "n.cap"], f"{f.m('in.amount')} − {f.m('n.cap')}")
+        f.calc("d.capp", round(d / nd["wc_cap"], 4), pct(d / nd["wc_cap"]), "申請金額與試算需求差異", ["d.cap", "n.cap"], f"{f.m('d.cap')} ÷ {f.m('n.cap')}")
     lim = int(nd["wc_cap"] * store.policy()["wc_warn_ratio"] // 10000) * 10000
-    f.calc("n.limit", lim, wan(lim), "建議以內", ["n.cap", "pol.warn"], f"{f.m('n.cap')} × {f.m('pol.warn')}")
+    f.calc("n.limit", lim, wan(lim), "參考額度", ["n.cap", "pol.warn"], f"{f.m('n.cap')} × {f.m('pol.warn')}")
     f.src("ind.outlook", "中性", "中性", "IND-furniture", "outlook")
     if not with_credit:
         return

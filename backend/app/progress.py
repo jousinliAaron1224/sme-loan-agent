@@ -50,7 +50,7 @@ def tick(nodes: list[dict], blocker: Callable[[dict], dict | None], ready: Calla
 
 
 def _eta(s: float) -> str:
-    return "不到 1 分鐘" if s < 60 else f"約 {round(s / 60)} 分鐘"
+    return "預計 1 分鐘內" if s < 60 else f"預計 {round(s / 60)} 分鐘"
 
 
 def view(nodes: list[dict], clock: Callable[[float], str], now: float | None = None) -> list[dict]:

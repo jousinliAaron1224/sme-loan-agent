@@ -1,95 +1,118 @@
-"""給客戶看的白話文字。數字都用 fact 標記。"""
+"""給客戶看的文字（依指引 7.1）。數字都用 fact 標記；燈號在這一層合併成兩種：green＝正常、yellow＝待確認。"""
 from __future__ import annotations
 
-from ...engine import assess, crossval, store
+from ...engine import assess, crossval, fivep, store
 from ...engine.text import clean_text, wan
 from ...evidence import Facts
 from . import facts as fx
 from .const import CID
 
 INQUIRY_HIGH = 2
-RANK = ["red", "yellow", "green"]
+
+
+def light(raw: str) -> str:
+    return "green" if raw == "green" else "yellow"
 
 
 def reasons(f: Facts, r: dict, eff: dict) -> dict[str, str]:
-    """5P 每個項目的理由。"""
+    """5P 每個項目的判斷依據。"""
     y = r["crossval"]["year"]
     out = {
-        "years": f"成立 {f.m('co.years')}",
+        "years": f"營運年資 {f.m('co.years')}",
         "owner_credit": f"負責人近 12 個月退票 {f.m('jcic.rp_bounced')}、延遲繳款 {f.m('jcic.rp_overdue')}",
         "company_credit": f"公司近 12 個月逾期 {f.m('jcic.co_overdue')}、退票 {f.m('jcic.co_bounced')}",
         "external": f"進行中訴訟與裁罰 {f.m('ext.cases')}",
         "purpose": clean_text(eff["purpose_text"]),
-        "icr": f"賺的錢是利息的 {f.m('r.icr')}",
+        "icr": f"利息保障倍數（營業利益對利息費用的倍數）{f.m('r.icr')}",
         "margin": f"{y} 年淨利率 {f.m('r.margin')}",
         "stable": f"近三年營收成長最低 {f.m('r.worst')}",
-        "crossval": f"財報、401、存摺有 {len(r['crossval']['findings'])} 處對不起來",
+        "crossval": f"財報、401、存摺入帳差異共 {len(r['crossval']['findings'])} 項",
         "guarantor": f"保證人 {f.m('cov.guarantor')}",
         "industry": f"{store.borrower(CID)['industry_label']}景氣 {f.m('ind.outlook')}",
         "trend": f"{y} 年營收成長 {f.m('g.rev')}",
     }
     if "n.ratio" in f.d:
-        out["cap"] = f"申請 {f.m('in.amount')}，試算需求 {f.m('n.cap')}（{f.m('n.ratio')}）"
+        out["cap"] = f"申請金額 {f.m('in.amount')}，試算需求 {f.m('n.cap')}，差異 {f.m('d.cap')}（{f.m('d.capp')}）"
     if "cov.ratio" in f.d:
         out["cover"] = f"信保涵蓋 {f.m('cov.ratio')}"
     return out
 
 
 def health(f: Facts) -> dict:
+    from ... import state
     eff = fx.effective()
     r = assess.run(eff)
-    cv, y = r["crossval"], r["crossval"]["year"]
+    y = r["crossval"]["year"]
     rs = reasons(f, r, eff)
-    iss = issues(f, r)
-    fl = [c["light"] for c in cv["checks"] if c["id"] in ("X-01", "X-02", "X-03")]
+    fl = [light(c["light"]) for c in r["crossval"]["checks"] if c["id"] in ("X-01", "X-02", "X-03")]
+    up = state.get()["extra_docs"]
     return {
-        "year": y, "flow_light": min(fl, key=RANK.index),
+        "year": y, "flow_light": "yellow" if "yellow" in fl else "green", "flow_max": f"最大差異 {f.m('d.max')}（{f.m('d.maxp')}）",
         "flows": [{"label": lb, "value": f[k], "text": f.m(k), "code": code} for lb, k, code in (
-            ("財報營收", f"fin.{y}.revenue", "D04"), ("401 銷售額", f"vat.{y}", "D05"), ("存摺進帳", f"acc.{y}", None))],
-        "lights": [{"key": k, "label": v["plain"], "light": v["light"], "reasons": [rs[i["key"]] for i in v["items"] if i["key"] in rs]}
+            ("財報營收", f"fin.{y}.revenue", "D04"), ("401 銷售額", f"vat.{y}", "D05"), ("存摺入帳金額", f"acc.{y}", None))],
+        "lights": [{"key": k, "label": v["plain"], "note": fivep.NOTE[k], "light": light(v["light"]), "reasons": [rs[i["key"]] for i in v["items"] if i["key"] in rs]}
                    for k, v in r["fivep"]["parts"].items()],
-        "issues": iss}
+        "issues": [{k: i[k] for k in ("key", "light", "title", "data", "need")} | {"done": i["key"] in up} for i in issues(f, r) + normals(f)]}
+
+
+# 交叉比對其他項目（主角沒有觸發；觸發時照同一格式）
+OTHER = {"X-05": ("毛利率年度差異", "成本變動說明"), "X-06": ("存貨天數年度差異", "存貨明細表"), "X-07": ("近 3 個月存款餘額差異", "資金流向說明")}
 
 
 def issues(f: Facts, r: dict | None = None) -> list[dict]:
-    """每項：title、advice、why、question（照會時可能被問）、choices。"""
+    """待確認項目：title（名詞片語）、data（數據）、need（待補文件）、question（照會問題）、choices。"""
     r = r or assess.run(fx.effective())
     cv, y = r["crossval"], r["crossval"]["year"]
     out = []
 
-    def add(key, light, title, advice, why, question, choices):
-        out.append({"key": key, "light": light, "title": title, "advice": advice, "why": why, "question": question, "choices": choices})
+    def add(key, title, data, need, question, choices):
+        out.append({"key": key, "light": "yellow", "title": title, "data": data, "need": need, "question": question, "choices": choices})
     hit = {c["id"]: c for c in cv["findings"]}
+    fr, va, ac = f.m(f"fin.{y}.revenue"), f.m(f"vat.{y}"), f.m(f"acc.{y}")
     if "X-01" in hit:
-        a, b = f.m(f"fin.{y}.revenue"), f.m(f"vat.{y}")
-        add("X-01", "red", "財報和 401 報表的金額對不起來", f"行員可能會問為什麼財報寫 {a}、401 報了 {b}，建議先請記帳士一起確認原因。",
-            f"{y} 年財報營收 {a}，401 銷售額 {b}，差 {f.m('g.x01')}", f"財報營收 {a}、401 銷售額 {b}，差在哪裡？", crossval.CAUSES["X-01"])
+        add("X-01", "財報與 401 營收差異", f"財報營收 {fr}；401 銷售額 {va}；差異 {f.m('d.x01')}（{f.m('d.x01p')}）。", "記帳士差異說明",
+            f"財報營收 {fr}、401 銷售額 {va}，差異 {f.m('d.x01')}（{f.m('d.x01p')}），請問差異原因為何？", crossval.CAUSES["X-01"])
     if "X-02" in hit:
-        add("X-02", "red", "生意變好，但存摺進帳沒有跟著增加", "行員可能會問貨款收到哪裡去了，建議先準備其他銀行的存摺明細。",
-            f"{y} 年營收成長 {f.m('g.rev')}，存摺進帳 {f.m('g.in')}", f"營收成長 {f.m('g.rev')}，存摺進帳卻是 {f.m('g.in')}，貨款收到哪裡？", crossval.CAUSES["X-02"])
+        add("X-02", "營收成長與存摺入帳差異", f"財報營收年增 {f.m('g.rev')}；存摺入帳年增 {f.m('g.in')}；差異 {f.m('d.x02')}。", "其他往來銀行存摺明細（近 12 個月）",
+            f"財報營收年增 {f.m('g.rev')}、存摺入帳年增 {f.m('g.in')}，差異 {f.m('d.x02')}，請問貨款主要收款方式為何？", crossval.CAUSES["X-02"])
     if "n.ratio" in f.d and f["n.ratio"] > f["pol.warn"]:
-        add("cap", "red" if f["n.ratio"] > f["pol.block"] else "yellow", "申請金額比試算的需求高",
-            f"行員可能會問為什麼需要這個金額，建議調到 {f.m('n.limit')}以內，或先準備訂單。",
-            f"申請 {f.m('in.amount')}，試算需求 {f.m('n.cap')}（{f.m('n.ratio')}）", f"為什麼需要 {f.m('in.amount')}？", ["已經接到訂單", "要先付料款", "預留週轉"])
+        d = f"申請金額 {f.m('in.amount')}；試算需求 {f.m('n.cap')}；差異 {f.m('d.cap')}（{f.m('d.capp')}）。"
+        add("cap", "申請金額與試算需求差異", d, "訂單合約", f"申請金額 {f.m('in.amount')}、試算需求 {f.m('n.cap')}，差異 {f.m('d.cap')}（{f.m('d.capp')}），請問資金需求依據為何？",
+            ["已簽訂訂單", "預付料款", "預留週轉金"])
+    if "X-03" in hit:
+        add("X-03", "401 與存摺入帳差異", f"401 銷售額 {va}；存摺入帳 {ac}；差異 {f.m('d.x03')}（{f.m('d.x03p')}）。", "其他往來銀行存摺明細（近 12 個月）",
+            f"401 銷售額 {va}、存摺入帳 {ac}，差異 {f.m('d.x03')}（{f.m('d.x03p')}），請問差異原因為何？", crossval.CAUSES["X-03"])
     if "X-04" in hit:
-        add("X-04", "yellow", "客戶欠款增加得比生意快", "行員可能會問哪些客戶還沒付款，建議先準備客戶還沒付款的清單。",
-            f"{y} 年應收帳款成長 {f.m('g.rec')}，營收成長 {f.m('g.rev')}", f"應收帳款多了 {f.m('g.rec')}，哪些客戶還沒付款？", ["大客戶付款延遲", "放寬付款時間", "年底出貨還沒收"])
+        add("X-04", "應收帳款成長與營收成長差異", f"應收帳款年增 {f.m('g.rec')}；財報營收年增 {f.m('g.rev')}；差異 {f.m('d.x04')}。", "應收帳款明細表",
+            f"應收帳款年增 {f.m('g.rec')}、財報營收年增 {f.m('g.rev')}，差異 {f.m('d.x04')}，請問主要未收款對象為何？", ["大客戶付款延遲", "放寬付款期限", "年底出貨尚未收款"])
     for c in cv["findings"]:
-        if c["id"] in ("X-03", "X-05", "X-06", "X-07"):
-            t = {"X-03": "存摺進帳比 401 報的少很多", "X-05": "毛利率和前一年差比較多", "X-06": "庫存放得比前一年久", "X-07": "最近存款變少"}[c["id"]]
-            add(c["id"], c["light"], t, "行員可能會問原因，建議先準備說明。", t, t + "，原因是？", c["causes"])
+        if c["id"] in OTHER:
+            t, need = OTHER[c["id"]]
+            add(c["id"], t, "", need, f"{t}，請問原因為何？", c["causes"])
     if f.d.get("jcic.rp_overdue", {}).get("value"):
-        add("owner_credit", "yellow", "負責人有延遲繳款紀錄", "行員可能會問當時的情況，建議先準備說明與已繳清的證明。",
-            f"近 12 個月延遲繳款 {f.m('jcic.rp_overdue')}", f"延遲繳款 {f.m('jcic.rp_overdue')}，當時是什麼情況？", ["忘記繳", "已經繳清", "帳單寄錯地址"])
+        add("owner_credit", "負責人信用紀錄", f"近 12 個月延遲繳款 {f.m('jcic.rp_overdue')}、退票 {f.m('jcic.rp_bounced')}。", "繳清證明",
+            f"負責人近 12 個月延遲繳款 {f.m('jcic.rp_overdue')}，請問原因為何？", ["繳款日遺漏", "已全數繳清", "帳單地址變更"])
     if f.d.get("jcic.inquiries", {}).get("value", 0) >= INQUIRY_HIGH:
-        add("inquiry", "yellow", "近 3 個月有多家銀行查過信用", "行員可能會問是否同時向多家申請，建議先在一家完成預審。",
-            f"近 3 個月聯徵查詢 {f.m('jcic.inquiries')}", "最近有同時向其他銀行申請嗎？", ["沒有", "有，已婉拒"])
-    out.sort(key=lambda x: RANK.index(x["light"]))
+        add("inquiry", "聯徵查詢次數", f"近 3 個月查詢 {f.m('jcic.inquiries')}。", "他行申貸說明", f"近 3 個月聯徵查詢 {f.m('jcic.inquiries')}，請問是否同時向其他銀行申請？", ["否", "是，已婉拒"])
+    return out
+
+
+def normals(f: Facts) -> list[dict]:
+    out = []
+
+    def add(key, title, data):
+        out.append({"key": key, "light": "green", "title": title, "data": data, "need": ""})
+    if not f["jcic.rp_overdue"] and not f["jcic.rp_bounced"]:
+        add("owner_credit", "負責人信用紀錄", f"近 12 個月延遲繳款 {f.m('jcic.rp_overdue')}、退票 {f.m('jcic.rp_bounced')}。")
+    if not f["jcic.co_overdue"] and not f["jcic.co_bounced"]:
+        add("company_credit", "公司信用紀錄", f"近 12 個月逾期 {f.m('jcic.co_overdue')}、退票 {f.m('jcic.co_bounced')}。")
+    if not f["ext.cases"]:
+        add("external", "訴訟與裁罰", f"進行中訴訟與裁罰 {f.m('ext.cases')}。")
     return out
 
 
 def summary(f: Facts, p: dict) -> str:
-    """方案一句話；裡面的數字（成數、年數）也連到方案說明。"""
+    """方案摘要；裡面的數字（成數、年數）也連到方案說明。"""
     c, t, g = p["code"], p["plain_summary"], p["sme_guarantee"]
     if g["ratio"]:
         t = t.replace(f"{g['ratio'] * 10:g} 成", f.m(f"prd.{c}.ratio"))
@@ -102,17 +125,18 @@ def summary(f: Facts, p: dict) -> str:
 def why_fit(f: Facts, p: dict) -> list[str]:
     s, b, c = state_answers(), store.borrower(CID), p["code"]
     e = p["eligibility"]
-    out = ["資金用途符合", f"要借的 {wan(s['amount']) if 'in.amount' not in f.d else f.m('in.amount')}在上限 {f.m(f'prd.{c}.amount')}以內"]
+    out = [f"資金用途為{store.purpose_labels()[s['purpose']].split('（')[0]}，符合方案用途",
+           f"申請金額 {wan(s['amount']) if 'in.amount' not in f.d else f.m('in.amount')}，符合 {f.m(f'prd.{c}.amount')}以內之條件"]
     if e.get("is_sme") and b["is_sme"]:
-        out.append("你的公司符合中小企業認定")
+        out.append("符合中小企業認定")
     if e.get("max_years"):
-        out.append(f"成立 {f.m('in.years')}，在 {f.m(f'prd.{c}.years')}內")
+        out.append(f"設立年資 {f.m('in.years')}，符合 {f.m(f'prd.{c}.years')}以內之條件")
     elif e.get("min_years"):
-        out.append(f"成立 {f.m('in.years')}，滿 {f.m(f'prd.{c}.years')}")
+        out.append(f"設立年資 {f.m('in.years')}，符合 {f.m(f'prd.{c}.years')}以上之條件")
     if e.get("has_collateral"):
-        out.append("你有擔保品" + ("" if p["sme_guarantee"]["required"] else "，不用付信保手續費"))
+        out.append("可提供擔保品" + ("" if p["sme_guarantee"]["required"] else "，免保證手續費"))
     elif p["sme_guarantee"]["required"] and not s["collateral"]:
-        out.append(f"沒有擔保品也能申請，信保保 {f.m(f'prd.{c}.ratio')}")
+        out.append(f"無擔保品，由信保保證 {f.m(f'prd.{c}.ratio')}")
     return out
 
 

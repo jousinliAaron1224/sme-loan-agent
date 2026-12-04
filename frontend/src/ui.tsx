@@ -75,8 +75,8 @@ export function useAct() {
   };
 }
 
-export const LIGHT_TEXT: Record<Light, string> = { red: "紅燈", yellow: "黃燈", green: "綠燈" };
-export const Dot = ({ l }: { l: Light }) => <span className={`dot ${l}`} role="img" aria-label={LIGHT_TEXT[l]} />;
+const LIGHT_TEXT: Record<Light, string> = { yellow: "黃燈・待確認", green: "綠燈・正常" };
+export const Lamp = ({ l }: { l: Light }) => <span className={`lamp ${l}`}><i />{LIGHT_TEXT[l]}</span>;
 
 export function Code({ c }: { c: string }) {
   const ui = useUi();
@@ -84,7 +84,7 @@ export function Code({ c }: { c: string }) {
 }
 export const Txt = ({ t, facts }: { t: string; facts?: Facts }) => <Rich t={t} facts={facts} code={(c) => <Code c={c} />} />;
 
-export function Fold({ label = "為什麼", children, open = false }: { label?: ReactNode; children: ReactNode; open?: boolean }) {
+export function Fold({ label = "判斷依據", children, open = false }: { label?: ReactNode; children: ReactNode; open?: boolean }) {
   const [o, set] = useState(open);
   return (
     <div className="fold">
@@ -106,7 +106,7 @@ function ProductView({ code, close }: { code: string; close: () => void }) {
   const r = useGet<{ product: ProductData; facts: Facts }>(`/products/${code}`);
   if (!r) return null;
   const p = r.product;
-  const rows: [string, string][] = [["適用對象", p.target], ["額度", `最高 ${p.amount}`], ["期限", `最長 ${p.tenor}`], ["年利率", p.rate], ["信保", p.guarantee], ["條件", p.conditions.join("、")]];
+  const rows: [string, string][] = [["適用對象", p.target], ["額度上限", p.amount], ["期限上限", p.tenor], ["年利率", p.rate], ["信保", p.guarantee], ["條件", p.conditions.join("、")]];
   return (
     <FactsProvider value={r.facts}>
       <div className="eyebrow">{p.code}</div>
@@ -121,26 +121,26 @@ function ProductView({ code, close }: { code: string; close: () => void }) {
   );
 }
 
-const STATUS = { received: "已收", missing: "缺", expired: "過期" } as const;
+const STATUS = { received: "已備妥", missing: "待補", expired: "需更新" } as const;
 export const Status = ({ s }: { s: DocItem["status"] }) => <span className={`st ${s}`}>{STATUS[s]}</span>;
 
 function DocView({ code, close }: { code: string; close: () => void }) {
   const ui = useUi();
   const ev = useEvidence();
-  const d = useGet<{ code: string; name: string; plain_name: string; where: string; when: string; item: DocItem | null; has_form: boolean; source: string[] }>(`/documents/${code}`);
+  const d = useGet<{ code: string; name: string; plain_name: string; desc: string; where: string; when: string; item: DocItem | null; has_form: boolean; source: string[] }>(`/documents/${code}`);
   if (!d) return null;
   return (
     <>
       <div className="eyebrow">{d.code}</div>
       <h2>{d.plain_name}</h2>
       <dl className="kv">
-        <dt>正式名稱</dt><dd>{d.name}</dd><dt>去哪裡拿</dt><dd>{d.where}</dd><dt>什麼時候要</dt><dd>{d.when}</dd>
+        <dt>說明</dt><dd>{d.desc}</dd><dt>取得管道</dt><dd>{d.where}</dd><dt>適用情形</dt><dd>{d.when}</dd>
         {d.item && <><dt>狀態</dt><dd><Status s={d.item.status} /></dd></>}
-        {d.item?.todo && <><dt>要做的事</dt><dd>{d.item.todo}</dd></>}
+        
       </dl>
       <div className="row">
-        {d.has_form && <button className="btn" onClick={() => ui.openForm(code)}>看表單</button>}
-        {d.item?.file && d.source.length > 0 && !d.has_form && <button className="btn" onClick={() => { close(); ev.openDoc(d.source, d.plain_name); }}>看檔案</button>}
+        {d.has_form && <button className="btn" onClick={() => ui.openForm(code)}>檢視表單</button>}
+        {d.item?.file && d.source.length > 0 && !d.has_form && <button className="btn" onClick={() => { close(); ev.openDoc(d.source, d.plain_name); }}>檢視文件</button>}
       </div>
     </>
   );
@@ -152,7 +152,7 @@ function FormModal({ code, onClose }: { code: string; onClose: () => void }) {
   return (
     <div className="scrim formwrap" onClick={onClose}>
       <div className="formbar" onClick={(e) => e.stopPropagation()}>
-        <button className="btn" onClick={() => window.print()}>列印／存 PDF</button><button className="btn" onClick={onClose}>關閉</button>
+        <button className="btn" onClick={() => window.print()}>列印表單</button><button className="btn" onClick={onClose}>關閉</button>
       </div>
       <div onClick={(e) => { e.stopPropagation(); if ((e.target as HTMLElement).closest(".n")) onClose(); }}>{r && <FactsProvider value={r.facts}><Sheet f={r.form} /></FactsProvider>}</div>
     </div>
@@ -192,12 +192,14 @@ function pairs(rows: [string, string][]) {
 }
 
 // ---------- 對話 ----------
-export function ChatLog({ list, busy }: { list: Msg[]; busy: boolean }) {
+export function ChatLog({ list, busy, editable, edit, pick }: { list: Msg[]; busy: boolean; editable: Set<string>; edit: (step: string) => void; pick: (t: string) => void }) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.parentElement?.scrollTo({ top: 1e9, behavior: "smooth" }); }, [list.length, busy]);
   return (
     <div className="log" aria-live="polite">
-      {list.map((m) => <div key={m.id} className={`msg ${m.who === "owner" ? "me" : "agent"}`}><div className="bub"><Txt t={m.text} facts={m.facts} /></div></div>)}
+      {list.map((m) => <div key={m.id} className={`msg ${m.who === "owner" ? "me" : "agent"}`}><div className="bub"><Txt t={m.text} facts={m.facts} /></div>
+        {m.options?.length > 0 && m === list[list.length - 1] && !busy && <div className="chips">{m.options.map((o) => <button key={o} className="chip" onClick={() => pick(o)}>{o}</button>)}</div>}
+        {editable.has(m.step) && m === list.filter((x) => x.step === m.step).pop() && <button className="link sm" onClick={() => edit(m.step)}>修改</button>}</div>)}
       {busy && <div className="msg agent"><div className="bub dots"><i /><i /><i /></div></div>}
       <div ref={end} />
     </div>

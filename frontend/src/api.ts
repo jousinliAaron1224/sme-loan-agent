@@ -11,10 +11,10 @@ export async function call<T>(path: string, body?: unknown): Promise<T> {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
     });
   } catch {
-    throw new Error("連不到系統，請再試一次");
+    throw new Error("系統連線失敗，請重新操作");
   }
   const data = await r.json().catch(() => ({}));
   if (r.status === 409 && data.confirm) throw new NeedConfirm(data.confirm);
-  if (!r.ok) throw new Error(data.error || "處理失敗，請再試一次");
+  if (!r.ok) throw new Error(data.error || "處理失敗，請重新操作");
   return data as T;
 }

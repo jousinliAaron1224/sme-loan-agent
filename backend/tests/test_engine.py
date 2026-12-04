@@ -58,7 +58,7 @@ def test_checklist():
     assert cl["missing"] == 8
     cl = assess.doc_list(c, {"D05": {"file": "x", "periods": ["2026-05/06", "2026-07/08"]}})
     d05 = next(i for i in cl["items"] if i["code"] == "D05")
-    assert d05["status"] == "expired" and d05["todo"] == "請跟記帳士拿 2026 年 9–10 月的 401 報表"
+    assert d05["status"] == "expired" and d05["todo"] == "待補文件：401 營業稅申報書（2026 年 9–10 月），取得管道：記帳士"
     big = assess.effective_case("CR-001", {"product_code": "SME-05", "requested_amount": 30_000_000})
     assert "D08" in [i["code"] for i in assess.doc_list(big, {})["items"]]
 
@@ -116,4 +116,4 @@ def test_clean_and_mask():
     assert clean_text("FAKE-ID-V0512432") == "V*****32" and clean_text("FAKE-TAX-B010") == "******10"
     s = str(clean([store.borrower(f"B{i:03d}") for i in range(1, 11)]) + clean(store.cases()))
     assert "虛構" not in s and "FAKE" not in s
-    assert wan(5_000_000) == "500 萬"
+    assert wan(5_000_000) == "500 萬元"

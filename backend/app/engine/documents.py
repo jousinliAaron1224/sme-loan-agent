@@ -12,8 +12,8 @@ def flags(case: dict, total_credit: int, policy: dict) -> dict:
             "sme_guarantee": bool(case.get("sme_guarantee_requested")), "guarantor": bool(case.get("guarantors"))}
 
 
-REASONS = {"always": "每件申請都要", "secured": "這個方案有擔保品", "audited_threshold": "總借款達 3,000 萬",
-           "sme_guarantee": "這個方案要送信保", "guarantor": "這件有保證人"}
+REASONS = {"always": "每件申請必備", "secured": "有擔保品之方案", "audited_threshold": "總授信達 3,000 萬元",
+           "sme_guarantee": "申請信保之方案", "guarantor": "有保證人"}
 
 
 def latest_vat_periods(today: str, n: int) -> list[str]:
@@ -38,7 +38,7 @@ def plain_period(p: str) -> str:
 
 
 def freshness(plain: dict, doc: dict, today: str) -> tuple[bool, str]:
-    """(是否有效, 缺什麼的白話)。"""
+    """(是否有效, 缺少的期別)。"""
     rule = plain.get("freshness") or {}
     kind = rule.get("kind")
     if kind == "vat_periods":
@@ -66,7 +66,7 @@ def checklist(case: dict, docs: dict, policy: dict, plain: dict, today: str, tot
             ok, lack = freshness(p, doc, today)
             status = "received" if ok else "expired"
         period = lack or "、".join(plain_period(x) for x in sorted(latest_vat_periods(today, 2)))
-        items.append({"code": d["code"], "name": p["name"], "plain_name": p["plain_name"], "where": p["where"],
+        items.append({"code": d["code"], "name": p["name"], "plain_name": p["plain_name"], "desc": p.get("desc", ""), "where": p["where"],
                       "group": p["group"], "prefill": p.get("prefill", False), "status": status,
                       "reason": REASONS[d["when"]], "basis": d["basis"], "file": (doc or {}).get("file"),
                       "lack": lack, "todo": "" if status == "received" else p["ask"].format(period=period)})

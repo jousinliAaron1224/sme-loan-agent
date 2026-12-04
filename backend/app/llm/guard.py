@@ -40,6 +40,14 @@ def unknown_numbers(text: str, facts: Any) -> list[float]:
     return [n for n in _floats(body) if not any(abs(n - v) <= max(0.05, abs(v) * 0.0006) for v in variants)]
 
 
+_TONE = re.compile(r"你|老闆|喔|啦|吧|[！!]|建議先|可能會|紅燈|\d\s*(?:萬(?!元)|元)")
+
+
+def tone(text: str) -> list[str]:
+    """文字撰寫規範（指引 7.1）：口語詞、金額單位。"""
+    return [f"用語：{m}" for m in _TONE.findall(text)]
+
+
 def check(text: str, facts: Any) -> list[str]:
     bad = [f"禁用語：{p}" for p in banned_hits(text, store.policy()["banned_phrases"])]
-    return bad + [f"沒有來源的數字：{n:g}" for n in unknown_numbers(text, facts)]
+    return bad + tone(text) + [f"沒有來源的數字：{n:g}" for n in unknown_numbers(text, facts)]

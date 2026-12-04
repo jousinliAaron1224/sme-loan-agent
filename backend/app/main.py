@@ -30,7 +30,7 @@ def _err(_: Request, exc: ActionError):
 
 @app.exception_handler(KeyError)
 def _missing(_: Request, exc: KeyError):
-    return JSONResponse({"error": "查不到"}, status_code=404)
+    return JSONResponse({"error": "查無資料"}, status_code=404)
 
 
 @app.exception_handler(NeedConfirm)
@@ -60,15 +60,16 @@ def view(focus: dict | None = None, callback: bool = False) -> dict:
     service.tick()
     s = state.get()
     f = fx.build()
-    panels = flow.views(f)
+    panels, steps = flow.views(f), flow.steps(f)
     nodes = progress.view(s["progress"], state.clock) if s["progress"] else []
     for n in nodes:
         if n["stage"] == "brief":
             n["questions"] = service.questions()
     out = {"epoch": s["epoch"], "company": store.borrower(CID)["name"], "started": bool(s["module"]), "stage": s["stage"],
-           "module": next((m["name"] for m in registry.active() if m["id"] == s["module"]), ""), "chat": s["chat"], "panels": panels, "progress": nodes,
+           "module": next((m["name"] for m in registry.active() if m["id"] == s["module"]), ""), "chat": s["chat"], "panels": panels, "steps": steps, "at": s["at"], "progress": nodes,
+           "parked": [{"index": i, "label": "已送出的申請" if p["stage"] == "submitted" else "填寫中的申請"} for i, p in enumerate(s["parked"])],
            "callback": s["callback"]["slot"] if s["callback"] else None, "slots": service.SLOTS, "situation": service.situation(), "focus": focus, "open_callback": callback}
-    out["facts"] = f.public(used(panels) | used(nodes))
+    out["facts"] = f.public(used(panels) | used(steps) | used(nodes))
     return clean(out)
 
 
@@ -82,19 +83,19 @@ def customer():
 def chat(body: dict = Body(default={})):
     text = str(body.get("text") or "").strip()[:500]
     if not text:
-        raise ActionError("請輸入訊息")
+        raise ActionError("請輸入內容")
     with state.LOCK:
         s = state.get()
         epoch, before = s["epoch"], list(s["chat"])
         state.say(text, who="owner")
         if not s["module"]:
             if re.search(r"真人|回電|找行員|專員", text):
-                state.say("選一個方便的時段，行員會回電給你。")
+                state.say("請選擇方便的時段，由行員回電說明。")
                 state.save()
                 return {"state": view(callback=True), "confirm": None}
             mod, other = registry.dispatch(text)
             if mod is None:
-                state.say(f"{registry.offer()}，其他業務可以預約行員回電。" if other else f"{registry.offer()}，想借多少、要用在哪裡？")
+                state.say(f"{registry.offer()}。其他業務請預約行員回電。" if other else f"{registry.offer()}。{service.QUESTION['purpose']}")
                 state.save()
                 return {"state": view(callback=False), "confirm": None}
             service.begin()
@@ -103,7 +104,7 @@ def chat(body: dict = Body(default={})):
     with state.LOCK:
         if state.get()["epoch"] == epoch:  # 回覆期間被重置就丟掉
             if res["text"]:
-                state.say(res["text"], facts=clean(res["facts"]))
+                state.say(res["text"], facts=clean(res["facts"]), options=res["options"])
             state.save()
         return {"state": view(res["focus"], res["callback"]), "confirm": clean(res["confirm"])}
 
@@ -112,9 +113,9 @@ def chat(body: dict = Body(default={})):
 def event(body: dict = Body(default={})):
     value = body.get("value") if isinstance(body.get("value"), dict) else {}
     with state.LOCK:
-        flow.event(str(body.get("event")), value, bool(body.get("confirm")))
+        focus = flow.event(str(body.get("event")), value, bool(body.get("confirm")))
         state.save()
-        return {"state": view()}
+        return {"state": view(focus)}
 
 
 @app.post("/api/customer/callback")
@@ -136,7 +137,7 @@ def estimate(code: str, amount: int, months: int):
 def form(code: str):
     with state.LOCK:
         if code not in forms.FORMS or not state.get()["product_code"]:
-            raise ActionError("沒有這份表單")
+            raise ActionError("查無此表單")
         f = fx.build()
         out = forms.FORMS[code](f)
         return {"form": out, "facts": clean(f.public(used(out)))}
@@ -146,7 +147,7 @@ def form(code: str):
 def product(code: str):
     p = store.product(code)
     if p is None:
-        raise ActionError("查不到這個方案")
+        raise ActionError("查無此方案")
     docs = store.documents_plain()
     codes = [d["code"] for d in store.policy()["documents"] if d["when"] == "always"] + p["documents_extra"]
     with state.LOCK:
@@ -154,7 +155,7 @@ def product(code: str):
     g, c = p["sme_guarantee"], code
     out = {"code": c, "name": p["name"], "target": p["target"], "plain_summary": present.summary(f, p),
            "amount": f.m(f"prd.{c}.amount"), "tenor": f.m(f"prd.{c}.tenor"), "rate": f"{f.m(f'prd.{c}.rate_lo')}～{f.m(f'prd.{c}.rate_hi')}", "rate_range": p["rate_range"],
-           "guarantee": f"保證 {f.m(f'prd.{c}.ratio')}，手續費年率 {f.m(f'prd.{c}.fee')}" if g["required"] else f"可搭配，保證 {f.m(f'prd.{c}.ratio')}" if g["ratio"] else "不需要",
+           "guarantee": f"保證 {f.m(f'prd.{c}.ratio')}，手續費年率 {f.m(f'prd.{c}.fee')}" if g["required"] else f"可搭配，保證 {f.m(f'prd.{c}.ratio')}" if g["ratio"] else "不適用",
            "conditions": conditions(p), "documents": [{"code": x, "plain_name": docs[x]["plain_name"]} for x in sorted(set(codes))], "source": p["source"]}
     return {"product": out, "facts": f.public(used(out))}
 
@@ -163,8 +164,8 @@ def product(code: str):
 def document(code: str):
     d = store.documents_plain()[code]
     when = next(x["when"] for x in store.policy()["documents"] if x["code"] == code)
-    cond = {"always": "每件申請都要", "secured": "有擔保品時", "audited_threshold": "總借款達 3,000 萬", "sme_guarantee": "申請信保時", "guarantor": "有保證人時"}
-    out = {"code": code, "name": d["name"], "plain_name": d["plain_name"], "where": d["where"], "when": cond[when], "item": None, "has_form": False, "source": []}
+    cond = {"always": "每件申請必備", "secured": "有擔保品", "audited_threshold": "總授信達 3,000 萬元", "sme_guarantee": "申請信保", "guarantor": "有保證人"}
+    out = {"code": code, "name": d["name"], "plain_name": d["plain_name"], "desc": d["desc"], "where": d["where"], "when": cond[when], "item": None, "has_form": False, "source": []}
     with state.LOCK:
         if state.get()["product_code"]:
             out["item"] = next((i for i in service.checklist()["items"] if i["code"] == code), None)
@@ -190,7 +191,7 @@ def _bank_auth(token: str) -> None:
 @app.get("/api/bank/case")
 def bank_case(x_bank_token: str = Header(default="")):
     _bank_auth(x_bank_token)
-    with state.LOCK:
+    with state.submitted_case():
         return clean(service.package())
 
 
@@ -198,14 +199,14 @@ def bank_case(x_bank_token: str = Header(default="")):
 def bank_event(body: dict = Body(default={}), x_bank_token: str = Header(default="")):
     """{stage, status: "done"}：推進銀行端節點。"""
     _bank_auth(x_bank_token)
-    with state.LOCK:
+    with state.submitted_case():
         n = next((x for x in state.get()["progress"] if x["stage"] == body.get("stage") and x["kind"] == "bank"), None)
         if n is None or body.get("status") != "done":
             raise ActionError("沒有這個節點")
         n["bank_status"] = "done"
         service.tick()
-        state.save()
-        return {"ok": True}
+    state.save()
+    return {"ok": True}
 
 
 app.mount("/sources", StaticFiles(directory=DATA_DIR / "demo" / "sources"), name="sources")

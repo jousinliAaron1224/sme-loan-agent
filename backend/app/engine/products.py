@@ -11,9 +11,9 @@ def conditions(p: dict) -> list[str]:
     if e.get("is_sme"):
         out.append("符合中小企業認定")
     if e.get("min_years"):
-        out.append(f"成立滿 {e['min_years']} 年")
+        out.append(f"設立滿 {e['min_years']} 年")
     if e.get("max_years"):
-        out.append(f"成立 {e['max_years']} 年內")
+        out.append(f"設立 {e['max_years']} 年內")
     if e.get("owner_age_max"):
         out.append(f"負責人 {e['owner_age_max']} 歲以下")
     if e.get("employees_max"):
@@ -31,28 +31,28 @@ def check(p: dict, profile: dict) -> tuple[bool, list[str]]:
     why.append("資金用途符合")
     if profile["amount"] > p["amount_max"]:
         return False, []
-    why.append(f"要借的 {wan(profile['amount'])}在上限 {wan(p['amount_max'])}以內")
+    why.append(f"申請金額 {wan(profile['amount'])}在上限 {wan(p['amount_max'])}以內")
     if e.get("is_sme"):
         if not profile.get("is_sme"):
             return False, []
-        why.append("你的公司符合中小企業認定")
+        why.append("符合中小企業認定")
     years = profile["years"]
     if e.get("min_years") and years < e["min_years"]:
         return False, []
     if e.get("max_years"):
         if years > e["max_years"]:
             return False, []
-        why.append(f"成立 {years} 年，在 {e['max_years']} 年內")
+        why.append(f"設立 {years} 年，在 {e['max_years']} 年內")
     if e.get("employees_max"):
         if (profile.get("employees") or 0) > e["employees_max"]:
             return False, []
-        why.append(f"員工 {profile['employees']} 人，符合小規模")
+        why.append(f"員工 {profile['employees']} 人，符合小規模條件")
     if e.get("has_collateral"):
         if not profile["has_collateral"]:
             return False, []
-        why.append("你有擔保品，利率較低、不用付信保手續費" if not p["sme_guarantee"]["required"] else "你有擔保品")
+        why.append("可提供擔保品，免保證手續費" if not p["sme_guarantee"]["required"] else "可提供擔保品")
     elif p["sme_guarantee"]["required"] and not profile["has_collateral"]:
-        why.append(f"沒有擔保品也能申請，信保基金保 {p['sme_guarantee']['ratio'] * 10:g} 成")
+        why.append(f"無擔保品，由信保保證 {p['sme_guarantee']['ratio'] * 10:g} 成")
     return True, why
 
 

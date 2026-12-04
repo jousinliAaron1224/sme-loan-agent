@@ -7,8 +7,9 @@ from .text import pct, wan
 KEYS = ("people", "purpose", "payment", "protection", "perspective")
 LABELS = {"people": "借款戶 People", "purpose": "資金用途 Purpose", "payment": "還款來源 Payment",
           "protection": "債權保障 Protection", "perspective": "授信展望 Perspective"}
-PLAIN = {"people": "公司與負責人信用", "purpose": "錢要用在哪裡", "payment": "怎麼還錢", "protection": "有什麼保障",
-         "perspective": "生意前景"}
+PLAIN = {"people": "借款戶信用", "purpose": "資金用途", "payment": "還款來源", "protection": "債權保障", "perspective": "授信展望"}
+NOTE = {"people": "公司與負責人的信用紀錄", "purpose": "借款的具體用途", "payment": "償還借款的資金來源", "protection": "擔保品與保證",
+        "perspective": "產業與營運前景"}
 
 
 def light_of(score: float) -> str:

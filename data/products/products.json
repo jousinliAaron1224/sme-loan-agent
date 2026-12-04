@@ -2,8 +2,8 @@
  "note": "示範資料：方案名稱、利率、額度為黑客松示範值，非華南銀行實際條件。信保成數與手續費區間參考國發會公開資料。",
  "as_of": "2026-12-04",
  "purpose_labels": {
-  "working_capital": "週轉金（買料、發薪、備貨）",
-  "capex": "買設備、廠房裝修",
+  "working_capital": "營運週轉（購料、薪資、備貨）",
+  "capex": "設備購置與廠房裝修",
   "startup": "創業開辦",
   "green": "節能減碳"
  },
@@ -11,7 +11,7 @@
   {
    "code": "SME-01",
    "name": "中小企業週轉金貸款（信保）",
-   "target": "一般中小企業，需要買料、發薪、備貨等短期資金",
+   "target": "有購料、薪資、備貨等短期資金需求之中小企業",
    "purpose": [
     "working_capital"
    ],
@@ -36,14 +36,14 @@
    "documents_extra": [
     "D09"
    ],
-   "plain_summary": "沒有房子土地可以擔保也能借，信保基金幫你保證 8 成，要多付一筆保證手續費。",
+   "plain_summary": "無擔保品亦可申請，由信保（信用保證基金提供的保證）保證 8 成，另計保證手續費。",
    "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
    "demo": true
   },
   {
    "code": "SME-02",
    "name": "中小企業資本性支出貸款（信保）",
-   "target": "要買機器設備、廠房裝修的中小企業",
+   "target": "有機器設備購置、廠房裝修需求之中小企業",
    "purpose": [
     "capex"
    ],
@@ -68,14 +68,14 @@
    "documents_extra": [
     "D09"
    ],
-   "plain_summary": "買設備、裝修用，可以分 7 年慢慢還，信保基金保證 8 成。",
+   "plain_summary": "適用設備購置與裝修，期限最長 7 年，由信保（信用保證基金提供的保證）保證 8 成。",
    "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
    "demo": true
   },
   {
    "code": "SME-03",
    "name": "青年創業貸款（信保）",
-   "target": "負責人 18–45 歲、成立 5 年內的事業",
+   "target": "負責人 18–45 歲、設立 5 年內之事業",
    "purpose": [
     "working_capital",
     "capex",
@@ -103,14 +103,14 @@
    "documents_extra": [
     "D09"
    ],
-   "plain_summary": "剛創業 5 年內可以申請，利率比較低，信保保證成數也比較高。",
+   "plain_summary": "適用設立 5 年內之事業，利率較低，信保（信用保證基金提供的保證）成數較高。",
    "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
    "demo": true
   },
   {
    "code": "SME-04",
    "name": "小規模營業人簡易貸款",
-   "target": "員工少、營業額小的小店或工作室",
+   "target": "員工 10 人以下之小規模營業人",
    "purpose": [
     "working_capital"
    ],
@@ -135,14 +135,14 @@
    "documents_extra": [
     "D09"
    ],
-   "plain_summary": "小店、工作室適用，金額小、文件比較少。",
+   "plain_summary": "適用小規模營業人，申請金額較小，應備文件較少。",
    "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
    "demo": true
   },
   {
    "code": "SME-05",
    "name": "不動產擔保週轉金貸款",
-   "target": "有不動產或定存可以擔保的企業",
+   "target": "可提供不動產或定期存款擔保之企業",
    "purpose": [
     "working_capital",
     "capex"
@@ -167,14 +167,14 @@
    "documents_extra": [
     "D06"
    ],
-   "plain_summary": "用房子土地或定存擔保，利率較低、不用付信保手續費，但要做鑑價。",
+   "plain_summary": "以不動產或定期存款擔保，利率較低，無保證手續費，需辦理鑑價。",
    "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
    "demo": true
   },
   {
    "code": "SME-06",
    "name": "綠色轉型貸款",
-   "target": "要買節能設備、裝太陽能、做減碳改善的企業",
+   "target": "有節能設備、太陽能或減碳改善需求之企業",
    "purpose": [
     "capex",
     "green"
@@ -199,7 +199,7 @@
    "documents_extra": [
     "D09"
    ],
-   "plain_summary": "錢用在節能減碳設備，利率有優惠，可搭配信保。",
+   "plain_summary": "適用節能減碳設備，利率優惠，可搭配信保（信用保證基金提供的保證）。",
    "source": "https://ws.ndc.gov.tw/001/administrator/10/RelFile/5566/4847/0019434_2.pdf",
    "demo": true
   }

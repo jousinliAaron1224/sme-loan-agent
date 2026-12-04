@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -10,7 +11,7 @@ from .config import DEMO_DATE, RUNTIME_DIR
 
 TPE = timezone(timedelta(hours=8))
 LOCK = threading.RLock()
-VERSION = 2
+VERSION = 3
 _state: dict[str, Any] | None = None
 
 
@@ -34,8 +35,8 @@ def clock(ts: float) -> str:
 def initial() -> dict:
     return {"version": VERSION, "seq": 0, "epoch": datetime.now(TPE).timestamp(), "module": None, "stage": "consult", "product_code": None,
             "requested_amount": None, "tenor_months": None, "purpose_text": None, "facility_type": None, "purpose_code": None,
-            "answers": {}, "answer_src": {}, "confirmed": False, "docs": {}, "consent": False, "chat": [], "panels": [], "qa": {}, "progress": [],
-            "callback": None, "audit": []}
+            "answers": {}, "answer_src": {}, "docs": {}, "consent": False, "chat": [], "panels": [], "qa": {}, "progress": [],
+            "callback": None, "at": "", "signed": {}, "extra_docs": {}, "parked": [], "audit": []}
 
 
 def get() -> dict:
@@ -77,9 +78,53 @@ def next_id() -> int:
     return s["seq"]
 
 
-def say(text: str, who: str = "agent", facts: dict | None = None) -> None:
-    """facts：這句話裡的數字當時的出處（之後數字變了，舊訊息仍指向當時的來源）。"""
-    get()["chat"].append({"id": next_id(), "who": who, "text": text, "at": now(), "facts": facts or {}})
+def say(text: str, who: str = "agent", facts: dict | None = None, step: str = "", options: list[str] | None = None) -> None:
+    """facts：這句話裡的數字當時的出處（之後數字變了，舊訊息仍指向當時的來源）。step：這句話總結的工作頁步驟（可點「修改」）。"""
+    get()["chat"].append({"id": next_id(), "who": who, "text": text, "at": now(), "facts": facts or {}, "step": step, "options": options or []})
+
+
+def new_conversation() -> None:
+    """開啟新對話：清空本次暫存；已送出的申請收到 parked，不受影響。"""
+    global _state
+    with LOCK:
+        old = get()
+        parked, log, seq = old["parked"], old["audit"], old["seq"]
+        if old["stage"] == "submitted":
+            parked = [*parked, {**old, "parked": [], "audit": []}]
+        _state = initial() | {"parked": parked, "audit": log, "seq": seq}
+
+
+def resume(i: int) -> None:
+    """回到已送出的申請；填到一半的先收起來。"""
+    global _state
+    with LOCK:
+        old = get()
+        rest = list(old["parked"])
+        if not 0 <= i < len(rest):
+            raise ActionError("查無此申請")
+        back = rest.pop(i)
+        if old["module"]:
+            rest.append({**old, "parked": [], "audit": []})
+        _state = {**back, "parked": rest, "audit": old["audit"], "seq": old["seq"]}
+
+
+@contextmanager
+def submitted_case():
+    """銀行端介面用：不論客戶正在看哪一件，都操作已送出的那件。"""
+    global _state
+    with LOCK:
+        cur = get()
+        i = next((k for k, p in enumerate(cur["parked"]) if p["stage"] == "submitted"), None)
+        if cur["stage"] == "submitted" or i is None:
+            yield
+            return
+        _state = {**cur["parked"][i], "audit": cur["audit"], "seq": cur["seq"]}
+        try:
+            yield
+        finally:
+            cur["seq"] = _state["seq"]
+            cur["parked"][i] = {**_state, "audit": [], "parked": []}
+            _state = cur
 
 
 def audit(actor: str, action: str, basis: str = "") -> None:

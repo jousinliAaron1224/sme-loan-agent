@@ -1,8 +1,8 @@
 // F-42 工作頁元件（白名單，共用）。資料由後端 hydrate，前端不自己算數字。
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question } from "../types";
-import { Code, Dot, Fold, Sheet, Status, Txt, useUi } from "../ui";
+import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question, Step } from "../types";
+import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
 import { FactsProvider, useEvidence } from "./Evidence";
 
 export type Send = (event: string, value?: Record<string, unknown>) => Promise<void>;
@@ -10,13 +10,14 @@ interface P { c: Component; send: Send; focus: string; live: Live; }
 /** 滑桿拖動中的試算結果（放手才寫回案件）。 */
 interface Live { amount: number | null; months: number | null; set: (k: "amount" | "months", v: number | null) => void; card: any; facts: Facts | null }
 
-export default function Panels({ panels, send, focus }: { panels: Panel[]; send: Send; focus: Focus | null }) {
+export default function Panels({ steps, panels, send, focus }: { steps: Step[]; panels: Panel[]; send: Send; focus: Focus | null }) {
   const [amount, setA] = useState<number | null>(null);
   const [months, setM] = useState<number | null>(null);
   const [res, setRes] = useState<{ card: any; facts: Facts } | null>(null);
-  const sliders = panels.flatMap((p) => p.components).filter((c) => c.type === "slider");
+  const all = [...steps, ...panels].flatMap((p) => p.components);
+  const sliders = all.filter((c) => c.type === "slider");
   const val = (k: string) => sliders.find((c) => c.data.key === k)?.data.value;
-  const code = panels.flatMap((p) => p.components).find((c) => c.type === "calc_card")?.data.code;
+  const code = all.find((c) => c.type === "calc_card")?.data.code;
   const seq = useRef(0);
   useEffect(() => {
     if ((amount === null && months === null) || !code) return;
@@ -29,28 +30,62 @@ export default function Panels({ panels, send, focus }: { panels: Panel[]; send:
   const live: Live = { amount, months, set: (k, v) => { (k === "amount" ? setA : setM)(v); if (v === null) { seq.current++; setRes(null); } }, card: res?.card ?? null, facts: res?.facts ?? null };
   return (
     <div className="panels">
+      {steps.length > 0 && <ol className="steps">{steps.map((p) => <StepView key={p.panel_id} p={p} send={send} focus={focus?.panel === p.panel_id ? focus : null} live={live} />)}</ol>}
       {panels.map((p) => <PanelView key={p.panel_id} p={p} send={send} focus={focus?.panel === p.panel_id ? focus : null} live={live} />)}
     </div>
   );
 }
 
-function PanelView({ p, send, focus, live }: { p: Panel; send: Send; focus: Focus | null; live: Live }) {
-  const ref = useRef<HTMLElement>(null);
+function useFocusScroll(focus: Focus | null) {
+  const ref = useRef<any>(null);
   useEffect(() => {
     if (!focus) return;
     const t = setTimeout(() => {
-      const el = ref.current?.querySelector<HTMLElement>(`[data-f="${focus.field}"]`) ?? ref.current;
-      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      const el = (focus.field && ref.current?.querySelector(`[data-f="${focus.field}"]`)) || ref.current;
+      el?.scrollIntoView({ behavior: "smooth", block: focus.field ? "center" : "start" });
     }, 80);
     return () => clearTimeout(t);
   }, [focus]);
+  return ref;
+}
+
+const list = (p: { components: Component[] }, send: Send, focus: Focus | null, live: Live) => p.components.map((c) => {
+  const V = VIEWS[c.type];
+  return V ? <V key={c.id} c={c} send={send} focus={focus?.component === c.id ? focus.field : ""} live={live} /> : null;
+});
+
+/** 步驟：目前（展開）／已完成（收合，可點開修改）／需重新確認／未開始（鎖定）。 */
+function StepView({ p, send, focus, live }: { p: Step; send: Send; focus: Focus | null; live: Live }) {
+  const ref = useFocusScroll(focus);
+  useEffect(() => {
+    if (!p.open) return;
+    const t = setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line
+  }, [p.open]);
+  const go = () => { if (p.can_open && !p.open) send("goto", { step: p.panel_id }); };
+  return (
+    <li ref={ref} className={`step ${p.status}`} aria-current={p.open ? "step" : undefined}>
+      <div className="step-h" onClick={go}>
+        <span className="no">{p.status === "done" ? "✓" : p.no}</span>
+        <button type="button" disabled={!p.can_open || p.open} onClick={(e) => { e.stopPropagation(); go(); }}>{p.title}</button>
+        {p.summary && <span className="sum">｜<Txt t={p.summary} /></span>}
+        {p.status === "stale" && <span className="re">需重新確認</span>}
+      </div>
+      {p.open && <div className="panel-b">{list(p, send, focus, live)}
+        <div className="row nav">{p.can_back && <button className="btn" onClick={() => send("back")}>回上一步</button>}<span className="grow" />
+          {p.panel_id === "submit" ? <button className="btn primary lg" onClick={() => send("submit")}>送出申請</button>
+            : <button className="btn primary lg" disabled={!p.can_next} onClick={() => send("next")}>下一步</button>}</div></div>}
+    </li>
+  );
+}
+
+function PanelView({ p, send, focus, live }: { p: Panel; send: Send; focus: Focus | null; live: Live }) {
+  const ref = useFocusScroll(focus);
   return (
     <section ref={ref} className={p.open ? "panel open" : "panel"}>
       <button className="panel-h" aria-expanded={p.open} onClick={() => send("toggle", { panel: p.panel_id })}><i aria-hidden="true">{p.open ? "▾" : "▸"}</i>{p.title}</button>
-      {p.open && <div className="panel-b">{p.components.map((c) => {
-        const V = VIEWS[c.type];
-        return V ? <V key={c.id} c={c} send={send} focus={focus?.component === c.id ? focus.field : ""} live={live} /> : null;
-      })}</div>}
+      {p.open && <div className="panel-b">{list(p, send, focus, live)}</div>}
     </section>
   );
 }
@@ -58,13 +93,12 @@ function PanelView({ p, send, focus, live }: { p: Panel; send: Send; focus: Focu
 const hl = (focus: string, k: string) => (focus === k ? " hl" : "");
 
 // ---------- form ----------
-interface Field { key: string; label: string; kind: "choice" | "select" | "number"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number }
+interface Field { key: string; label: string; kind: "choice" | "select" | "number"; value: any; src: "ai" | "user" | "empty"; options?: { label: string; value: any }[]; scale?: number; unit?: string }
 function FormView({ c, send, focus }: P) {
-  const d = c.data as { fields: Field[]; locked: boolean; confirmed: boolean; ready: boolean };
+  const d = c.data as { fields: Field[]; locked: boolean };
   return (
     <>
       {d.fields.map((f) => <FieldRow key={f.key} f={f} locked={d.locked} send={send} focus={focus} />)}
-      {!d.locked && !d.confirmed && <div className="row end"><button className="btn primary" disabled={!d.ready} onClick={() => send("confirm_form")}>確認</button></div>}
     </>
   );
 }
@@ -81,8 +115,8 @@ function FieldRow({ f, locked, send, focus }: { f: Field; locked: boolean; send:
       {f.kind === "select" && <select id={`f-${f.key}`} disabled={locked} value={f.value ?? ""} onChange={(e) => set(e.target.value)}>
         {!f.options!.some((o) => o.value === f.value) && <option value={f.value ?? ""}>{f.value ?? ""}</option>}
         {f.options!.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
-      {f.kind === "number" && <input id={`f-${f.key}`} type="number" min={0} disabled={locked} value={t} onChange={(e) => setT(e.target.value)}
-        onBlur={() => { if (t !== "" && t !== shown) set(Math.round(Number(t) * (f.scale ?? 1))); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />}
+      {f.kind === "number" && <span className="unit"><input id={`f-${f.key}`} type="number" min={0} disabled={locked} value={t} onChange={(e) => setT(e.target.value)}
+        onBlur={() => { if (t !== "" && t !== shown) set(Math.round(Number(t) * (f.scale ?? 1))); }} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />{f.unit}</span>}
     </div>
   );
 }
@@ -104,7 +138,7 @@ function SliderView({ c, send, focus, live }: P) {
 }
 
 // ---------- calc_card ----------
-function CalcView({ c, send, focus, live }: P) {
+function CalcView({ c, focus, live }: P) {
   const d = c.data;
   const rows = ((live.card ?? d).rows) as [string, string][];
   const body = <dl className="nums big">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>;
@@ -112,23 +146,22 @@ function CalcView({ c, send, focus, live }: P) {
     <div className={`calc${hl(focus, "fee")}`} data-f="fee">
       <div className="row"><b>{d.name}</b><Code c={d.code} /></div>
       {live.card && live.facts ? <FactsProvider value={live.facts}>{body}</FactsProvider> : body}
-      {d.next && <div className="row end"><button className="btn primary" onClick={() => send("next_docs")}>下一步</button></div>}
     </div>
   );
 }
 
 // ---------- product_cards ----------
-interface Card { code: string; name: string; summary: string; nums: [string, string][]; conditions: string[]; why: string[]; selected: boolean }
+interface Card { code: string; name: string; summary: string; nums: [string, string][]; more: [string, string][]; conditions: string[]; why: string[]; selected: boolean }
 function CardsView({ c, send }: P) {
   const d = c.data as { cards: Card[]; locked: boolean };
   return <>{d.cards.map((p) => (
     <article key={p.code} className={p.selected ? "card sel" : "card"}>
       <div className="row"><h3>{p.name}</h3><Code c={p.code} /></div>
       <p><Txt t={p.summary} /></p>
-      <dl className="nums">{p.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>
+      <dl className="nums three">{p.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>
       <div className="row"><span className="cond">{p.conditions.map((x) => <i key={x}>{x}</i>)}</span>
-        {p.selected ? <b className="ok">已選</b> : !d.locked && <button className="btn primary" onClick={() => send("select", { code: p.code })}>選這個</button>}</div>
-      <Fold label="為什麼適合你"><ul>{p.why.map((w) => <li key={w}><Txt t={w} /></li>)}</ul></Fold>
+        {p.selected ? <b className="ok">✓ 已選擇</b> : !d.locked && <button className="btn primary" onClick={() => send("select", { code: p.code })}>選擇方案</button>}</div>
+      <Fold><dl className="nums three">{p.more.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl><ul>{p.why.map((w) => <li key={w}><Txt t={w} /></li>)}</ul></Fold>
     </article>))}</>;
 }
 
@@ -136,33 +169,39 @@ function CardsView({ c, send }: P) {
 function ChecklistView({ c, send, focus }: P) {
   const ui = useUi();
   const ev = useEvidence();
-  const d = c.data as { items: DocItem[]; received: number; total: number; editable: boolean; fresh: boolean; groups: string[] };
+  const d = c.data as { items: DocItem[]; received: number; total: number; editable: boolean; fresh: boolean; groups: string[]; extras: { key: string; name: string; file: string | null }[] };
   return (
     <>
       <div className="row sum"><b className="count">{d.received}<small>／{d.total}</small></b><span className="meter"><i style={{ width: `${(d.received / d.total) * 100}%` }} /></span>
-        {d.editable && d.fresh && <button className="btn primary" onClick={() => send("load")}>載入我的檔案</button>}</div>
+        {d.editable && d.fresh && <button className="btn primary" onClick={() => send("load")}>載入文件</button>}</div>
       {d.groups.map((g) => {
         const list = d.items.filter((i) => i.group === g);
         return list.length > 0 && <Fold key={g} open label={<>{g}<em>{list.filter((i) => i.status === "received").length}／{list.length}</em></>}>
           {list.map((i) => (
             <div key={i.code} className={`doc${hl(focus, i.code)}`} data-f={i.code}>
-              {i.prefill && i.status === "missing" ? <span className="st filled">已填</span> : <Status s={i.status} />}
-              <div className="grow"><b>{i.plain_name}</b> <Code c={i.code} />
+              <Status s={i.status} />
+              <div className="grow"><b>{i.plain_name}</b><span className="desc">（{i.desc}）</span> <Code c={i.code} />
                 {i.file && !i.form ? <div><button className="link sm" onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
-                {i.status === "expired" ? <div className="sub">{i.todo}</div> : i.status === "missing" && !i.prefill ? <div className="sub">{i.where}</div> : null}</div>
-              {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>看表單</button>}
-              {d.editable && i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>{i.prefill ? "確認" : "載入"}</button>}
+                {i.status === "expired" ? <div className="sub">{i.todo}</div> : i.status === "missing" ? <div className="sub">取得管道：{i.where}</div> : null}</div>
+              {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>檢視表單</button>}
+              {d.editable && i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>{i.prefill ? "確認文件" : "上傳文件"}</button>}
             </div>))}
         </Fold>;
       })}
+      {d.extras.length > 0 && <Fold open label={<>體檢待補文件<em>{d.extras.filter((x) => x.file).length}／{d.extras.length}</em></>}>
+        {d.extras.map((x) => <div key={x.key} className={`doc${hl(focus, x.key)}`} data-f={x.key}><Status s={x.file ? "received" : "missing"} />
+          <div className="grow"><b>{x.name}</b>{x.file && <div className="sub">{x.file}</div>}</div>
+          {d.editable && !x.file && <button className="btn sm primary" onClick={() => send("load_extra", { key: x.key })}>上傳文件</button>}</div>)}
+      </Fold>}
     </>
   );
 }
 
 // ---------- health_lights ----------
+interface Issue { key: string; light: Light; title: string; data: string; need: string; done: boolean }
 interface Health {
-  consent: boolean; can_check: boolean; missing: number; submitted: boolean; year: number; flow_light: Light; flows: { label: string; value: number; text: string; code: string | null }[];
-  lights: { key: string; label: string; light: Light; reasons: string[] }[]; issues: { key: string; light: Light; title: string; advice: string; why: string }[];
+  consent: boolean; can_check: boolean; editable: boolean; year: number; flow_light: Light; flow_max: string; flows: { label: string; value: number; text: string; code: string | null }[];
+  lights: { key: string; label: string; note: string; light: Light; reasons: string[] }[]; issues: Issue[];
 }
 function HealthView({ c, send, focus }: P) {
   const d = c.data as Health;
@@ -171,16 +210,23 @@ function HealthView({ c, send, focus }: P) {
   return (
     <>
       <div className="card">
-        <h3><Dot l={d.flow_light} /> {d.year} 年三個數字對不對得起來</h3>
+        <div className="row"><h3>營收勾稽結果（{d.year} 年）</h3><Lamp l={d.flow_light} /></div>
         {d.flows.map((f) => <div key={f.label} className="flow"><span>{f.label}{f.code && <> <Code c={f.code} /></>}</span><div><i style={{ width: `${(f.value / max) * 100}%` }} /></div><b><Txt t={f.text} /></b></div>)}
+        <b><Txt t={d.flow_max} /></b>
       </div>
-      <div className="lights">{d.lights.map((l) => <div key={l.key} className="light"><div className="row"><Dot l={l.light} /><b>{l.label}</b></div><Fold><ul>{l.reasons.map((r) => <li key={r}><Txt t={r} /></li>)}</ul></Fold></div>)}</div>
-      <div data-f="issues" className={`issues${hl(focus, "issues")}`}>{d.issues.map((i) => (
-        <div key={i.key} className={`issue ${i.light}`}><Dot l={i.light} /><div className="grow"><b>{i.title}</b><div><Txt t={i.advice} /></div><Fold><Txt t={i.why} /></Fold></div>
-          {i.key === "cap" && !d.submitted && <button className="btn sm" onClick={() => send("open", { panel: "terms" })}>調整金額</button>}</div>))}</div>
-      {!d.submitted && <div className="row end">{d.missing ? <button className="btn" onClick={() => send("open", { panel: "docs" })}>還缺 {d.missing} 份文件</button>
-        : <button className="btn primary lg" onClick={() => send("submit")}>送出申請</button>}</div>}
+      <div className="lights">{d.lights.map((l) => <div key={l.key} className="light"><Lamp l={l.light} /><b>{l.label}</b><small>（{l.note}）</small><Fold><ul>{l.reasons.map((r) => <li key={r}><Txt t={r} /></li>)}</ul></Fold></div>)}</div>
+      <div data-f="issues" className={`issues${hl(focus, "issues")}`}>{d.issues.map((i) => <IssueCard key={i.key + i.light} i={i} editable={d.editable} send={send} />)}</div>
     </>
+  );
+}
+/** 固定三行：【標籤】項目／數據／待補文件（可點，直接上傳）。 */
+function IssueCard({ i, editable, send }: { i: Issue; editable: boolean; send: Send }) {
+  return (
+    <div className={`issue ${i.light}`}><div className="grow">
+      <b>【{i.light === "green" ? "正常" : "待確認"}】{i.title}</b>
+      {i.data && <div><Txt t={i.data} /></div>}
+      {i.need && <div>待補文件：{i.done || !editable ? <>{i.need}{i.done && <b className="ok">　✓ 已備妥</b>}</> : <button className="link" onClick={() => send("load_extra", { key: i.key })}>{i.need}</button>}</div>}
+    </div>{i.key === "cap" && editable && <button className="btn sm" onClick={() => send("open", { panel: "terms" })}>調整金額</button>}</div>
   );
 }
 
@@ -200,8 +246,8 @@ function Qa({ q, no, locked, send }: { q: Question; no: number; locked: boolean;
       <div className="grow"><b><Txt t={q.question} /></b>
         {!open ? <div className="row"><span className="grow">{q.answer}</span>{!locked && <button className="link sm" onClick={() => { setEdit(true); set(q.answer); }}>修改</button>}</div> : <>
           <div className="chips">{q.choices.map((x) => <button key={x} className="chip" onClick={() => go(x)}>{x}</button>)}</div>
-          <div className="row"><input className="grow" value={v} maxLength={300} aria-label="自己回答" onChange={(e) => set(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && v.trim()) go(v); }} />
-            <button className="btn sm primary" disabled={!v.trim()} onClick={() => go(v)}>回答</button></div></>}
+          <div className="row"><input className="grow" value={v} maxLength={300} aria-label="回覆內容" onChange={(e) => set(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && v.trim()) go(v); }} />
+            <button className="btn sm primary" disabled={!v.trim()} onClick={() => go(v)}>送出回覆</button></div></>}
       </div>
     </div>
   );
@@ -214,8 +260,8 @@ function PreviewView({ c, send }: P) {
   return (
     <>
       <div className="mini"><Sheet f={d.form} /></div>
-      <div className="row end"><button className="btn" onClick={() => ui.openForm(d.code)}>放大</button>
-        {d.needed && (d.done ? <b className="ok">已確認</b> : d.editable && <button className="btn primary" onClick={() => send("load", { code: d.code })}>確認</button>)}</div>
+      <div className="row end"><button className="btn" onClick={() => ui.openForm(d.code)}>檢視表單</button>
+        {d.needed && (d.done ? <b className="ok">✓ 已確認</b> : d.editable && <button className="btn primary" onClick={() => send("load", { code: d.code })}>確認文件</button>)}</div>
     </>
   );
 }

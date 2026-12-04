@@ -18,9 +18,9 @@ def guarantee_fee(principal: int, ratio: float, fee_rate: float, months: int) ->
 
 def estimate(product: dict, amount: int, months: int) -> dict:
     if amount <= 0 or amount > product["amount_max"]:
-        raise ValueError(f"金額要在 1 到 {product['amount_max']:,} 元之間")
+        raise ValueError(f"申請金額須介於 1 至 {product['amount_max'] / 10000:,.0f} 萬元")
     if months <= 0 or months > product["tenor_months_max"]:
-        raise ValueError(f"期數要在 1 到 {product['tenor_months_max']} 個月之間")
+        raise ValueError(f"借款期間須介於 1 至 {product['tenor_months_max']} 個月")
     g = product["sme_guarantee"]
     lo, hi = product["rate_range"]
     pay = [monthly_payment(amount, lo, months), monthly_payment(amount, hi, months)]

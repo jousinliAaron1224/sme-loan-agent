@@ -44,7 +44,7 @@ export function EvidenceProvider({ children }: { children: (viewer: ReactNode) =
 function tabsOf(evidence: string[], sources: Record<string, Source>, colorOf: (k: string) => string): Tab[] {
   return evidence.map((k) => {
     const [doc, a, b] = k.split("#");
-    if (doc === "INPUT") return { key: k, title: "你填的", label: a, src: null, field: "", value: b, color: colorOf(k) };
+    if (doc === "INPUT") return { key: k, title: "貴公司填寫", label: a, src: null, field: "", value: b, color: colorOf(k) };
     const s = sources[doc];
     return { key: k, title: s?.title ?? doc, label: s?.fields[a]?.label ?? "", src: s ?? null, field: a, color: colorOf(k) };
   });
