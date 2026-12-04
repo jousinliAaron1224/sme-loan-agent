@@ -1,11 +1,12 @@
-"""FastAPI 入口：/api/* 路由，加上前端 build 出來的靜態檔（同一個 port 3300）。"""
+"""FastAPI 入口：/api/* 路由，加上兩個網站的靜態檔：/staff 後台、/ 官網（同一個 port 3300；F-226）。"""
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Iterator
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -391,10 +392,43 @@ def reset() -> dict:
     return {"status": "reset", "as_of": store.as_of.isoformat()}
 
 
-if settings.static_dir.is_dir():
-    app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="frontend")
-else:
-    @app.get("/", response_class=HTMLResponse)
-    def no_frontend() -> str:
-        return ("<h1>banking-agent-hackathon API 正在執行</h1>"
-                "<p>前端還沒 build：開發時請在 frontend/ 跑 <code>npm run dev</code>，或用 docker compose 啟動。</p>")
+SITE_ROUTE_NAMES = ("staff_redirect", "api_not_found", "staff", "web")  # mount_sites 加的路由（測試會拿掉重掛）
+
+
+def _notice_page(home: str, title: str, hint: str):
+    """某一個網站沒 build 時的說明頁（鐵律 31：只影響那個路徑，另一邊與 API 照常）；只有首頁回說明，其他路徑 404。"""
+    page = HTMLResponse(f"<!doctype html><meta charset='utf-8'><title>{title}</title>"
+                        f"<h1>{title}</h1><p>{hint}</p><p>API 正常執行中：<a href='/api/health'>/api/health</a></p>")
+
+    async def asgi(scope, receive, send):
+        hit = scope["path"] in (home, home + "index.html")
+        await (page if hit else PlainTextResponse("Not Found", status_code=404))(scope, receive, send)
+    return asgi
+
+
+async def _api_not_found(scope, receive, send):
+    """沒有對應路由的 /api/*：回 404 JSON，不讓官網的靜態檔接走（T-HN-134）。"""
+    await JSONResponse({"detail": "Not Found"}, status_code=404)(scope, receive, send)
+
+
+def mount_sites(target: FastAPI, staff_dir: Path, web_dir: Path) -> None:
+    """F-226：掛兩個網站。順序：/api/*（已經註冊的路由）→ /api 其餘 404 → /staff（後台）→ /（官網）。"""
+    def staff_redirect(request: Request) -> RedirectResponse:
+        q = request.url.query
+        return RedirectResponse("/staff/" + (f"?{q}" if q else ""), status_code=307)
+
+    target.add_api_route("/staff", staff_redirect, methods=["GET"], include_in_schema=False, name="staff_redirect")
+    target.mount("/api", _api_not_found, name="api_not_found")
+    if staff_dir.is_dir():
+        target.mount("/staff", StaticFiles(directory=staff_dir, html=True), name="staff")
+    else:
+        target.mount("/staff", _notice_page("/staff/", "後台尚未 build", "請在 frontend/ 跑 <code>npm run build</code>，"
+                                            "或用 docker compose 啟動；開發時跑 <code>npm run dev</code>。"), name="staff")
+    if web_dir.is_dir():
+        target.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
+    else:
+        target.mount("/", _notice_page("/", "官網尚未 build", "請在 web/ 跑 <code>npm run build</code>，"
+                                       "或用 docker compose 啟動；後台在 <a href='/staff/'>/staff/</a>。"), name="web")
+
+
+mount_sites(app, settings.staff_static_dir, settings.web_static_dir)
