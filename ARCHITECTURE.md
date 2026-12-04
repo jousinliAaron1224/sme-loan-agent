@@ -764,6 +764,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、2 個子代理分工 |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
+| `docs/plan-aws-live.md` | AWS 實機串接計畫 | 時間盒、3 個子代理分工、實機步驟由主代理做 |
 | `docs/guided-module-howto.md` | 模組接引導式工作頁的做法 | `guided.py` 要實作的方法、元件 data 格式、前端 `guided.tsx` 設定、測試 |
 | `docs/aws-setup.md` | AWS 設定步驟（F-36，給人看） | 登入、確認 Claude、看服務有沒有被擋、貼憑證、`aws_setup.py`、`aws_check.py`、憑證過期、demo 當天 |
 | `docs/plan-kb-retrieval.md` | 資料檢索計畫 | F-10～F-18 的設計決定（參考 ballast 哪些檔、找不到判斷、引用追蹤、mock 劇本）、步驟、風險 |
@@ -822,6 +823,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/changes/README變更_20261204_UIUX調整.md` | 第十四份變更：UI／UX 調整 | 後台登入頁、首頁、頁尾精簡；知識庫改對話式助理；F-240～F-249；計畫 `docs/plan-uiux.md`；實作中 |
 | `docs/changes/README變更_20261204_UIUX調整_第二份.md` | 第十七份變更：UI／UX 調整第二份 | 官網首頁精簡、後台帳號管理精簡、姓名拿掉「（虛構）」；F-250～F-254、T-HN-180 起；編號對照（小幫手測試 160～170） |
 | `docs/changes/README變更_20261204_UIUX調整_第三份.md` | 第十八份變更：UI／UX 調整第三份 | 登入頁、首頁問候、導覽列加高、登入期限、使用者選單、小幫手重複提問、企業端標籤；F-255～F-259、F-320；**編號總表**（統一今天撞號的鐵律與測試） |
+| `docs/changes/README變更_20261204_AWS實機串接.md` | 第十九份變更：AWS 實機串接 | F-41～F-47、實機 A～F、鐵律 37、T-HN-210 起；計畫 `docs/plan-aws-live.md` |
 | `docs/changes/README變更_20261204_其他與AI小幫手.md` | 第十五份變更：官網「其他」與 AI 小幫手 | 導覽客服 Agent；F-260～F-279；鐵律順延 33～34；計畫 `docs/plan-guide-agent.md`；實作中 |
 | `docs/changes/README變更_20261204_後台改成引導式工作頁.md` | 第十六份變更：後台六個模組改成引導式工作頁 | F-280～F-319、T-HN-155 起、鐵律順延 35～36；計畫 `docs/plan-guided-staff.md`；實作中 |
 | `docs/changes/變更_20261204_人機互動三大核心.md` | 企業端的變更文件（組員） |  |
