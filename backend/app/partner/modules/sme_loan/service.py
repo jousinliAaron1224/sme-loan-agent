@@ -291,6 +291,16 @@ def load_documents(code: str) -> None:
         s["docs"][code] = dict(src)
         verb = "重新上傳文件" if again else "上傳文件"
     state.audit(OWNER, f"{verb}：{item['plain_name']}", s["docs"][code]["file"])
+    now = next(i for i in checklist()["items"] if i["code"] == code)
+    if now["status"] == "expired" and now["got"]:  # demo：第一次上傳的 401 是舊期別，Agent 要明確指出
+        state.say(f"經檢核，您上傳的「{now['plain_name']}」為 {now['got']}，非最近兩期（應為 {now['need']}），請重新上傳。")
+    elif again and item["status"] == "expired" and now["status"] == "received":
+        state.say(f"已收到「{now['plain_name']}」（{now['got'] or _span_of(code)}），期別正確。")
+
+
+def _span_of(code: str) -> str:
+    from ...engine.documents import span
+    return span(state.get()["docs"].get(code, {}).get("periods") or [])
 
 
 def load_extra(key: str) -> None:

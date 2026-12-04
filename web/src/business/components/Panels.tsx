@@ -186,12 +186,12 @@ function ChecklistView({ c, send, focus }: P) {
         const list = d.items.filter((i) => i.group === g);
         return list.length > 0 && <Fold key={g} open label={<>{g}<em>{list.filter((i) => i.status === "received").length}／{list.length}</em></>}>
           {list.map((i) => (
-            <div key={i.code} className={`doc${hl(focus, i.code)}`} data-f={i.code}>
+            <div key={i.code} className={`doc${i.status === "expired" ? " bad" : ""}${hl(focus, i.code)}`} data-f={i.code}>
               <Status s={i.status} />
               <div className="grow"><span className="tip" tabIndex={0} aria-describedby={`tip-${i.code}`}><b>{i.plain_name}</b>
                 <span className="bubble" role="tooltip" id={`tip-${i.code}`}>{i.desc}{i.status === "missing" && <><br />取得管道：{i.where}</>}</span></span>
-                {i.file && !i.form ? <div><button className="link sm" onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
-                {i.status === "expired" ? <div className="sub">{i.todo}</div> : null}</div>
+                {i.file && !i.form ? <div><button className={i.status === "expired" ? "link sm old" : "link sm"} onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
+                {i.status === "expired" ? (i.got ? <div className="why">期別不符：已上傳 {i.got}；應為最近兩期 {i.need}，請重新上傳</div> : <div className="sub">{i.todo}</div>) : null}</div>
               {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>檢視表單</button>}
               {d.editable && (i.prefill ? i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>{i.load_label ?? "確認文件"}</button>
                 : <Upload again={!!i.file} done={i.status === "received"} run={() => send("load", { code: i.code })} />)}

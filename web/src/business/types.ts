@@ -26,7 +26,7 @@ export interface State {
 }
 export interface DocItem {
   load_label?: string;
-  code: string; name: string; plain_name: string; desc: string; where: string; group: string; prefill: boolean; status: "received" | "missing" | "expired";
+  code: string; name: string; plain_name: string; desc: string; where: string; group: string; prefill: boolean; status: "received" | "missing" | "expired"; got?: string; need?: string;
   file: string | null; todo: string; form: boolean; source: string[];
 }
 export type Block =
