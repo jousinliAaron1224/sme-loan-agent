@@ -1,5 +1,5 @@
 // 官網個人端 #/personal（F-224），沿用官網服務卡片樣式。
-import { IconArrow, IconLoan, IconPulse, IconTransfer } from "../site/Icons";
+import { IconArrow, IconChat, IconLoan, IconPulse, IconTransfer } from "../site/Icons";
 
 const SERVICES = [
   { path: "loan", icon: IconLoan, title: "個人信貸", desc: "比較還款壓力與貸款方案，準備個人信貸申請。", action: "開始試算" },
@@ -21,8 +21,13 @@ export function PersonalPage() {
             <span className="site-svc-go">{action} <IconArrow /></span>
           </a>
         ))}
+        <a className="site-svc" href="#/other">
+          <span className="site-svc-icon"><IconChat size={48} /></span>
+          <span className="site-svc-title">其他業務</span>
+          <span className="site-svc-desc">其他存款、匯款、外匯或一般問題，直接與 AI 金融夥伴對話</span>
+          <span className="site-svc-go">開始辦理 <IconArrow /></span>
+        </a>
       </div>
-      <p><a className="site-svc-go" href="#/other">其他業務 <IconArrow /></a></p>
     </div>
   );
 }
