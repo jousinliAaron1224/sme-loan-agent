@@ -34,7 +34,7 @@ def _next() -> dict:
     if q:
         return {"say": q, "options": opts}
     at = state.get()["at"]
-    return {"say": "以下為您提供之公司資料，請確認內容是否正確。" if at == "company" else f"「{flow.TITLE.get(at, '')}」已填妥，請於工作頁確認後按「下一步」。"}
+    return {"say": "以下為您提供之公司資料，請確認內容是否正確。" if at == "company" else f"「{flow.TITLE.get(at, '')}」已填妥，請確認。"}
 
 
 @tool("save_answer", "把客戶回答的開戶資料填進工作頁（只填客戶明確提到的）。欄位：" + "、".join(f"{k}={v[0]}" for k, v in service.FIELDS.items()),
@@ -54,7 +54,7 @@ def _holders(a):
     service.set_holders(a.get("rows") or [], "ai")
     f = flow.facts()
     u = service.ubo()
-    head = f"依股東名冊，持股超過 25% 之實質受益人（對公司具最終控制權的自然人）如下：{flow._ubo_text(f)}。" if u["method"] == "ownership" \
+    head = f"依股東名冊，持股超過 25% 之實質受益人如下：{flow._ubo_text(f)}。" if u["method"] == "ownership" \
         else f"持股均未超過 25%，以高階管理人員辨識：{flow._ubo_text(f)}。"
     return {"say": head + "請確認。", "facts": f}
 

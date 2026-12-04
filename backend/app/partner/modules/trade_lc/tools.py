@@ -37,7 +37,7 @@ def _next() -> dict:
     bad = [c for c in service.checks() if not c["ok"]] if at in ("terms", "docs") else []
     if bad:
         return {"say": "條件一致性尚有待確認項目：" + "、".join(c["title"] for c in bad) + "。"}
-    return {"say": f"「{flow.TITLE.get(at, '')}」已填妥，請於工作頁確認後按「下一步」。"}
+    return {"say": f"「{flow.TITLE.get(at, '')}」已填妥，請確認。"}
 
 
 @tool("save_answer", "把客戶回答的開狀資料填進工作頁（只填客戶明確提到的）。欄位：" + "、".join(f"{k}={v[0]}" for k, v in service.FIELDS.items()),

@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import type { Component } from "../../types";
 import { Txt } from "../../ui";
+import { displayText } from "../../../lib/displayText";
 
 type Send = (event: string, value?: Record<string, unknown>) => Promise<void>;
 interface P { c: Component; send: Send; focus: string; live?: unknown }
@@ -30,13 +31,13 @@ function Row({ f, locked, send, focus }: { f: Field; locked: boolean; send: Send
     <div className={`field ${f.src}${hl(focus, f.key)}`} data-f={f.key}>
       <label htmlFor={`ba-${f.key}`}><Txt t={f.mark} /></label>
       {f.kind === "choice" ? <div className="chips" id={`ba-${f.key}`}>{f.options.map((o) => (
-        <button key={o} type="button" disabled={locked} aria-pressed={o === f.value} className={o === f.value ? "chip on" : "chip"} onClick={() => send("field", { key: f.key, value: o })}>{o}</button>))}
+        <button key={o} type="button" disabled={locked} aria-pressed={o === f.value} className={o === f.value ? "chip on" : "chip"} onClick={() => send("field", { key: f.key, value: o })}>{displayText(o)}</button>))}
         {f.custom && <Custom f={f} locked={locked} send={send} />}</div>
         : f.kind === "date" ? <input id={`ba-${f.key}`} type="date" disabled={locked} value={f.value ?? ""} max={f.max} min="1900-01-01"
             onChange={(e) => { const x = e.target.value; if (/^(19|20)\d\d-\d\d-\d\d$/.test(x) && (!f.max || x <= f.max) && x !== f.value) send("field", { key: f.key, value: x }); }} />
         : f.kind === "select" ? <select id={`ba-${f.key}`} disabled={locked} value={f.value ?? ""} onChange={(e) => e.target.value && send("field", { key: f.key, value: e.target.value })}>
           {f.value == null && <option value="">請選擇</option>}
-          {f.options.map((o) => <option key={o} value={o}>{f.labels?.[o] ?? o}</option>)}</select>
+          {f.options.map((o) => <option key={o} value={o}>{displayText(f.labels?.[o] ?? o)}</option>)}</select>
         : <span className="unit"><input id={`ba-${f.key}`} type={f.kind === "number" ? "number" : "text"} disabled={locked} value={t} onChange={(e) => setT(e.target.value)}
             onBlur={commit} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur(); }} />{f.unit}</span>}
     </div>
@@ -100,7 +101,7 @@ export function Booking({ c, send, focus }: P) {
   const plain = (xs: string[]) => xs.map((x) => ({ value: x, label: x }));
   return (
     <>
-      {group("branch", "分行", plain(d.branches))}
+      {group("branch", "分行", d.branches.map((x) => ({ value: x, label: displayText(x) })))}
       <div className={`field${hl(focus, "date")}`} data-f="date"><label htmlFor="bk-date">日期</label>
         <span className="unit"><input id="bk-date" type="date" disabled={d.locked} value={d.value.date ?? ""} min={d.dates[0]?.value} max={d.dates[d.dates.length - 1]?.value}
           onChange={(e) => { const x = e.target.value; if (x && x !== d.value.date) send("booking", { key: "date", value: x }); }} />
@@ -110,7 +111,7 @@ export function Booking({ c, send, focus }: P) {
           {!d.value.time && <option value="">請選擇</option>}
           {d.times.map((t) => <option key={t} value={t}>{t}</option>)}</select></div>
       {group("who", "辦理人", plain(d.who))}
-      <div className="field"><label>攜帶文件</label><span>{d.carry.join("、")}（正本）</span></div>
+      <div className="field"><label>攜帶文件</label><span>{displayText(d.carry.join("、"))}（正本）</span></div>
     </>
   );
 }

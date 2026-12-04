@@ -786,6 +786,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `docs/plan-two-sites.md` | 官網與後台分站計畫 | 實際路徑、3 個子代理分工 |
 | `docs/plan-uiux.md` | UI／UX 調整計畫 | 編號、子代理分工；第二～四份各一節（第四份：編號總表、F-321～F-325 做法，先做白畫面） |
 | `docs/ui-text-inventory.md` | 畫面文字盤點（第七份 F-360、F-363） | 每條候選標刪／留＋理由／待 Brian 決定；工作清單，不進 README |
+| `docs/ui-text-inventory/` | 盤點用的刪字前後截圖 [整批] | png，每張 < 300KB |
 | `docs/plan-guide-agent.md` | AI 小幫手計畫 | 編號（鐵律順延）、2 個子代理分工 |
 | `docs/plan-guided-staff.md` | 後台引導式工作頁計畫 | 第 0 步、4 個模組子代理、15:30 不切換的規則 |
 | `docs/plan-aws-live.md` | AWS 實機串接計畫 | 第一份：3 個子代理分工、實機步驟由主代理做；「第二份」：us-west-2＋Opus 5.5、照第 4 節順序的步驟與狀態表（時間盒已拿掉） |
@@ -1083,6 +1084,8 @@ FastAPI  backend/app/main.py ─────────────────
 | `web/src/brand/` | 品牌 | |
 | `web/src/brand/brand.css` | 色票 | 同 F-80，另有 `--site-nav-h` |
 | `web/src/brand/Logo.tsx` | Logo | 複製自 `frontend/src/auth/Logo.tsx` |
+| `web/src/lib/` | 官網共用小工具（第七份） | |
+| `web/src/lib/displayText.ts` | 官網顯示過濾（F-361） | 規則照抄後台 `frontend/src/lib/displayText.ts`（不 import `frontend/`，鐵律 31）：畫面不顯示「示範／模擬／虛構／黑客松」；送回後端的值用原文 |
 | `web/src/site/` | 外框（F-225） | |
 | `web/src/site/SiteShell.tsx` | 外框 | 導覽 logo＋「AI 金融夥伴」、個人／企業／其他分頁、回首頁、窄螢幕漢堡選單（F-250：首頁 `#/` 不顯示分頁、回首頁、漢堡）；頁尾只有「行員後台 →」（`/staff/`，F-252） |
 | `web/src/site/Icons.tsx` | 線條圖示 | 自己畫的 SVG |

@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { LoanCashflow, type LoanComparison } from "../../personal/LoanCashflow";
 import { call } from "../api";
 import type { Component, DocItem, Facts, Focus, Form, Light, Panel, Question, Step } from "../types";
-import { Code, Fold, Lamp, Sheet, Status, Txt, useUi } from "../ui";
+import { Code, Fold, Lamp, noGloss, Sheet, Status, Txt, useUi } from "../ui";
 import { FactsProvider, useEvidence } from "./Evidence";
+import { displayName, displayText } from "../../lib/displayText";
 import { BaForm, Booking, UboTable } from "../modules/biz-account/BizAccount";
 import { PayFile, RosterTable } from "../modules/payroll/Payroll";
 import { LcCheck } from "../modules/trade-lc/TradeLc";
@@ -152,7 +153,7 @@ function CalcView({ c, focus, live }: P) {
   const body = <dl className="nums big">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>;
   return (
     <div className={`calc${hl(focus, "fee")}`} data-f="fee">
-      <div className="row"><b>{d.name}</b>{d.code && <Code c={d.code} />}</div>
+      <div className="row"><b>{displayName(d.name)}</b>{d.code && <Code c={d.code} />}</div>
       {live.card && live.facts ? <FactsProvider value={live.facts}>{body}</FactsProvider> : body}
     </div>
   );
@@ -164,11 +165,11 @@ function CardsView({ c, send }: P) {
   const d = c.data as { cards: Card[]; locked: boolean };
   return <>{d.cards.map((p) => (
     <article key={p.code} className={p.selected ? "card sel" : "card"}>
-      <div className="row"><h3>{p.name}</h3>{p.link_code !== false && <Code c={p.code} />}</div>
-      <p><Txt t={p.summary} /></p>
+      <div className="row"><h3>{displayName(p.name)}</h3>{p.link_code !== false && <Code c={p.code} />}</div>
+      <p><Txt t={noGloss(p.summary)} /></p>
       <dl className="nums plan">{p.nums.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl>
       {p.cashflow && <LoanCashflow comparison={p.cashflow} />}
-      <div className="row"><span className="cond">{p.conditions.map((x) => <i key={x}>{x}</i>)}</span>
+      <div className="row"><span className="cond">{p.conditions.map((x) => <i key={x}>{displayText(x)}</i>)}</span>
         {p.selected ? <b className="ok">✓ 已選擇</b> : !d.locked && <button className="btn primary" onClick={() => send("select", { code: p.code })}>選擇方案</button>}</div>
       <Fold><dl className="nums three">{p.more.map(([k, v]) => <div key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></div>)}</dl><ul>{p.why.map((w) => <li key={w}><Txt t={w} /></li>)}</ul></Fold>
     </article>))}</>;
@@ -188,10 +189,10 @@ function ChecklistView({ c, send, focus }: P) {
           {list.map((i) => (
             <div key={i.code} className={`doc${i.status === "expired" ? " bad" : ""}${hl(focus, i.code)}`} data-f={i.code}>
               <Status s={i.status} />
-              <div className="grow"><span className="tip" tabIndex={0} aria-describedby={`tip-${i.code}`}><b>{i.plain_name}</b>
-                <span className="bubble" role="tooltip" id={`tip-${i.code}`}>{i.desc}{i.status === "missing" && <><br />取得管道：{i.where}</>}</span></span>
-                {i.file && !i.form ? <div><button className={i.status === "expired" ? "link sm old" : "link sm"} onClick={() => ev.openDoc(i.source, i.plain_name)}>{i.file}</button></div> : null}
-                {i.status === "expired" ? (i.got ? <div className="why">期別不符：已上傳 {i.got}；應為最近兩期 {i.need}，請重新上傳</div> : <div className="sub">{i.todo}</div>) : null}</div>
+              <div className="grow"><span className="tip" tabIndex={0} aria-describedby={`tip-${i.code}`}><b>{displayName(i.plain_name)}</b>
+                <span className="bubble" role="tooltip" id={`tip-${i.code}`}>{displayText(i.desc)}{i.status === "missing" && <><br />取得管道：{displayText(i.where)}</>}</span></span>
+                {i.file && !i.form ? <div><button className={i.status === "expired" ? "link sm old" : "link sm"} onClick={() => ev.openDoc(i.source, i.plain_name)}>{displayName(i.file)}</button></div> : null}
+                {i.status === "expired" ? (i.got ? <div className="why">期別不符：已上傳 {i.got}；應為最近兩期 {i.need}，請重新上傳</div> : <div className="sub">{displayText(i.todo)}</div>) : null}</div>
               {i.form && <button className="btn sm" onClick={() => ui.openForm(i.code)}>檢視表單</button>}
               {d.editable && (i.prefill ? i.status !== "received" && <button className="btn sm primary" onClick={() => send("load", { code: i.code })}>{i.load_label ?? "確認文件"}</button>
                 : <Upload again={!!i.file} done={i.status === "received"} run={() => send("load", { code: i.code })} />)}
@@ -200,7 +201,7 @@ function ChecklistView({ c, send, focus }: P) {
       })}
       {d.extras.length > 0 && <Fold open label={<>評估待補文件<em>{d.extras.filter((x) => x.file).length}／{d.extras.length}</em></>}>
         {d.extras.map((x) => <div key={x.key} className={`doc${hl(focus, x.key)}`} data-f={x.key}><Status s={x.file ? "received" : "missing"} />
-          <div className="grow"><b>{x.name}</b>{x.file && <div className="sub">{x.file}</div>}</div>
+          <div className="grow"><b>{displayName(x.name)}</b>{x.file && <div className="sub">{displayName(x.file)}</div>}</div>
           {d.editable && <Upload again={!!x.file} done={!!x.file} run={() => send("load_extra", { key: x.key })} />}</div>)}
       </Fold>}
     </>
@@ -227,10 +228,10 @@ function HealthView({ c, send, focus }: P) {
     <>
       <div className="card">
         <div className="row"><h3>營收勾稽結果（{d.year} 年）</h3><Lamp l={d.flow_light} /></div>
-        {d.flows.map((f) => <div key={f.label} className="flow"><span>{f.label}{f.code && <> <Code c={f.code} /></>}</span><div><i style={{ width: `${(f.value / max) * 100}%` }} /></div><b><Txt t={f.text} /></b></div>)}
+        {d.flows.map((f) => <div key={f.label} className="flow"><span>{displayText(f.label)}{f.code && <> <Code c={f.code} /></>}</span><div><i style={{ width: `${(f.value / max) * 100}%` }} /></div><b><Txt t={f.text} /></b></div>)}
         <b><Txt t={d.flow_max} /></b>
       </div>
-      <div className="lights">{d.lights.map((l) => <div key={l.key} className="light"><Lamp l={l.light} /><b>{l.label}</b><small>（{l.note}）</small><Fold><ul>{l.reasons.map((r) => <li key={r}><Txt t={r} /></li>)}</ul></Fold></div>)}</div>
+      <div className="lights">{d.lights.map((l) => <div key={l.key} className="light"><Lamp l={l.light} /><b title={l.note}>{l.label}</b><Fold><ul>{l.reasons.map((r) => <li key={r}><Txt t={r} /></li>)}</ul></Fold></div>)}</div>
       <div data-f="issues" className={`issues${hl(focus, "issues")}`}>{d.issues.map((i) => <IssueCard key={i.key + i.light} i={i} editable={d.editable} send={send} />)}</div>
     </>
   );
@@ -239,9 +240,9 @@ function HealthView({ c, send, focus }: P) {
 function IssueCard({ i, editable, send }: { i: Issue; editable: boolean; send: Send }) {
   return (
     <div className={`issue ${i.light}`}><div className="grow">
-      <b>【{i.light === "green" ? "正常" : "待確認"}】{i.title}</b>
+      <b>【{i.light === "green" ? "正常" : "待確認"}】{displayText(i.title)}</b>
       {i.data && <div><Txt t={i.data} /></div>}
-      {i.need && <div>待補文件：{i.done || !editable ? <>{i.need}{i.done && <b className="ok">　✓ 已備妥</b>}</> : <button className="link" onClick={() => send("load_extra", { key: i.key })}>{i.need}</button>}</div>}
+      {i.need && <div>待補文件：{i.done || !editable ? <>{displayText(i.need)}{i.done && <b className="ok">　✓ 已備妥</b>}</> : <button className="link" onClick={() => send("load_extra", { key: i.key })}>{displayText(i.need)}</button>}</div>}
     </div>{i.key === "cap" && editable && <button className="btn sm" onClick={() => send("open", { panel: "terms" })}>調整金額</button>}</div>
   );
 }
@@ -260,8 +261,8 @@ function Qa({ q, no, locked, send }: { q: Question; no: number; locked: boolean;
     <div className={q.answer ? "qa done" : "qa"}>
       <span className="tick">{q.answer ? "✓" : no}</span>
       <div className="grow"><b><Txt t={q.question} /></b>
-        {!open ? <div className="row"><span className="grow">{q.answer}</span>{!locked && <button className="link sm" onClick={() => { setEdit(true); set(q.answer); }}>修改</button>}</div> : <>
-          <div className="chips">{q.choices.map((x) => <button key={x} className="chip" onClick={() => go(x)}>{x}</button>)}</div>
+        {!open ? <div className="row"><span className="grow">{displayText(q.answer)}</span>{!locked && <button className="link sm" onClick={() => { setEdit(true); set(q.answer); }}>修改</button>}</div> : <>
+          <div className="chips">{q.choices.map((x) => <button key={x} className="chip" onClick={() => go(x)}>{displayText(x)}</button>)}</div>
           <div className="row"><input className="grow" value={v} maxLength={300} aria-label="回覆內容" onChange={(e) => set(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing && v.trim()) go(v); }} />
             <button className="btn sm primary" disabled={!v.trim()} onClick={() => go(v)}>送出回覆</button></div></>}
       </div>

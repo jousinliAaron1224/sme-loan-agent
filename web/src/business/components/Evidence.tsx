@@ -1,5 +1,6 @@
 // 照抄自組員客戶端 repo（AI 金融夥伴）frontend/src/components/Evidence.tsx，來源 commit 7b59d45；改動見 web/src/business/CustomerApp.tsx 檔頭。
 // F-40 出處：可點的數字與原始憑證檢視器（共用元件，不限企業貸款）
+import { displayName, displayText } from "../../lib/displayText";
 import { createContext, Fragment, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { call, SOURCE_IMG_BASE } from "../api";
 import type { Fact, Facts, Source } from "../types";
@@ -83,7 +84,7 @@ function Viewer({ cur, sources, sel, setSel, flash, close }: {
   return (
     <aside className="viewer" role="dialog" aria-label="原始憑證">
       <div className="viewer-h">
-        <div className="grow"><b>{cur.docs ? cur.docs.title : t.title}</b>{t.src && <span>第 1 頁／共 1 頁</span>}</div>
+        <div className="grow"><b>{displayName(cur.docs ? cur.docs.title : t.title)}</b>{t.src && <span>第 1 頁／共 1 頁</span>}</div>
         <button className="x" aria-label="關閉" onClick={close}>✕</button>
       </div>
       {fact?.formula && <div className="formula"><b>{fact.text}</b> ＝ <Colored text={fact.formula} color={partColor} facts={cur.facts} pick={(fid) => {
@@ -141,7 +142,8 @@ export function Num({ fid, text, facts }: { fid: string; text: string; facts?: F
 }
 
 /** 文字：標記變成可點數字，方案與文件代碼變成可點。 */
+// F-361：顯示時套官網共用過濾（「示範／模擬／虛構」），標記內的數字與代碼不動
 export function Rich({ t, facts, code }: { t: string; facts?: Facts; code: (c: string) => ReactNode }) {
   return <>{split(t).map((p, i) => p.fid ? <Num key={i} fid={p.fid} text={p.text} facts={facts} />
-    : p.text.split(/(SME-\d{2}|\bD(?:0\d|10)\b)/g).map((x, j) => (j % 2 ? <Fragment key={`${i}-${j}`}>{code(x)}</Fragment> : <Fragment key={`${i}-${j}`}>{x}</Fragment>)))}</>;
+    : displayText(p.text).split(/(SME-\d{2}|\bD(?:0\d|10)\b)/g).map((x, j) => (j % 2 ? <Fragment key={`${i}-${j}`}>{code(x)}</Fragment> : <Fragment key={`${i}-${j}`}>{x}</Fragment>)))}</>;
 }

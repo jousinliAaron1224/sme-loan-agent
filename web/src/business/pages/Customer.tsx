@@ -8,6 +8,7 @@ import Progress from "../components/Progress";
 import { bizService } from "../services";
 import type { Confirm, Focus, State } from "../types";
 import { ChatLog, Composer, useAct, useUi } from "../ui";
+import { displayName, displayText } from "../../lib/displayText";
 
 export default function Customer({ viewer, start, personalLoan, financeScope }: {
   viewer: React.ReactNode; start?: string; personalLoan: boolean; financeScope?: Scope;
@@ -96,7 +97,7 @@ export default function Customer({ viewer, start, personalLoan, financeScope }: 
   const loanInputs = personalLoan && s.stage !== "submitted" && s.at === "basic" && (
     <div className="pf-loan-inputs">
       <div className="row">
-        <button type="button" className="btn" disabled={busy} onClick={() => send("demo")}>帶入翻修示範案例</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => send("demo")}>帶入翻修案例</button>
         <button type="button" className="btn" disabled={busy} onClick={() => send("import_budget", {
           scope: financeScope && (financeScope.start || financeScope.end || financeScope.account_id) ? financeScope : undefined,
         })}>使用我的收支資料</button>
@@ -110,7 +111,7 @@ export default function Customer({ viewer, start, personalLoan, financeScope }: 
   return (
       <div className="app">
         <Header module={s.module} personalLoan={personalLoan}>
-          {s.parked.map((x) => <button key={x.index} className="btn" onClick={() => send("resume", { index: x.index })}>{x.label}</button>)}
+          {s.parked.map((x) => <button key={x.index} className="btn" onClick={() => send("resume", { index: x.index })}>{displayName(x.label)}</button>)}
           {s.started && <button className="btn" onClick={() => send("new_chat")}>開啟新對話</button>}
         </Header>
         <main className="cust">
@@ -140,7 +141,7 @@ function Header({ module, personalLoan, children }: { module?: string; personalL
   return (
     <header className="top">
       <a className="brand" href={personalLoan ? "#/personal" : "#/business"}><span className="mark" />華南銀行<em>AI 金融夥伴</em></a>
-      {module && <span className="mod">{module}</span>}
+      {module && <span className="mod">{displayName(module)}</span>}
       {/* F-320：「示範資料」標籤拿掉 */}
       <span className="grow" />
       {children}
@@ -156,7 +157,7 @@ function Callback({ s, close, pick }: { s: State; close: () => void; pick: (slot
   return (
     <div className="scrim center" onClick={close}><div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
       <h3>預約行員回電</h3>
-      <ul>{s.situation.map((x) => <li key={x}>{x}</li>)}</ul>
+      <ul>{s.situation.map((x) => <li key={x}>{displayText(x)}</li>)}</ul>
       <div className="slots">{s.slots.map((x) => <button key={x} className={x === s.callback ? "chip on" : "chip"} onClick={() => pick(x)}>{x}</button>)}</div>
       <div className="row end"><button className="btn" onClick={close}>關閉</button></div>
     </div></div>

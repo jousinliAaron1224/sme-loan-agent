@@ -3,6 +3,7 @@ import { createContext, Fragment, useContext, useEffect, useRef, useState, type 
 import { call, NeedConfirm, PERSONAL_LOAN_PATH } from "./api";
 import { FactsProvider, Rich, useEvidence } from "./components/Evidence";
 import type { Confirm, DocItem, Facts, Form, Light, Msg } from "./types";
+import { displayName, displayText } from "../lib/displayText";
 
 interface Ui {
   customerPath: string;
@@ -52,8 +53,8 @@ function ConfirmModal({ ask, onClose, fail }: { ask: { c: Confirm; run: () => Pr
   const [busy, setBusy] = useState(false);
   return (
     <div className="scrim center"><div className="modal" role="dialog" aria-modal="true">
-      <h3>{ask.c.title}</h3>
-      <ul>{ask.c.lines.map((l) => <li key={l}>{l}</li>)}</ul>
+      <h3>{displayName(ask.c.title)}</h3>
+      <ul>{ask.c.lines.map((l) => <li key={l}>{displayText(l)}</li>)}</ul>
       <div className="row end"><button className="btn" onClick={onClose}>取消</button>
         <button className="btn primary" autoFocus disabled={busy} onClick={async () => {
           setBusy(true);
@@ -81,13 +82,16 @@ export function useAct() {
   };
 }
 
-const LIGHT_TEXT: Record<Light, string> = { yellow: "黃燈・待確認", green: "綠燈・正常" };
+// F-361：燈號旁不再重複寫顏色
+const LIGHT_TEXT: Record<Light, string> = { yellow: "待確認", green: "正常" };
 export const Lamp = ({ l }: { l: Light }) => <span className={`lamp ${l}`}><i />{LIGHT_TEXT[l]}</span>;
 
 export function Code({ c }: { c: string }) {
   const ui = useUi();
   return <button type="button" className="code" onClick={(e) => { e.stopPropagation(); ui.openCode(c); }}>{c}</button>;
 }
+// F-361：方案摘要不再附名詞解釋括號（資料檔 products.json 照舊，只在顯示時拿掉）
+export const noGloss = (s: string) => s.replace(/（信用保證基金提供的保證）/g, "");
 export const Txt = ({ t, facts }: { t: string; facts?: Facts }) => <Rich t={t} facts={facts} code={(c) => <Code c={c} />} />;
 
 export function Fold({ label = "判斷依據", children, open = false }: { label?: ReactNode; children: ReactNode; open?: boolean }) {
@@ -116,11 +120,11 @@ function ProductView({ code, close }: { code: string; close: () => void }) {
   return (
     <FactsProvider value={r.facts}>
       <div className="eyebrow">{p.code}</div>
-      <h2>{p.name}</h2>
-      <p onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(close); }}><Txt t={p.plain_summary} /></p>
+      <h2>{displayName(p.name)}</h2>
+      <p onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(close); }}><Txt t={noGloss(p.plain_summary)} /></p>
       <dl className="kv" onClickCapture={(e) => { if ((e.target as HTMLElement).closest(".n")) setTimeout(close); }}>
         {rows.map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd><Txt t={v} /></dd></Fragment>)}
-        <dt>應備文件</dt><dd>{p.documents.map((d) => <div key={d.code}><Code c={d.code} /> {d.plain_name}</div>)}</dd>
+        <dt>應備文件</dt><dd>{p.documents.map((d) => <div key={d.code}><Code c={d.code} /> {displayName(d.plain_name)}</div>)}</dd>
         <dt>出處</dt><dd><a href={p.source} target="_blank" rel="noreferrer">國發會公開資料</a></dd>
       </dl>
     </FactsProvider>
@@ -139,9 +143,9 @@ function DocView({ code, close }: { code: string; close: () => void }) {
   return (
     <>
       <div className="eyebrow">{d.code}</div>
-      <h2>{d.plain_name}</h2>
+      <h2>{displayName(d.plain_name)}</h2>
       <dl className="kv">
-        <dt>說明</dt><dd>{d.desc}</dd><dt>取得管道</dt><dd>{d.where}</dd><dt>適用情形</dt><dd>{d.when}</dd>
+        <dt>說明</dt><dd>{displayText(d.desc)}</dd><dt>取得管道</dt><dd>{displayText(d.where)}</dd><dt>適用情形</dt><dd>{displayText(d.when)}</dd>
         {d.item && <><dt>狀態</dt><dd><Status s={d.item.status} /></dd></>}
         
       </dl>
@@ -172,13 +176,13 @@ export function Sheet({ f }: { f: Form }) {
   return (
     <article className="sheet print-me">
       <header>
-        <div className="sheet-bank">{f.bank}<small>{f.branch}</small></div>
-        <h1>{f.title}</h1>
+        <div className="sheet-bank">{displayName(f.bank)}<small>{displayName(f.branch)}</small></div>
+        <h1>{displayName(f.title)}</h1>
         <div className="sheet-meta"><span>案號：{f.case_no}</span><span>{f.date}</span></div>
       </header>
       {f.blocks.map((b, i) => (
         <section key={i}>
-          {b.heading && <h2>{b.heading}</h2>}
+          {b.heading && <h2>{displayName(b.heading)}</h2>}
           {b.type === "fields" ? <table className="ff"><tbody>{pairs(b.rows).map((r, j) => (
             <tr key={j}>{r.map(([k, v]) => <Fragment key={k}><th>{k}</th><td className="pre" colSpan={r.length === 1 ? 3 : 1}><Txt t={v} /></td></Fragment>)}</tr>))}</tbody></table>
             : b.type === "notes" ? <ol className="sheet-notes">{b.items.map((x, j) => <li key={j}><Txt t={x} /></li>)}</ol>
@@ -187,7 +191,7 @@ export function Sheet({ f }: { f: Form }) {
       ))}
       <table className="ff sign"><tbody><tr>{f.sign.map((s) => <th key={s}>{s}</th>)}</tr><tr>{f.sign.map((s) => <td key={s} />)}</tr></tbody></table>
       {f.office && <section className="sheet-office"><h2>以下由本行填寫</h2><table className="ff sign"><tbody><tr>{f.office.map((s) => <th key={s}>{s}</th>)}</tr><tr>{f.office.map((s) => <td key={s} />)}</tr></tbody></table></section>}
-      <footer><span>{f.title}　{f.case_no}</span><span>AI 協助產生・行員覆核</span></footer>
+      <footer><span>{displayName(f.title)}　{f.case_no}</span><span>AI 協助產生・行員覆核</span></footer>
     </article>
   );
 }
@@ -226,7 +230,7 @@ export function Chips({ options, pick }: { options: string[]; pick: (t: string) 
     <>
       <div className="chips">{options.map((o) => (
         <button key={o} className={open === o ? "chip on" : "chip"} aria-pressed={free(o) ? open === o : undefined}
-          onClick={() => (free(o) ? setOpen(open === o ? null : o) : pick(o))}>{free(o) ? o.slice(0, -1) : o}</button>))}</div>
+          onClick={() => (free(o) ? setOpen(open === o ? null : o) : pick(o))}>{displayText(free(o) ? o.slice(0, -1) : o)}</button>))}</div>
       {open && (
         <div className="composer other">
           <input value={t} placeholder="請簡述具體用途" aria-label={open.slice(0, -1)} maxLength={30} autoFocus onChange={(e) => set(e.target.value)}

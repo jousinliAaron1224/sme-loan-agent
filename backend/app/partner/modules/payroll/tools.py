@@ -34,7 +34,7 @@ def _next() -> dict:
     if q:
         return {"say": q, "options": opts}
     at = state.get()["at"]
-    return {"say": f"「{flow.TITLE.get(at, '')}」已填妥，請於工作頁確認後按「下一步」。"}
+    return {"say": f"「{flow.TITLE.get(at, '')}」已填妥，請確認。"}
 
 
 @tool("save_answer", "把客戶回答的薪轉資料填進工作頁（只填客戶明確提到的）。欄位：" + "、".join(f"{k}={v[0]}" for k, v in service.FIELDS.items()),
