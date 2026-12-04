@@ -128,6 +128,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/api_service_qa.py` | 客服品質 API（F-190～F-198） | 前綴 `/api/service-qa`：`GET /calls`（清單＋批次摘要＋session_id）、`GET /calls/{id}`、`POST /batch/run`（NDJSON）、`PATCH /calls/{id}/coaching`、`POST /calls/{id}/coaching/send`（NDJSON 確認卡）、`POST /calls/{id}/escalate`；`SERVICE_QA_ROLES`；`check_action_role()`（`main.decide` 呼叫）、`reset()`、首頁海報 `poster_callbacks`、`poster_qa_summary`、`home_todos()` |
 | `backend/app/api_research.py` | 投研 API（F-160～F-172） | 前綴 `/api/research`，限 `RESEARCH_ROLES`：`GET/POST /reports`、`GET /reports/{id}`、`/data`、`POST /draft`、`/chat`、`/publish`（NDJSON）、`/publish/decision`（研究主管）、`PATCH /sections/{sid}`、`PUT /house-view`、`POST /check`、`/review`、`/review/{q}/answer`、`/client`、`/compliance/sync`、`GET /audit`；`reset()`（含移除執行時加入的月報）、`home_posters()`、`announcements()` |
 | `backend/app/api_marketing.py` | 行銷 API（F-130～F-141） | 前綴 `/api/marketing`：`GET/POST /campaigns`、`GET/PATCH /campaigns/{id}`、`POST /run`（NDJSON；四個按鈕用 message 分）、`POST /actions/{action_id}`、`PATCH /segment`、`PATCH /copies/{channel}`、`POST /audience/{customer_id}`（R-MK01～03 409、沒理由 400）、`GET /opportunities`、`GET /products`、`GET/PATCH /tasks`；`check_action_role()`（`main.decide` 呼叫）、`reset()`、`home_posters()`、`advisor_todos()`、`campaign_tags()` |
+| `backend/app/api_guide.py` | AI 小幫手 API | `router`：`GET /api/public/guide/catalog`、`POST /api/public/guide/chat`（NDJSON：`text_delta`、`choices`、`feature_cards`、`emergency_card`、`handoff_form`、`error`、`done`）、`POST /reset`、`POST /handoffs`（不用登入；400／429 帶 `Retry-After`）；`staff_router`：`GET/PATCH /api/guide/handoffs`（客服主管、管理員，寫稽核）；`reset()` |
 | `backend/app/home.py` | 首頁資料（F-89，鐵律 19） | `build_home(user, *, wealth, credit, proposals, kb_docs, accounts, tool_count, system, today)`：**只用程式從資料算、不呼叫模型**。海報 8 種（`my_clients`、`proposals`、`review_queue`、`my_cases`、`flags`、`credit_queue`、`latest_rules`、`system`），依 `roles.ROLE_POSTERS` 取 3 張；日期用資料的 `as_of`（今日登入人數例外，用真實日期）；算不出東西時那張改「目前沒有…」、num 0；待辦依角色最多 5 筆；公告依角色（知識庫 `audience`）取生效日最新 5 份；每塊都包 try，壞一塊不影響整頁 |
 | `backend/app/config.py` | 讀環境變數 | `load_settings()` → `Settings`（含 `data_dir`、`kb_dir`、`static_dir`）；空字串視為沒設定；`LLM_PROVIDER` 預設 `mock`；狀態：完成 |
 | `backend/app/auth/` | 帳號系統（F-82～F-88，README 第 14 節） | 見下方 backend/app/auth/ |
@@ -271,6 +272,28 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/partner/modules/sme_loan/service.py` | 服務邏輯 | 照抄 |
 | `backend/app/partner/modules/sme_loan/tools.py` | Agent 工具（`save_fields`、`focus_field`…） | 照抄 |
 
+### backend/app/guide/
+
+這個資料夾做什麼：官網 AI 小幫手（導覽客服 Agent，README 第 22 節，F-260～F-274；鐵律 33～34）。
+
+| 路徑 | 用途 | 重點 |
+|---|---|---|
+| `backend/app/guide/` | AI 小幫手 | |
+| `backend/app/guide/__init__.py` | package 標記 | |
+| `backend/app/guide/types.py` | 介面約定（串流事件、功能目錄、留言單） | |
+| `backend/app/guide/data.py` | 讀 `data/public/` | |
+| `backend/app/guide/emergency.py` | 緊急規則（EM-01～04，正規表示式，不經模型） | |
+| `backend/app/guide/faq.py` | 常見問題 | |
+| `backend/app/guide/masking.py` | 個資遮罩（先遮罩再給模型，鐵律 34） | |
+| `backend/app/guide/redline.py` | 紅線：讀 `data/wealth/policy.json` 禁用語＋核貸類說法 | |
+| `backend/app/guide/limits.py` | 輪數與 IP 用量上限（時鐘可替換） | |
+| `backend/app/guide/state.py` | 對話狀態（記憶體） | |
+| `backend/app/guide/handoffs.py` | 留言單（只增不改；`pending_count()`） | |
+| `backend/app/guide/prompt.py` | 系統提示詞（只導覽、不辦事，鐵律 33） | |
+| `backend/app/guide/tools.py` | 小幫手工具（只推薦目錄內功能） | |
+| `backend/app/guide/llm.py` | 經 LLM 閘道；mock 模式走 `mock_gateway()`、真模型失敗退回劇本 | |
+| `backend/app/guide/agent.py` | 對話迴圈 → NDJSON 事件 | |
+
 ### backend/app/agent/
 
 這個資料夾做什麼：Agent 迴圈、系統提示詞、對話 session。
@@ -341,6 +364,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/app/llm/providers/mock_marketing.py` | 流程 D 離線劇本（F-143） | MK-001：讀活動 → 查知識庫 → 客群（35～64 歲、60 天內定存到期、現金比例 >40%）→ 漏斗 367 → 最終 225 → 預估 → 企劃書 → 文案（LINE「穩穩領息」被 R-CP01 擋、簡訊漏拒收說明被 R-MK10 擋，改寫通過）→ 送法遵 → 主管核准 → 派發（周理專 40 位含 W006）；`mock_provider.py` 看工具清單有 `draft_copy` 分派 |
 | `backend/app/llm/providers/mock_partner.py` | 客戶端離線劇本（組員的 mock） | `PartnerMockProvider`、`complete()`、`is_partner(tools)`（工具清單有 `save_fields`／`focus_field`）；`mock_provider.py` 最前面分派 |
 | `backend/app/llm/providers/mock_kb_assistant.py` | 知識庫助理離線劇本（F-249） | K1～K3＋其他問題打開第一名；`is_kb_assistant(tools)`（工具清單有 `open_bank_doc`）；`mock_provider.py` 最前面分派 |
+| `backend/app/llm/providers/mock_guide.py` | AI 小幫手離線劇本（F-272） | 劇本 1～6；`is_guide(system, tools)` |
 
 ### backend/app/cloud/
 
@@ -582,6 +606,7 @@ FastAPI  backend/app/main.py ─────────────────
 | `backend/tests/test_partner_public.py` | T-HN-127 | 不用登入就能打 `/api/partner/*`、行員端仍要登入、重置 Demo 含客戶端 |
 | `backend/tests/test_two_sites.py` | T-HN-133～137 | 兩個網站都在、掛載順序、一邊沒 build、公開 API 白名單（不在白名單 401；白名單回應不含行員資料）、`web/` 與 `frontend/` 不互相 import |
 | `backend/tests/test_kb_assistant.py` | T-HN-144～146 | `open_bank_doc`（段落、標亮、`doc_opened`、`<documents>` 包裝、不存在回錯、不 import 模型）；全部帳號能建 session；K1～K3 斷網劇本 |
+| `backend/tests/test_guide.py` | T-HN-161～170 | 功能目錄、只推薦目錄內功能、遮罩、紅線、緊急規則不經模型、公開界線、用量上限、留言單、題數上限、劇本端到端（編號照 UI／UX 第二份第 1 點：原 144～154 → 160～170） |
 | `backend/tests/test_cloud_meeting.py` | T-HN-031、033 | 斷網 mock（子行程用暫存帳號檔、先用管理員登入）：上傳 → `transcribe_meeting` → `summarize_meeting`（另開子行程確認錄音與對帳單判讀都沒載入 boto3）；王建民「想衝高一點報酬」對 KYC 穩健 → 落差提示，`clients.json` 與 KYC 都沒變；流程 B Agent 上傳錄音 → 兩個工具 → 回覆提醒重做 KYC |
 | `backend/tests/test_auth_login.py` | T-HN-058～061、068 | 從路由表自動列出所有 `/api/*`，沒 token 都 401；5 個示範帳號登入與 `/api/me`；鎖定（可替換時鐘）；token 竄改、過期、別的 secret；登入紀錄 10 筆 |
 | `backend/tests/test_auth_account.py` | T-HN-062～064、067 | 改密碼各種錯誤碼；個人資料；帳號管理（403、改角色、重設密碼、最後一位管理員 409、稽核只增不改）；帳號持久與重置 Demo 不影響帳號 |
@@ -640,6 +665,10 @@ FastAPI  backend/app/main.py ─────────────────
 | `data/partner/biz-account/` | 企業開戶資料：`policy.json`（UBO 門檻、示範計分、分行與時段、進度秒數、禁用詞）、`documents.json`（BA01～BA13）、`faq.json`（中途問答）、`kb/KB-BA-01` 第三、四條 [整批] | 示範值 |
 | `data/partner/templates/` | 銀行表單欄位摘要 [整批] | |
 | `data/partner/templates/download_templates.sh` | 組員下載公開表單的腳本（照抄，執行時不需要） | |
+| `data/public/` | 官網公開資料（F-262、F-266、F-267） | |
+| `data/public/feature_catalog.json` | 功能目錄（7 個）＋開場快速選項 | |
+| `data/public/faq.json` | 常見問題 16 則 | |
+| `data/public/emergency_rules.json` | 緊急規則 EM-01～04 | |
 | `data/kb_golden.jsonl` | 檢索黃金集（F-15） | 每行一題：`id`、`question`、`doc_id`（應該命中的文件；找不到題是 null）；45 題：42 題有答案（含商品代號題、11 題授信題、4 題法遵題）、3 題找不到 |
 | `data/kb/` | 文件知識庫 [整批] | 60 份虛構文件 `KB-類別-編號_名稱.md`（法遵（對象 compliance，F-102）：法規摘要 REG-08～11、示範內規 POL-06～08、裁罰案例 CASE-01～02；財管：內規 POL 5、商品說明書 PROD 24、警語範本 DISC、法規摘要 REG 4、FAQ；授信（對象 rm）：內規 CR 8、產業 IND 5、法規摘要 REG-05～07），只有這個資料夾會被索引。格式見第 3 節 |
 | `data/seed/` | 種子資料 [整批] | 6 個 JSON 檔（`metadata`、`customers`、`accounts`、`transactions`、`loans`、`financials`），由 `python scripts/generate_data.py`（種子 20261203）產生；可手改，但改產生器後要重跑。欄位見第 3 節 |

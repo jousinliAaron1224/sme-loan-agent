@@ -229,6 +229,9 @@ class MockProvider:
     model = "mock-script-v1"
 
     def complete(self, system: str, messages: list[Message], tools: list[ToolSpec]) -> LLMResponse:
+        from .mock_guide import complete as guide_complete, is_guide
+        if is_guide(system, tools):  # 官網 AI 小幫手（F-272）
+            return guide_complete(system, messages, tools)
         from .mock_kb_assistant import complete as kb_complete, is_kb_assistant
         if is_kb_assistant(tools):  # 知識庫助理（F-249）：工具清單有 open_bank_doc
             return kb_complete(system, messages, tools)
