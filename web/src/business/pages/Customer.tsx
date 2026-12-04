@@ -106,7 +106,7 @@ export default function Customer({ viewer, start, personalLoan, financeScope }: 
     </div>
   );
   const loanPrompt = s.started ? (s.at === "plans" ? "每月少 5,000 元加班收入" : "請輸入您的回答或問題") : "想借 18 萬元翻修住家";
-  const businessPrompt = s.started ? "擔保品是什麼？" : "因年底訂單增加，擬申請 500 萬元購置木料";
+  const businessPrompt = s.started ? "" : "因年底訂單增加，擬申請 500 萬元購置木料";
 
   return (
       <div className="app">
